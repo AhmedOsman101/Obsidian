@@ -3,7 +3,9 @@ title: Lecture 5
 prev:
   text: "Lecture 4"
   link: "/College/yearThree/firstTerm/ComputerGraphics/Lectures/Lecture-4"
-next: false
+next:
+  text: "Lecture 6"
+  link: "/College/yearThree/firstTerm/ComputerGraphics/Lectures/Lecture-6"
 ---
 
 # Computer Graphics - Lecture 5: Polygon Filling

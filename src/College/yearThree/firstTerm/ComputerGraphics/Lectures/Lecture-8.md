@@ -1,0 +1,137 @@
+---
+title: Lecture 8
+prev:
+  text: "Lecture 7"
+  link: "/College/yearThree/firstTerm/ComputerGraphics/Lectures/Lecture-7"
+next:
+  text: "Lecture 9"
+  link: "/College/yearThree/firstTerm/ComputerGraphics/Lectures/Lecture-9"
+---
+
+<script setup>
+import Stepper from '@viz/Stepper.vue'
+</script>
+
+# Computer Graphics - Lecture 8: 3D Viewing
+
+## The 3D Viewing Pipeline
+
+The pipeline transforms objects from **modeling coordinates** to **device coordinates** so they can be displayed on an output device:
+
+$$\text{MC} \rightarrow \text{WC} \rightarrow \text{VC} \rightarrow \text{PC} \rightarrow \text{NC} \rightarrow \text{DC}$$
+
+<Stepper :steps="[
+  { title: 'MC - Modeling Coordinates', detail: 'Objects are placed into the world with modeling transforms.', note: 'MC to WC: place objects in the world.' },
+  { title: 'WC - World Coordinates', detail: 'Position and orient the virtual camera (viewing transform).', note: 'WC to VC: camera becomes the origin.' },
+  { title: 'VC - Viewing Coordinates', detail: 'Project 3D onto the 2D view plane (projection transform).', note: 'VC to PC: 3D becomes 2D.' },
+  { title: 'PC - Projection Coordinates', detail: 'Normalize to a standard cube and clip.', note: 'PC to NC: normalization + clipping.' },
+  { title: 'NC - Normalized Coordinates', detail: 'Map to actual pixels on the device (viewport transform).', note: 'NC to DC: coordinates become pixels.' },
+  { title: 'DC - Device Coordinates', detail: 'The image is ready for the output device.', note: 'Final stage.' }
+]" label="3D viewing pipeline" />
+
+## Virtual Camera Model
+
+Three values position and point the camera in 3D:
+
+| Symbol | Name | Role |
+| ------ | ---- | ---- |
+| $P_0$ | **Eye / viewpoint** | Location of the camera in world coordinates |
+| $P_{ref}$ | **Look-at / center** | Reference point the camera looks toward; defines the viewing direction |
+| $V$ | **View-up vector** | Specifies the up direction; usually approximately $(0,1,0)$ but can be any orientation |
+
+## Deriving the Viewing Coordinate System
+
+From $P_0$, $P_{ref}$, and $V$ build three unit axes:
+
+$$N = P_0 - P_{ref}, \qquad n = \frac{N}{|N|} = (n_x,n_y,n_z)$$
+
+$$u = \frac{V \times n}{|V \times n|} = (u_x,u_y,u_z), \qquad v = n \times u = (v_x,v_y,v_z)$$
+
+- $n$ is the viewing direction, $u$ is perpendicular to both $V$ and $n$, and $v$ is perpendicular to $n$ and $u$.
+- The three unit vectors $(n,u,v)$ with origin at $P_0$ fully define the viewing coordinate system.
+
+> [!WARNING] Normalize the cross product
+> One slide writes $u = V \times n$ without a denominator; the worked example divides by $|V \times n|$. Use the normalized form — the rotation matrix needs unit axes.
+
+## World → Viewing Transformation
+
+Two steps in order — **translate**, then **rotate**:
+
+1. $T = T(-P_0)$ moves the world origin to the camera position $P_0$.
+2. $R$ is the rotation matrix formed by the axes $u$, $v$, $n$.
+
+$$R = \begin{bmatrix} u_x & u_y & u_z & 0 \\ v_x & v_y & v_z & 0 \\ n_x & n_y & n_z & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad M_{WC,VC} = R \cdot T$$
+
+> [!NOTE] Row order
+> The camera axes occupy the rows of $R$ as $u$, $v$, $n$ — not $n$, $u$, $v$. Writing the rows in derivation order silently produces a rotated view.
+
+## Worked Example: Complete Viewing Transformation
+
+Given $P_0=(4,3,4)$, $P_{ref}=(0,0,0)$, $V=(0,1,0)$, transform $P=(5,4,5)$.
+
+**1. Viewing direction.** $N = P_0 - P_{ref} = (4,3,4)$, $|N| = \sqrt{4^2+3^2+4^2} = \sqrt{41} \approx 6.403$.
+
+$$n = \frac{N}{|N|} = \left(\tfrac{4}{\sqrt{41}},\tfrac{3}{\sqrt{41}},\tfrac{4}{\sqrt{41}}\right) \approx (0.625,\;0.469,\;0.625)$$
+
+**2. Right vector.** $V \times n = (0.625,\;0,\;-0.625)$, $|V \times n| = 0.884$.
+
+$$u = \frac{V \times n}{|V \times n|} = (0.707,\;0,\;-0.707)$$
+
+**3. True up vector.**
+
+$$v = n \times u = (-0.332,\;0.882,\;-0.332)$$
+
+**4. Translation.**
+
+$$T = T(-P_0) = \begin{bmatrix} 1 & 0 & 0 & -4 \\ 0 & 1 & 0 & -3 \\ 0 & 0 & 1 & -4 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+**5. Rotation.**
+
+$$R = \begin{bmatrix} 0.707 & 0 & -0.707 & 0 \\ -0.331 & 0.883 & -0.331 & 0 \\ 0.625 & 0.469 & 0.625 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+**6. Final matrix and point.**
+
+$$M = R \cdot T = \begin{bmatrix} 0.707 & 0 & -0.707 & 0 \\ -0.331 & 0.883 & -0.331 & 0 \\ 0.625 & 0.469 & 0.625 & -6.403 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+$$P' = M \cdot (5,4,5,1)^T = (0,\;0.221,\;1.717)$$
+
+> [!NOTE] Hidden slides
+> Steps 1–6 and the final multiplication are image-only slides in the PDF; the values above are transcribed from those images.
+
+## Projection
+
+**Projection** maps a 3D object onto a **view plane** — the displayed surface — producing a 2D image.
+
+| Property | **Parallel projection** | **Perspective projection** |
+| -------- | ----------------------- | -------------------------- |
+| Projectors | **Parallel lines** | **Converge** to a center |
+| Center of projection | At **infinity** | At a **finite** distance |
+| Relative proportions | **Preserved** | **Distorted** — distant objects appear smaller |
+| Character | Accurate | Realistic but distorts proportions |
+
+### Parallel Projection Types
+
+| Type | Direction of projection | Properties |
+| ---- | ----------------------- | ---------- |
+| **Orthographic** | **Normal (perpendicular)** to the projection plane | Front, top, side views; no foreshortening along axes; preserves true dimensions; used for accurate measurement in engineering and CAD |
+| **Oblique** | **Not normal** to the projection plane | **Cavalier** and **Cabinet** projections; shows multiple faces at once; depth shown at an angle; distorts angles but keeps scale; useful for technical illustration |
+
+The distinguishing condition is the **direction relative to the view-plane normal**: perpendicular means orthographic, tilted means oblique.
+
+### Perspective Projection
+
+Object positions transform to the view plane while projectors converge to a finite **center of projection**. **Size diminution**: distant objects project smaller than same-size objects closer to the plane. The result looks natural to the human eye, but relative sizes and angles are not preserved — useful for visualization, less so for measurement.
+
+## View Volumes and Clipping
+
+| | **Orthographic view volume** | **Perspective view volume** |
+| - | ---------------------------- | --------------------------- |
+| Shape | **Rectangular parallelepiped (box)** | **Frustum** (truncated pyramid) |
+| Bounds | $(x_{wmin},y_{wmin},z_{near})$ to $(x_{wmax},y_{wmax},z_{far})$ | Clipping window on the **near plane** plus **near/far clipping planes** |
+| Clipping | Geometry outside the box is discarded | Objects outside the frustum are clipped |
+| Normalization | Becomes the unit cube $(-1,-1,-1)$ to $(1,1,1)$ | The **perspective divide** produces the foreshortening effect |
+
+> [!NOTE] Why near and far planes exist
+> They bound the depth interval kept for display; together with the clipping window they make the 3D region that maps into the normalized cube.
+
+_7 min read (source: 8 min)_

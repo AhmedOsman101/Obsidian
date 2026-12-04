@@ -10,6 +10,7 @@ next:
 
 <script setup>
 import Stepper from '@viz/Stepper.vue'
+import ProjectionViz from '@viz/ProjectionViz.vue'
 </script>
 
 # Computer Graphics - Lecture 8: 3D Viewing
@@ -102,6 +103,10 @@ $$P' = M \cdot (5,4,5,1)^T = (0,\;0.221,\;1.717)$$
 
 **Projection** maps a 3D object onto a **view plane** — the displayed surface — producing a 2D image.
 
+The same cube under all four projection types is shown below; rotate it to see which one preserves dimensions, which distorts angles, and which shrinks distant faces. On the published page this is a live SVG; in a plain text editor it is just this marker, and the comparison table below stands alone.
+
+<ProjectionViz />
+
 | Property | **Parallel projection** | **Perspective projection** |
 | -------- | ----------------------- | -------------------------- |
 | Projectors | **Parallel lines** | **Converge** to a center |
@@ -134,4 +139,4 @@ Object positions transform to the view plane while projectors converge to a fini
 > [!NOTE] Why near and far planes exist
 > They bound the depth interval kept for display; together with the clipping window they make the 3D region that maps into the normalized cube.
 
-_7 min read (source: 8 min)_
+_8 min read (source: 8 min)_

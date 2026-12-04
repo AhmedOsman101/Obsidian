@@ -10,6 +10,7 @@ next:
 
 <script setup>
 import OutcodeExplorer from '@viz/OutcodeExplorer.vue'
+import LineClipViz from '@viz/LineClipViz.vue'
 </script>
 
 # Computer Graphics - Lecture 7: 2D Viewing
@@ -105,6 +106,10 @@ The grid above gives the code of each region; the panel assigns codes to two end
 
 > [!NOTE] The four cases in the slides
 > Case 1: `0001` & `0001` → AND `0001` ≠ 0 → **reject**. Case 2: `0000` & `0000` → **accept**. Case 3: `1000` & `0000` → AND `0000` → **clip**, then accept the clipped line. Case 4: `0100` (bottom) & `0010` (right) → AND `0000` → **iterative clipping**, clipping each endpoint until both codes are `0000`.
+
+The geometry of those clips is interactive below: each step replaces one outside endpoint with the intersection on the named window edge and recomputes its outcode. In a plain text editor it is just this marker; the case descriptions and the worked table below carry the same steps.
+
+<LineClipViz />
 
 ### Worked Example
 

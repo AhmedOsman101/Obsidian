@@ -64,7 +64,7 @@ A rotation about the $z$ axis leaves $z$ alone and turns the $xy$ part:
 
 $$R_z(90°) = \begin{bmatrix} 0 & -1 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix} \qquad \Rightarrow \qquad x' = -y, \quad y' = x, \quad z' = z$$
 
-The rotation is applied to the translated cube. The axis of rotation is the $z$ axis through the origin, not the centre of the cube.
+The rotation is applied to the translated cube. The axis of rotation is the $z$ axis through the origin, not the center of the cube.
 
 Vertex A of the translated cube: $A'(3,2,4) \Rightarrow x' = -2, y' = 3, z' = 4 \Rightarrow A''(-2,3,4)$.
 
@@ -92,7 +92,7 @@ Check with vertex B. $x' = -1 - 1 = -2$, $y' = 3 + 2 = 5$, $z' = 1 + 3 = 4$, whi
 | Property     | Original cube | Final cube           |
 | ------------ | ------------- | -------------------- |
 | Corner A     | (1, 1, 1)     | (-2, 3, 4)           |
-| Centre       | (2, 2, 2)     | (-3, 4, 5)           |
+| Center       | (2, 2, 2)     | (-3, 4, 5)           |
 | Range of $x$ | 1 to 3        | -4 to -2             |
 | Range of $y$ | 1 to 3        | 3 to 5               |
 | Range of $z$ | 1 to 3        | 4 to 6               |
@@ -136,28 +136,28 @@ The algorithm works row by row on the screen. It never looks at the inside of th
 
 Two special cases: a horizontal edge is parallel to the scan line, so the algorithm skips it. A scan line that passes through a vertex counts that vertex twice if the two edges at it both go up or both go down, and once otherwise.
 
-Example on the bottom face ABCD. In the plane $z = 1$ the face is the square $A(1,1)$, $B(3,1)$, $C(3,3)$, $D(1,3)$. Divide it into a $4 \times 4$ grid of pixels, $0.5$ units each. The pixel centres are at $x = 1.25, 1.75, 2.25, 2.75$. $AB$ and $DC$ are horizontal and skipped. Every scan line meets $AD$ at $(1,y)$ and $BC$ at $(3,y)$, so the span is $x = 1$ to $3$ and the four pixels 1.25, 1.75, 2.25, 2.75 are filled on each row. That is 16 pixels, the same as the area of the face in this grid.
+Example on the bottom face ABCD. In the plane $z = 1$ the face is the square $A(1,1)$, $B(3,1)$, $C(3,3)$, $D(1,3)$. Divide it into a $4 \times 4$ grid of pixels, $0.5$ units each. The pixel centers are at $x = 1.25, 1.75, 2.25, 2.75$. $AB$ and $DC$ are horizontal and skipped. Every scan line meets $AD$ at $(1,y)$ and $BC$ at $(3,y)$, so the span is $x = 1$ to $3$ and the four pixels 1.25, 1.75, 2.25, 2.75 are filled on each row. That is 16 pixels, the same as the area of the face in this grid.
 
 ![](imgs/fig-5-scanline.svg)
 
 #### c. Flood Fill Compared With Boundary Fill
 
-Both algorithms start from a seed pixel inside the area and spread to neighbours. What stops them is different.
+Both algorithms start from a seed pixel inside the area and spread to neighbors. What stops them is different.
 
 | Point of comparison      | Flood fill                               | Boundary fill                         |
 | ------------------------ | ---------------------------------------- | ------------------------------------- |
-| Seed pixel               | has the old interior colour              | is inside a closed boundary           |
-| Stops when               | a neighbour no longer has the old colour | a neighbour has the boundary colour   |
-| Needs                    | the interior to be one uniform colour    | the outline to be closed, with no gap |
+| Seed pixel               | has the old interior color              | is inside a closed boundary           |
+| Stops when               | a neighbor no longer has the old color | a neighbor has the boundary color   |
+| Needs                    | the interior to be one uniform color    | the outline to be closed, with no gap |
 | If the outline has a gap | the fill stays inside                    | the fill leaks outside                |
 
-On the bottom face, both algorithms fill the same 16 pixels. Flood fill seeds at a white pixel and paints white pixels until the stack empties. Boundary fill paints only pixels other than the black border colour. Flood fill is the safer choice when the colour of the interior is known; boundary fill suits a shape whose outline was just drawn.
+On the bottom face, both algorithms fill the same 16 pixels. Flood fill seeds at a white pixel and paints white pixels until the stack empties. Boundary fill paints only pixels other than the black border color. Flood fill is the safer choice when the color of the interior is known; boundary fill suits a shape whose outline was just drawn.
 
 #### d. 4-Connected And 8-Connected Filling
 
-The two differ in which neighbours they look at.
+The two differ in which neighbors they look at.
 
-| Neighbours considered | 4-connected              | 8-connected                        |
+| Neighbors considered | 4-connected              | 8-connected                        |
 | --------------------- | ------------------------ | ---------------------------------- |
 | Directions            | up, down, left, right    | the four above plus the diagonals  |
 | Diagonal step         | not allowed              | allowed                            |

@@ -8,6 +8,10 @@ next:
   link: "/College/yearThree/firstTerm/ComputerGraphics/Lectures/Lecture-4"
 ---
 
+<script setup>
+import RasterScanViz from '@viz/RasterScanViz.vue'
+</script>
+
 # Computer Graphics - Lecture 3: Displays and Inputs
 
 ## Refresh Cathode-Ray Tubes (CRT)
@@ -43,6 +47,10 @@ A **raster-scan display** sweeps the beam across the screen **row by row**, from
 | **Frame buffer**      | Memory that holds the intensity or color value of every pixel |
 
 The picture shown on screen is whatever the frame buffer holds. The controller reads the buffer in scan order and converts each value into a beam intensity, so the image is redrawn from memory on every refresh.
+
+The interactive screen below moves the beam through the frame buffer one pixel at a time. Toggle interlaced scanning to see odd lines refreshed first and even lines second — two passes build the same frame that a non-interlaced scan builds in one. On the published page this is a live SVG; in a plain text editor it is just this marker.
+
+<RasterScanViz />
 
 > [!NOTE] Why refreshing is necessary here too
 > The frame buffer is not the screen. The screen holds light for milliseconds only, so the controller must re-read the buffer and redraw every row at the refresh rate. Without refresh the buffer would still hold the image but the screen would go dark.
@@ -191,4 +199,4 @@ An **input device** is hardware that transfers data such as text, graphics, or s
 
 A general package supplies functions to specify picture components (lines, polygons, spheres), set colors, select views, and apply **rotation**, **scaling**, and **translation**.
 
-_11 min read (source: 12 min)_
+_12 min read (source: 12 min)_

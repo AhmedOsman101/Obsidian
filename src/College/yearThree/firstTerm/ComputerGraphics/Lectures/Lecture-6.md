@@ -18,7 +18,7 @@ import Stepper from '@viz/Stepper.vue'
 
 **Animation** generates a sequence of images that, played one after another, make things move or change. Each image is a **frame**; sequences typically run at **24 to 60+ frames per second**. It was invented to show sequences and movement over time.
 
-What may change from frame to frame: **position** (translation/rotation), **size**, **colour**, **transparency**, or **surface texture**.
+What may change from frame to frame: **position** (translation/rotation), **size**, **color**, **transparency**, or **surface texture**.
 
 | Application area | Use |
 | ---------------- | --- |

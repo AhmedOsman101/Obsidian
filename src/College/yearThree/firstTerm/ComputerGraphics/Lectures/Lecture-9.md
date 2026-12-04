@@ -76,18 +76,18 @@ The origin is the **top-left corner** and **$y$ grows downward**. `initwindow(w,
 | `bar(l,t,r,b)` | Filled rectangle | `bar(50,50,150,100)` |
 | `fillellipse(x,y,xr,yr)` | Filled ellipse | `fillellipse(200,150,60,30)` |
 
-### Colours, Styles and Text
+### Colors, Styles and Text
 
 | Function | Purpose | Example |
 | -------- | ------- | ------- |
-| `setcolor(c)` | Outline / text colour | `setcolor(YELLOW)` |
-| `setbkcolor(c)` | Background colour (then `cleardevice`) | `setbkcolor(BLUE)` |
-| `setfillstyle(style,c)` | Fill pattern and colour | `setfillstyle(SOLID_FILL,RED)` |
+| `setcolor(c)` | Outline / text color | `setcolor(YELLOW)` |
+| `setbkcolor(c)` | Background color (then `cleardevice`) | `setbkcolor(BLUE)` |
+| `setfillstyle(style,c)` | Fill pattern and color | `setfillstyle(SOLID_FILL,RED)` |
 | `setlinestyle(s,p,t)` | Line type and thickness | `setlinestyle(DASHED_LINE,0,3)` |
 | `outtextxy(x,y,str)` | Write text at a position | `outtextxy(10,10,"Frame 1")` |
 | `settextstyle(f,d,size)` | Font, direction and size | `settextstyle(DEFAULT_FONT,0,2)` |
 
-Colour constants include `BLACK`, `BLUE`, `GREEN`, `CYAN`, `RED`, `MAGENTA`, `YELLOW`, `WHITE`.
+Color constants include `BLACK`, `BLUE`, `GREEN`, `CYAN`, `RED`, `MAGENTA`, `YELLOW`, `WHITE`.
 
 ### Functions That Make Animation Possible
 

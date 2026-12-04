@@ -8,6 +8,10 @@ next:
   link: "/College/yearThree/firstTerm/ComputerGraphics/Lectures/Lecture-3"
 ---
 
+<script setup>
+import BresenhamViz from '@viz/BresenhamViz.vue'
+</script>
+
 # Computer Graphics - Lecture 2
 
 ## What Is a Vector?
@@ -282,18 +286,9 @@ $$P_k < 0 \Rightarrow E = (X_k + 1, \; Y_k)$$
 > [!NOTE] Why the order matters
 > $\Delta X$ and $\Delta Y$ must be known before $P_0$ can be computed, and $P_0$ must be known before the first pixel step. Each step then **updates** $P_k$ in place rather than recomputing it, which is the source of the algorithm's speed.
 
-```mermaid
-flowchart TD
-  S[Start: X0, Y0] --> D[Step 1: compute dX, dY]
-  D --> P[Step 2: P0 = 2dY − dX]
-  P --> C{Pk >= 0 ?}
-  C -- "yes, NE" --> NE[Xk+1 = Xk+1<br/>Yk+1 = Yk+1<br/>Pk+1 = Pk + 2dY − 2dX]
-  C -- "no, E" --> E[Xk+1 = Xk+1<br/>Yk+1 = Yk<br/>Pk+1 = Pk + 2dY]
-  NE --> R[Step 4: reached endpoint<br/>or dX − 1 iterations ?]
-  E --> R
-  R -- "no" --> C
-  R -- "yes" --> END[End]
-```
+The stepper below runs the worked line. Each step shows $P_k$, the E or NE choice, the updated decision value, and the pixels plotted so far. In a plain text editor it is just this marker; the decision table above gives the same steps.
+
+<BresenhamViz />
 
 ### Worked Example
 
@@ -327,4 +322,4 @@ Plot the initial point $(x_0, y_0) = (20, 10)$ and determine successive pixel po
 > [!NOTE] The $P_k$ cycle
 > $P_k$ repeats every **two** steps (6, 2, −2, 14, 10, 6, 2, −2, 14, 10 …) because the NE and E updates differ by $2\Delta X = 20$. Verifying this cycle is the fastest way to check a hand-computed table.
 
-_15 min read (source: 12 min)_
+_13 min read (source: 12 min)_

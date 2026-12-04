@@ -8,16 +8,21 @@ next:
   link: "/College/yearThree/firstTerm/ComputerGraphics/Lectures/Lecture-6"
 ---
 
+<script setup>
+import ScanlineFillViz from '@viz/ScanlineFillViz.vue'
+import FillWaveViz from '@viz/FillWaveViz.vue'
+</script>
+
 # Computer Graphics - Lecture 5: Polygon Filling
 
 ## What Polygon Filling Means
 
-**Polygon filling** colours the interior of a polygon with a solid color, a pattern, or a texture while keeping the **boundary** intact.
+**Polygon filling** colors the interior of a polygon with a solid color, a pattern, or a texture while keeping the **boundary** intact.
 
 | Algorithm                  | How it reaches the interior                                           | Starts from       |
 | -------------------------- | --------------------------------------------------------------------- | ----------------- |
 | **Scan-line polygon fill** | Scans horizontal lines and fills the spans between intersection pairs | The lowest vertex |
-| **Flood fill**             | Spreads from a seed to neighbours that match the target color         | A **seed point**  |
+| **Flood fill**             | Spreads from a seed to neighbors that match the target color         | A **seed point**  |
 | **Boundary fill**          | Spreads from a seed until it meets the boundary color                 | A **seed point**  |
 
 The scan-line method works on the **geometry** of the polygon. Flood fill and boundary fill work on the **pixels** already on the screen, so they need a closed boundary to exist first.
@@ -53,18 +58,9 @@ The algorithm scans the polygon **horizontally** from its **lowermost vertex** t
 3. Draw a line from $(x_1,y_k)$ to $(x_2,y_k)$ with the required color, then from $(x_3,y_k)$ to $(x_4,y_k)$, and so on.
 4. Move up one scan line and repeat until the top vertex is reached.
 
-```mermaid
-flowchart TD
-  S[Start: y = lowest vertex] --> I[Intersect scan line with all edges]
-  I --> O{Number of intersections odd?}
-  O -- "yes, vertex case" --> V[Apply the vertex rule]
-  O -- "no" --> P[Sort x values and pair them]
-  V --> P
-  P --> F[Fill each span between a pair]
-  F --> N{Top vertex reached?}
-  N -- "no, y = y + 1" --> I
-  N -- "yes" --> E[Done]
-```
+The interactive fill below steps one scan line at a time. It shows the raw intersections with their source edge or vertex, the vertex count (once or twice) with the reason, the paired spans, and the pixel count for each row. Switch shape presets to see local maxima and minima; press Play to watch the scan move. In a plain text editor it is just this marker, so the notes above and below stand on their own.
+
+<ScanlineFillViz />
 
 ### The Vertex Problem
 
@@ -123,35 +119,27 @@ Fill the polygon with vertices $(2,2)$, $(12,2)$, $(12,8)$, $(7,12)$, $(2,8)$.
 Total filled pixels: $6 \times 11 + 7 + 5 + 3 = 81$.
 
 > [!NOTE] Why row 12 fills nothing
-> The top vertex is a single point. Counting it twice produces a pair with the same $x$, so the span length is zero. That is exactly the behaviour the special case is designed to give.
+> The top vertex is a single point. Counting it twice produces a pair with the same $x$, so the span length is zero. That is exactly the behavior the special case is designed to give.
 
 ## Flood Fill
 
-**Flood fill** fills a connected area with a new color, starting from a pixel called the **seed point**. It spreads to neighbouring pixels that satisfy the filling condition and stops when no eligible neighbour is left.
+**Flood fill** fills a connected area with a new color, starting from a pixel called the **seed point**. It spreads to neighboring pixels that satisfy the filling condition and stops when no eligible neighbor is left.
 
-| Variant                  | Neighbours checked                            | Behaviour                          |
+| Variant                  | Neighbors checked                            | Behavior                          |
 | ------------------------ | --------------------------------------------- | ---------------------------------- |
-| **4-connected (4-fill)** | Up, down, left, right                         | Diagonal pixels are not neighbours |
+| **4-connected (4-fill)** | Up, down, left, right                         | Diagonal pixels are not neighbors |
 | **8-connected (8-fill)** | Up, down, left, right, and the four diagonals | Fill can spread diagonally         |
 
 ### How It Works
 
 1. **Start:** pick a pixel inside the area to be filled.
-2. **Flood:** change its color, then examine its neighbours.
-3. **Continue:** every neighbour that satisfies the condition is colored and processed in turn.
-4. **Stop:** when no unfilled neighbour satisfies the condition.
+2. **Flood:** change its color, then examine its neighbors.
+3. **Continue:** every neighbor that satisfies the condition is colored and processed in turn.
+4. **Stop:** when no unfilled neighbor satisfies the condition.
 
-```mermaid
-flowchart TD
-  S[Seed pixel] --> C{Matches target color<br/>and not already filled?}
-  C -- "yes" --> F[Set to fill color]
-  F --> N[Push the 4 or 8 neighbours]
-  N --> C
-  C -- "no" --> X[Skip this pixel]
-  X --> D{Stack empty?}
-  D -- "no" --> C
-  D -- "yes" --> E[Stop]
-```
+The visualizer below steps the wavefront outward from the seed, one pixel at a time. Switch between **4-connected** and **8-connected** to see the diagonal leak directly, and between **flood fill** and **boundary fill** to compare their stopping conditions. In a plain text editor it is just this marker; the prose and tables below give the same information.
+
+<FillWaveViz />
 
 **Color roles in the example.** White pixels can be filled with red. Blue pixels are not the target color and must not be filled. Red pixels are already filled and are not processed again.
 
@@ -181,7 +169,7 @@ The boundary has 6 pixels, so 30 pixels are free.
 The 4-connected fill cannot cross a diagonal wall, because moving only up, down, left, or right never passes between two corner-touching boundary pixels. The 8-connected fill can step diagonally through the gap and leaks into the region on the other side.
 
 > [!NOTE] When the leak matters
-> A thin diagonal line drawn with 4-connected pixels is watertight for 4-fill and leaky for 8-fill. A drawing package that offers both modes is really asking which of the two behaviours the artist wants.
+> A thin diagonal line drawn with 4-connected pixels is watertight for 4-fill and leaky for 8-fill. A drawing package that offers both modes is really asking which of the two behaviors the artist wants.
 
 ### Flood Fill Task Procedure
 
@@ -191,13 +179,13 @@ The task slide gives the outline of a paint-style fill:
 2. Choose a **seed** position inside the area to be filled.
 3. While progress is possible, **flood out** from the seed or from already colored pixels using 4-fill or 8-fill.
 
-The loop ends when no neighbour can be colored, which means the seed region is completely surrounded by boundary or by the fill color.
+The loop ends when no neighbor can be colored, which means the seed region is completely surrounded by boundary or by the fill color.
 
 ## Boundary Fill
 
 **Boundary fill** fills the interior of a closed region from a seed point and stops when it reaches the **boundary color**.
 
-| Variant                       | Neighbours checked                     |
+| Variant                       | Neighbors checked                     |
 | ----------------------------- | -------------------------------------- |
 | **4-connected boundary fill** | Up, down, left, right                  |
 | **8-connected boundary fill** | The four sides plus the four diagonals |

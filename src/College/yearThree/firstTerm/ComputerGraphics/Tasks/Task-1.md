@@ -58,7 +58,7 @@ int main() {
   int gm;
   initgraph(&gd, &gm, "C:\\tc\\bgi");
 
-  int cx = 320;   // centre of the ellipse
+  int cx = 320;   // center of the ellipse
   int cy = 260;
   int rx = 230;   // horizontal radius
   int ry = 150;   // vertical radius

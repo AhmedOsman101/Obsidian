@@ -52,7 +52,7 @@ The report should compare the images and give 2 or 3 observations on image quali
 
 ## What Each Bit Depth Means
 
-The number of intensity levels is $2^{b}$ for a bit depth $b$. The **step** between neighbouring levels is $255/(2^{b}-1)$ on the 0 to 255 scale.
+The number of intensity levels is $2^{b}$ for a bit depth $b$. The **step** between neighboring levels is $255/(2^{b}-1)$ on the 0 to 255 scale.
 
 | Version | Levels | Level values            | Step | Maximum error (half a step) |
 | ------- | ------ | ----------------------- | ---- | --------------------------- |
@@ -92,7 +92,7 @@ Error equals the difference between the original value and the stored level, so 
 
 ### Effect of Dithering
 
-Dithering spreads the error over neighbouring pixels instead of rounding each pixel on its own. In a 1-bit image, a flat area of intensity 137 becomes a pattern in which about **54 percent** of the pixels are white, because $137/255\approx0.54$. At normal viewing distance the eye averages the pattern back to gray, so the gradient reappears. The error is still present pixel by pixel; it is no longer concentrated in visible bands.
+Dithering spreads the error over neighboring pixels instead of rounding each pixel on its own. In a 1-bit image, a flat area of intensity 137 becomes a pattern in which about **54 percent** of the pixels are white, because $137/255\approx0.54$. At normal viewing distance the eye averages the pattern back to gray, so the gradient reappears. The error is still present pixel by pixel; it is no longer concentrated in visible bands.
 
 ### Posterization
 
@@ -128,7 +128,7 @@ for y in range(h):
     new = 255.0 if old > 127.5 else 0.0
     err = old - new
     dith[y, x] = new
-    # Push the error to the four unprocessed neighbours
+    # Push the error to the four unprocessed neighbors
     if x + 1 < w:
       dith[y, x + 1] += err * 7 / 16
     if y + 1 < h:

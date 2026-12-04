@@ -99,14 +99,14 @@ circle(int x, int y, int radius)
 ```
 
 ```cpp
-// Three concentric circles share one centre
+// Three concentric circles share one center
 setcolor(GREEN);
 circle(320, 240, 50);
 circle(320, 240, 100);
 circle(320, 240, 150);
 ```
 
-**Output.** Three green rings around $(320,240)$ with radii 50, 100, and 150. Concentric means they share the same centre, so the gaps between the rings are equal.
+**Output.** Three green rings around $(320,240)$ with radii 50, 100, and 150. Concentric means they share the same center, so the gaps between the rings are equal.
 
 ## arc()
 
@@ -258,7 +258,7 @@ void floodfill(int x, int y, int border_color)
 `setfillstyle` sets the pattern and color used by `bar`, `fillpoly`, `fillellipse`, `sector`, and `floodfill`. `floodfill` starts at the seed $(x,y)$ and spreads until it reaches pixels of `border_color`.
 
 ```cpp
-// Draw a circle, then fill its interior from the centre
+// Draw a circle, then fill its interior from the center
 setcolor(WHITE);
 circle(320, 240, 120);
 setfillstyle(SOLID_FILL, CYAN);
@@ -282,7 +282,7 @@ floodfill(320, 240, WHITE);
 
 ## Worked Example: A Complete Picture
 
-Draw a red circle with a blue centre, a yellow rectangle around it, and fill the gap in a hatch pattern.
+Draw a red circle with a blue center, a yellow rectangle around it, and fill the gap in a hatch pattern.
 
 ```cpp
 // Composite drawing using most of the functions in this section

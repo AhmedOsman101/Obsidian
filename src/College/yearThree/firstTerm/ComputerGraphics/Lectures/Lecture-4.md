@@ -10,6 +10,7 @@ next:
 
 <script setup>
 import PointPlotter3D from '@viz/PointPlotter3D.vue'
+import ScanlineFillViz from '@viz/ScanlineFillViz.vue'
 </script>
 
 # Computer Graphics - Lecture 4: 3D Transformations and Polygon Filling
@@ -207,7 +208,7 @@ An interactive plotter for the transformations in this lecture. It plots points 
 
 ## Polygon Filling
 
-**Polygon filling** colours the interior of a closed polygon after its boundary is known. The boundary must stay intact; only pixels inside it change.
+**Polygon filling** colors the interior of a closed polygon after its boundary is known. The boundary must stay intact; only pixels inside it change.
 
 | Type             | Definition                                                                        |
 | ---------------- | --------------------------------------------------------------------------------- |
@@ -234,17 +235,11 @@ The **scan-line algorithm** works in three steps:
 
 The scan starts at the **lowermost vertex** and ends at the **topmost vertex**, so the loop runs over the vertical extent of the polygon.
 
-```mermaid
-flowchart TD
-  A[Start at lowest y] --> B[Find edge intersections on this scan line]
-  B --> C[Sort x values]
-  C --> D[Pair intersections and fill each span]
-  D --> E{Reached top vertex?}
-  E -- "no, y = y + 1" --> B
-  E -- "yes" --> F[Done]
-```
+The interactive fill below runs the same three steps on the quadrilateral from the example. Step through the scan lines to see the intersections and the spans they pair into. On the published page this is a live SVG; in a plain text editor it is just this marker.
+
+<ScanlineFillViz :points="[{ x: 2, y: 2 }, { x: 8, y: 2 }, { x: 8, y: 6 }, { x: 4, y: 9 }]" :initial-y="3" />
 
 > [!NOTE] Where the details live
 > Lecture 5 covers the same algorithm with the vertex rules, the two special cases, and a full worked scan. This lecture only introduces the idea, so the complete treatment is in [Lecture 5](/College/yearThree/firstTerm/ComputerGraphics/Lectures/Lecture-5).
 
-_12 min read (source: 7 min)_
+_13 min read (source: 7 min)_

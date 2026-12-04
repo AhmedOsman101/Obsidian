@@ -247,15 +247,17 @@ onBeforeUnmount(stop);
         <text v-for="row in Math.floor(gridH / 2) + 1" :key="`ty${row}`" x="-0.2" :y="gridH - (row * 2 - 1) + 0.25">{{ row * 2 - 2 }}</text>
       </g>
 
-      <line
-        v-for="s in scanned"
-        :key="`fill${s.row}`"
-        :x1="px(s.spans[0]?.left ?? 0)"
-        :y1="py(s.row)"
-        :x2="px(s.spans[0]?.right ?? 0)"
-        :y2="py(s.row)"
-        class="viz-scan__filled"
-      />
+      <template v-for="s in scanned" :key="`row${s.row}`">
+        <line
+          v-for="(span, i) in s.spans"
+          :key="`fill${s.row}-${i}`"
+          :x1="px(span.left)"
+          :y1="py(s.row)"
+          :x2="px(span.right)"
+          :y2="py(s.row)"
+          class="viz-scan__filled"
+        />
+      </template>
       <line
         v-for="(s, i) in current?.spans ?? []"
         :key="`span${i}`"

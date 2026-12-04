@@ -80,6 +80,44 @@ Clip a line against the window edges in turn:
 
 **Strategy:** find lines completely inside or certainly outside before computing intersections. Cheap **bit operations** run first; expensive intersection calculations are applied only to undecided lines.
 
+### How to Compute an Outcode
+
+A **4-bit outcode** is built from four comparisons of the point $(x,y)$ against the window bounds $x_{wmin}, x_{wmax}, y_{wmin}, y_{wmax}$. Bit order is **top, bottom, right, left**; a bit is **1** when the point is **outside** that border, **0** when it is in the visible half-plane.
+
+| Bit | Weight | Set to 1 when | Test |
+| --- | ------ | ------------- | ---- |
+| Top | $8$ | Point is above the window | $y > y_{wmax}$ |
+| Bottom | $4$ | Point is below the window | $y < y_{wmin}$ |
+| Right | $2$ | Point is right of the window | $x > x_{wmax}$ |
+| Left | $1$ | Point is left of the window | $x < x_{wmin}$ |
+
+$$\text{code} = (y > y_{wmax}?\,8:0)\;|\;(y < y_{wmin}?\,4:0)\;|\;(x > x_{wmax}?\,2:0)\;|\;(x < x_{wmin}?\,1:0)$$
+
+```cpp
+// Four comparisons and three ORs - no division, no trig.
+int outcode(float x, float y, float xmin, float xmax, float ymin, float ymax) {
+  int code = 0;
+  if (y > ymax) code |= 8; // top
+  if (y < ymin) code |= 4; // bottom
+  if (x > xmax) code |= 2; // right
+  if (x < xmin) code |= 1; // left
+  return code;
+}
+```
+
+**Worked examples.** Window $x \in [2,8]$, $y \in [2,6]$:
+
+| Point | Tests that fire | Code |
+| ----- | --------------- | ---- |
+| $(1,7)$ | $y>6$ and $x<2$ → $8+1$ | `1001` (top-left) |
+| $(9,1)$ | $x>8$ and $y<2$ → $2+4$ | `0110` (bottom-right) |
+| $(4,4)$ | none | `0000` (inside) |
+| $(1.5,1.5)$ with window $x\in[3,7], y\in[3,6]$ | $y<3$ and $x<3$ → $4+1$ | `0101` (bottom-left) |
+| $(9.5,7.5)$ with the same window | $y>6$ and $x>7$ → $8+2$ | `1010` (top-right) |
+
+> [!NOTE] Why the code is cheap
+> Assignment needs only comparisons and OR operations. The expensive intersection calculation comes later, and only for lines that the accept/reject tests cannot decide.
+
 ### Region Codes (Outcodes)
 
 The borderlines divide the plane into **nine regions**. Each endpoint receives a **4-bit outcode**; a bit is **0** when the point is in the **positive (visible) half-plane**, **1** otherwise. Assigning the code needs only comparisons or subtractions.
@@ -93,7 +131,9 @@ Bit order is **top, bottom, right, left**: top = above $y_{wmax}$, bottom = belo
 
 <OutcodeExplorer />
 
-The grid above gives the code of each region; the panel assigns codes to two endpoints and applies the bitwise tests. In the default example, P1 lies bottom-left (`0101`) and P2 lies top-right (`1010`), so their AND is `0000` and clipping is required.
+Pick one of the preset cases in the explorer below — no typing required. Each case shows the nine-region layout, a small picture of the line against the window, the two outcodes, their bitwise AND, and the resulting decision. The presets are the four cases from the lecture plus the worked example. On the published page these are live SVGs; in a plain text editor this is just a marker, and the table and formula above carry the same information.
+
+![The nine regions and their outcodes, taken from the lecture PDF](imgs/region-codes-nine-regions.png)
 
 ### Trivial Accept and Trivial Reject
 
@@ -133,6 +173,8 @@ The line has $\Delta x = 8$, $\Delta y = 6$, so a boundary at $x=b$ gives $y=1.5
 
 Final visible segment: $(3.50,\,3.00)$ to $(7.00,\,5.62)$, both outcodes `0000` → **accept**.
 
+![Cohen-Sutherland worked example: the clipped segment inside the window, from the lecture PDF](imgs/cohen-sutherland-worked-example.png)
+
 > [!NOTE] Source of the numbers
 > The solution slide is a figure, not text; the coordinates above are read from it and match the parametric calculation (the exact $y$ at $x=7$ is $5.625$).
 
@@ -142,6 +184,50 @@ Final visible segment: $(3.50,\,3.00)$ to $(7.00,\,5.62)$, both outcodes `0000` 
 - **Few intersections** — only lines that actually cross the boundary need intersection calculations.
 - **Iterative refinement** — each clip moves the segment toward a trivial accept or reject.
 - **Practical** — in typical scenes most lines are completely visible or completely invisible, so the algorithm rarely pays for an intersection.
+
+## Cohen-Sutherland: worked questions
+
+Extra practice from the study guide. Try each before opening the answer; the lecture PDF remains the source of truth.
+
+**Q1.** Window $x\in[2,8], y\in[2,6]$. Give the outcodes of $A(1,7)$, $B(9,1)$, $C(4,4)$.
+
+<details>
+<summary>Answer</summary>
+
+$A$: $y>6$ and $x<2$ → `1001` (top-left). $B$: $x>8$ and $y<2$ → `0110` (bottom-right). $C$: no test fires → `0000` (inside).
+</details>
+
+**Q2.** Codes are `1010` and `0010`. Accept, reject, or clip?
+
+<details>
+<summary>Answer</summary>
+
+**Reject.** The AND is `0010` ≠ `0000`: both endpoints share the top bit (above the window), so the whole line is on the outside of that border. No intersection math is needed.
+</details>
+
+**Q3.** For $P(2,2)$, $Q(8,6)$, find the point at $u=0.25$ in $X(u)=P+u(Q-P)$.
+
+<details>
+<summary>Answer</summary>
+
+$X(0.25)=(2,2)+0.25(6,4)=(3.5,3)$. The parameter runs from $u=0$ at $P$ to $u=1$ at $Q$, so $0.25$ is a quarter of the way along the segment.
+</details>
+
+**Q4.** Window $x\in[2,8], y\in[2,6]$. Clip $A(0,3)\to B(3,7)$.
+
+<details>
+<summary>Answer</summary>
+
+$A$ has code `0001` (left), $B$ has code `1000` (top), AND is `0000`, so clipping is required. Slope $m=\Delta y/\Delta x=4/3$. Clip $A$ at $x=2$: $y=3+(2-0)\cdot 4/3=5.67$, giving $(2,5.67)$ with code `0000`. Clip $B$ at $y=6$: $x=0+(6-3)/(4/3)=2.25$, giving $(2.25,6)$ with code `0000`. Both inside → the visible segment is $(2,5.67)$ to $(2.25,6)$.
+</details>
+
+**Q5.** Window $x\in[3,7], y\in[3,6]$, line $(1.5,1.5)\to(9.5,7.5)$. Using the parameter $u$, find the visible interval.
+
+<details>
+<summary>Answer</summary>
+
+$X(u)=(1.5+8u,\;1.5+6u)$. The four bounds give $x\ge3\Rightarrow u\ge0.1875$, $x\le7\Rightarrow u\le0.6875$, $y\ge3\Rightarrow u\ge0.25$, $y\le6\Rightarrow u\le0.75$. Their intersection is $u\in[0.25,\,0.6875]$, whose endpoints are exactly $(3.5,3)$ and $(7,5.625)$ — the same result as the edge-by-edge clipping table.
+</details>
 
 ## Recall: before you leave this note
 
@@ -155,4 +241,4 @@ Bring any answer you cannot justify back to me — nothing is off-limits.
   { q: 'In the worked example, what are the final clipped endpoints?', options: ['(1.5, 1.5) and (9.5, 7.5)', '(3, 3) and (7, 6) corners', '(3.50, 3.00) and (7.00, 5.62)'], answer: 2, why: 'Clipping against left, bottom, top and right edges in turn replaces each outside endpoint. The surviving segment has both outcodes 0000, so it is accepted.' }
 ]" />
 
-_9 min read (source: 11 min)_
+_14 min read (source: 11 min)_

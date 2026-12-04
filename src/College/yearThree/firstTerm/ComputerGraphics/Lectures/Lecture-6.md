@@ -56,6 +56,10 @@ The four tabs below turn the technique list into something you can move. **Keyfr
 
 <AnimationTechniquesViz />
 
+![Keyframes with generated in-betweens, plus squash and stretch, arcs, and slow in / slow out](imgs/keyframes-and-principles.png)
+
+*Extra figure from the study guide.* The circles between the two keys are generated frames; the spacing of the dots in the timing strip shows why slow in / slow out reads as weight.
+
 ## Graphics Animation Pipeline
 
 The scene must be updated continuously so the viewer perceives continuous motion. Four stages repeat every frame:
@@ -110,6 +114,32 @@ Developed at Disney; still fundamental for both 2D and 3D animation.
 > [!NOTE] Where these sit
 > Motion capture and procedural animation are the advanced end of the technique list: keyframes give direct control, motion capture gives realism from reality, and procedural methods generate motion that would be impractical to draw by hand.
 
+## Extra worked questions (study guide, not the lecture PDF)
+
+**Q1.** A 5-second clip at 24 FPS. How many frames, and what is the frame time at 60 FPS?
+
+<details>
+<summary>Answer</summary>
+
+$\text{frames}=5\times24=120$. At 60 FPS, $\text{frame time}=1000/60\approx16.7$ ms. The general relations are $\text{frames}=\text{seconds}\times\text{FPS}$ and $\text{frame time}=1000/\text{FPS}$ ms.
+</details>
+
+**Q2.** Keyframes: frame 0 has $x=10$, frame 24 has $x=130$. With linear interpolation, find $x$ at frames 6 and 18.
+
+<details>
+<summary>Answer</summary>
+
+$x(f)=10+(f-0)/(24-0)\cdot(130-10)$. At $f=6$: $10+0.25\cdot120=40$. At $f=18$: $10+0.75\cdot120=100$. In-betweens are generated from the two keys, not drawn by hand.
+</details>
+
+**Q3.** A game spends 25 ms per frame on update, simulation and render. Can it hold 60 FPS? What rate can it reach?
+
+<details>
+<summary>Answer</summary>
+
+No. 60 FPS allows only $1000/60\approx16.7$ ms per frame. At 25 ms the ceiling is $1000/25=40$ FPS. Double buffering prevents flicker but cannot make the work fit into a shorter frame budget.
+</details>
+
 ## Recall: before you leave this note
 
 Answer first, then check. The exam question is usually the *distinction*, not the definition.
@@ -122,4 +152,4 @@ Bring any answer you cannot justify back to me — nothing is off-limits.
   { q: 'Few frames for an action means what to the viewer?', options: ['Slow motion with many in-between poses', 'Fast motion because fewer frames are shown', 'No motion because the frames must be equal'], answer: 1, why: 'Timing is the number of frames for an action. Fewer frames cover the same movement in less time, so the action reads as faster.' }
 ]" />
 
-_8 min read (source: 12 min)_
+_10 min read (source: 12 min)_

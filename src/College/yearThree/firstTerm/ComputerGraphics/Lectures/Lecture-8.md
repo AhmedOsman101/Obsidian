@@ -113,6 +113,10 @@ The same cube under all four projection types is shown below; rotate it to see w
 
 <ProjectionViz />
 
+![Parallel versus perspective projection, and orthographic, Cavalier and Cabinet cubes](imgs/projection-types.png)
+
+*Extra figure from the study guide.* The dashed projectors in the left half stay parallel; the ones on the right converge at a finite center of projection, so the image of the distant object is smaller.
+
 | Property | **Parallel projection** | **Perspective projection** |
 | -------- | ----------------------- | -------------------------- |
 | Projectors | **Parallel lines** | **Converge** to a center |
@@ -157,4 +161,4 @@ Bring any answer you cannot justify back to me — nothing is off-limits.
   { q: 'Which volume is a frustum with near and far planes?', options: ['Orthographic view volume box', 'Perspective view volume', 'Normalized device unit cube'], answer: 1, why: 'A perspective view volume is a truncated pyramid (frustum) bounded by near and far clipping planes; the orthographic one is a box.' }
 ]" />
 
-_9 min read (source: 8 min)_
+_10 min read (source: 8 min)_

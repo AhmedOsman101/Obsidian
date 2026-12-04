@@ -134,6 +134,10 @@ Fill the polygon with vertices $(2,2)$, $(12,2)$, $(12,8)$, $(7,12)$, $(2,8)$.
 
 Total filled pixels: $6 \times 11 + 7 + 5 + 3 = 81$.
 
+![Worked scan-line spans on rows y=6 and y=4 for a different pentagon](imgs/scanline-worked-spans.png)
+
+*Extra figure from the study guide.* It uses a different polygon, but it shows the same idea as the table: paired crossings become spans, and a vertex hit can produce two spans that meet at the vertex.
+
 > [!NOTE] Why row 12 fills nothing
 > The top vertex is a single point. Counting it twice produces a pair with the same $x$, so the span length is zero. That is exactly the behavior the special case is designed to give.
 
@@ -145,6 +149,10 @@ Total filled pixels: $6 \times 11 + 7 + 5 + 3 = 81$.
 | ------------------------ | --------------------------------------------- | ---------------------------------- |
 | **4-connected (4-fill)** | Up, down, left, right                         | Diagonal pixels are not neighbors |
 | **8-connected (8-fill)** | Up, down, left, right, and the four diagonals | Fill can spread diagonally         |
+
+![Four-connected neighbors versus eight-connected neighbors, with a diagonal wall](imgs/connectivity-4-vs-8.png)
+
+*Extra figure from the study guide.* The wall is one pixel thick: 4-connectivity cannot cross it, 8-connectivity steps between the diagonal pixels. The lecture PDF's $6\times6$ example below gives the same result in numbers.
 
 The two grids below apply the **same seed and the same step** to the same wall. Step them together: the 4-fill stops at the diagonal wall, while the 8-fill slips through the corner gap. Switch to boundary fill to see a closed border stop both variants. On the published page these are live SVGs; in a plain text editor this is just a marker.
 
@@ -240,6 +248,34 @@ The `current != fill` test is not decoration. Without it the function calls itse
 > [!NOTE] Which one to use
 > Boundary fill assumes a drawn outline, so it suits shape tools that stroke an outline first. Flood fill assumes a flat background, so it suits the paint bucket, where clicking a white area replaces exactly that area and leaves the outline alone.
 
+## Extra worked questions (study guide, not the lecture PDF)
+
+These use a different pentagon, so they are practice for the *rule*, not new lecture content. Try each before opening the answer.
+
+**Q1.** Polygon $A(1,1), B(9,1), C(9,8), D(5,4), E(1,8)$. Find the spans on scan line $y=7$.
+
+<details>
+<summary>Answer</summary>
+
+Edges crossing $y=7$: $EA$ at $x=1$, $DE$ at $x=2$, $CD$ at $x=8$, $BC$ at $x=9$. Sorted crossings: $1, 2, 8, 9$, so the pairs are $(1,2)$ and $(8,9)$. The row paints two short spans, one on each side of the notch.
+</details>
+
+**Q2.** A scan line passes through a vertex at $y=5$; its two neighboring vertices have $y=2$ and $y=9$. Count the vertex once or twice? Why?
+
+<details>
+<summary>Answer</summary>
+
+**Once.** The neighbors are on opposite sides of the row ($2 < 5 < 9$), so the boundary passes straight through the vertex. It behaves like an ordinary edge crossing.
+</details>
+
+**Q3.** A one-pixel-thick diagonal line bounds a region. Which connectivity is safe for fill, and why?
+
+<details>
+<summary>Answer</summary>
+
+**4-connected.** Its moves are only up, down, left and right, so it cannot pass between two corner-touching boundary pixels. An 8-connected fill can step diagonally through the gap and leak into the other region.
+</details>
+
 ## Recall: before you leave this note
 
 Answer each question out loud before clicking. Say *why* after the feedback, even when you are right — that is the part that survives the exam.
@@ -252,4 +288,4 @@ Bring any answer you cannot justify back to me — nothing is off-limits.
   { q: 'Which condition actually stops boundary fill?', options: ['A neighbor matches the original target color', 'The pixel matches the border or fill color', 'The scan line reaches the top vertex'], answer: 1, why: 'Boundary fill needs the border color and the fill color. It stops at a boundary-colored pixel and will not revisit an already filled pixel.' }
 ]" />
 
-_18 min read (source: 7 min)_
+_20 min read (source: 7 min)_

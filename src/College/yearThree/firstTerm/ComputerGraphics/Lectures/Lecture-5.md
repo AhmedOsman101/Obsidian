@@ -11,6 +11,8 @@ next:
 <script setup>
 import ScanlineFillViz from '@viz/ScanlineFillViz.vue'
 import FillWaveViz from '@viz/FillWaveViz.vue'
+import FillCompareViz from '@viz/FillCompareViz.vue'
+import RecallQuiz from '@viz/RecallQuiz.vue'
 </script>
 
 # Computer Graphics - Lecture 5: Polygon Filling
@@ -144,6 +146,10 @@ Total filled pixels: $6 \times 11 + 7 + 5 + 3 = 81$.
 | **4-connected (4-fill)** | Up, down, left, right                         | Diagonal pixels are not neighbors |
 | **8-connected (8-fill)** | Up, down, left, right, and the four diagonals | Fill can spread diagonally         |
 
+The two grids below apply the **same seed and the same step** to the same wall. Step them together: the 4-fill stops at the diagonal wall, while the 8-fill slips through the corner gap. Switch to boundary fill to see a closed border stop both variants. On the published page these are live SVGs; in a plain text editor this is just a marker.
+
+<FillCompareViz />
+
 ### How It Works
 
 1. **Start:** pick a pixel inside the area to be filled.
@@ -234,4 +240,16 @@ The `current != fill` test is not decoration. Without it the function calls itse
 > [!NOTE] Which one to use
 > Boundary fill assumes a drawn outline, so it suits shape tools that stroke an outline first. Flood fill assumes a flat background, so it suits the paint bucket, where clicking a white area replaces exactly that area and leaves the outline alone.
 
-_16 min read (source: 7 min)_
+## Recall: before you leave this note
+
+Answer each question out loud before clicking. Say *why* after the feedback, even when you are right — that is the part that survives the exam.
+
+Bring any answer you cannot justify back to me — nothing is off-limits.
+
+<RecallQuiz :questions="[
+  { q: 'A tip emits two identical x values. What decides whether they paint a span?', options: ['How many other crossings sort alongside them', 'Which color the caller passes to boundary fill', 'How many vertices the polygon has in total'], answer: 0, why: 'Pairing happens after sorting all x values. With no other crossings the copies pair together into an empty span; with crossings on both sides they become the shared boundary of two painted spans.' },
+  { q: 'On the 6x6 diagonal wall, how many cells does 4-connected fill reach?', options: ['30', '16', '15'], answer: 2, why: 'The 4-fill reaches only the triangle where r + c < 5, which is 15 cells. The 8-fill slips through the diagonal gaps and reaches all 30.' },
+  { q: 'Which condition actually stops boundary fill?', options: ['A neighbor matches the original target color', 'The pixel matches the border or fill color', 'The scan line reaches the top vertex'], answer: 1, why: 'Boundary fill needs the border color and the fill color. It stops at a boundary-colored pixel and will not revisit an already filled pixel.' }
+]" />
+
+_18 min read (source: 7 min)_

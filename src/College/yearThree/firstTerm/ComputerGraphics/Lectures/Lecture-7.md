@@ -11,6 +11,8 @@ next:
 <script setup>
 import OutcodeExplorer from '@viz/OutcodeExplorer.vue'
 import LineClipViz from '@viz/LineClipViz.vue'
+import WindowViewportViz from '@viz/WindowViewportViz.vue'
+import RecallQuiz from '@viz/RecallQuiz.vue'
 </script>
 
 # Computer Graphics - Lecture 7: 2D Viewing
@@ -29,6 +31,10 @@ $$x_{wmin} \le x \le x_{wmax}, \qquad y_{wmin} \le y \le y_{wmax}$$
 | **Viewport / device** | Mapped to screen pixels | $(x_{vmin},y_{vmin})$ to $(x_{vmax},y_{vmax})$ |
 
 After clipping, the remaining content is mapped to the viewport by the **window-to-viewport transformation**.
+
+Move the point below to see both halves of 2D viewing at once: first the **clip test** against the world window, then the **map** into device pixels. The point turns red when it falls outside and is discarded before the mapping happens. On the published page this is a live SVG; in a plain text editor this is just a marker, and the formula above gives the same result.
+
+<WindowViewportViz />
 
 ## Four Clipping Problems
 
@@ -137,4 +143,16 @@ Final visible segment: $(3.50,\,3.00)$ to $(7.00,\,5.62)$, both outcodes `0000` 
 - **Iterative refinement** — each clip moves the segment toward a trivial accept or reject.
 - **Practical** — in typical scenes most lines are completely visible or completely invisible, so the algorithm rarely pays for an intersection.
 
-_7 min read (source: 11 min)_
+## Recall: before you leave this note
+
+Retrieve the boundary conditions, not the prose.
+
+Bring any answer you cannot justify back to me — nothing is off-limits.
+
+<RecallQuiz :questions="[
+  { q: 'What does a nonzero AND of two outcodes mean?', options: ['Both endpoints share an outside region', 'Both endpoints sit exactly on the window edge', 'The line passes through the window center'], answer: 0, why: 'A shared set bit means both endpoints are outside the same half-plane, so the whole segment is outside: trivial reject with no intersection math.' },
+  { q: 'What happens to geometry outside the clipping window?', options: ['It is mapped to the nearest viewport pixel', 'It is discarded before the viewport mapping', 'It is clipped only when it touches a vertex'], answer: 1, why: 'The clipping window defines the region mapped to the viewport. Everything outside is discarded; only intersecting geometry is clipped to the boundary.' },
+  { q: 'In the worked example, what are the final clipped endpoints?', options: ['(1.5, 1.5) and (9.5, 7.5)', '(3, 3) and (7, 6) corners', '(3.50, 3.00) and (7.00, 5.62)'], answer: 2, why: 'Clipping against left, bottom, top and right edges in turn replaces each outside endpoint. The surviving segment has both outcodes 0000, so it is accepted.' }
+]" />
+
+_9 min read (source: 11 min)_

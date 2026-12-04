@@ -10,6 +10,8 @@ next:
 
 <script setup>
 import Stepper from '@viz/Stepper.vue'
+import AnimationTechniquesViz from '@viz/AnimationTechniquesViz.vue'
+import RecallQuiz from '@viz/RecallQuiz.vue'
 </script>
 
 # Computer Graphics - Lecture 6: Animation
@@ -49,6 +51,10 @@ What may change from frame to frame: **position** (translation/rotation), **size
 | ---- | ---------- | ------- |
 | **Real-time animation** | Each stage of the sequence is viewed **as it is created**; the animation must run at a rate compatible with the **refresh rate** | Simulators and gaming |
 | **Frame-by-frame animation** | Each frame is separately generated and stored, then frames are combined to film and recorded on a monitor | 3D movies and high-quality offline rendering |
+
+The four tabs below turn the technique list into something you can move. **Keyframes** shows the animator's two poses and every generated in-between; **Motion capture** replays recorded poses; **Procedural** generates positions from velocity and gravity; **Timing** puts linear motion beside slow in / slow out. On the published page these are live SVGs; in a plain text editor this is just a marker, and the tables above and below stand alone.
+
+<AnimationTechniquesViz />
 
 ## Graphics Animation Pipeline
 
@@ -104,4 +110,16 @@ Developed at Disney; still fundamental for both 2D and 3D animation.
 > [!NOTE] Where these sit
 > Motion capture and procedural animation are the advanced end of the technique list: keyframes give direct control, motion capture gives realism from reality, and procedural methods generate motion that would be impractical to draw by hand.
 
-_6 min read (source: 12 min)_
+## Recall: before you leave this note
+
+Answer first, then check. The exam question is usually the *distinction*, not the definition.
+
+Bring any answer you cannot justify back to me — nothing is off-limits.
+
+<RecallQuiz :questions="[
+  { q: 'Which technique generates motion from rules instead of stored poses?', options: ['Keyframe animation with interpolated splines', 'Motion capture mapped to a digital character', 'Procedural animation with particle systems'], answer: 2, why: 'Procedural animation generates positions algorithmically each frame. Fire, water, crowds and cloth are hard to keyframe by hand, so rules produce the motion.' },
+  { q: 'What does double buffering actually swap?', options: ['Two buffers, one shown and one being drawn', 'Two polygons, one filled and one outlined', 'Two scan lines, one odd and one even'], answer: 0, why: 'The front buffer is on screen while the back buffer is updated; swapping them when the frame is ready hides partial updates and prevents tearing.' },
+  { q: 'Few frames for an action means what to the viewer?', options: ['Slow motion with many in-between poses', 'Fast motion because fewer frames are shown', 'No motion because the frames must be equal'], answer: 1, why: 'Timing is the number of frames for an action. Fewer frames cover the same movement in less time, so the action reads as faster.' }
+]" />
+
+_8 min read (source: 12 min)_

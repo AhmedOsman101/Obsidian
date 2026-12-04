@@ -6,6 +6,11 @@ prev:
 next: false
 ---
 
+<script setup>
+import TransformMotionViz from '@viz/TransformMotionViz.vue'
+import RecallQuiz from '@viz/RecallQuiz.vue'
+</script>
+
 # Computer Graphics - Lecture 9: Animation with C++ and graphics.h
 
 ## Animation Basics
@@ -176,6 +181,10 @@ With homogeneous $P=(x,y,1)$, every transformation is $P' = M \cdot P$:
 
 Combine several steps by **multiplying their matrices**. Rotate about a pivot: translate by $(-c_x,-c_y)$ → rotate by $\theta$ → translate back by $(+c_x,+c_y)$. **Order matters**: scale → rotate → translate gives the usual result (the shape turns in place, then moves).
 
+Step the frame slider to see each transformation as motion rather than as a formula. The dashed triangle is frame 0; the solid one is the current frame. Scaling is about the center so the shape stays put, and reflection is shown as a velocity flip at the wall. On the published page this is a live SVG; in a plain text editor this is just a marker, and the formulas above carry the same content.
+
+<TransformMotionViz />
+
 ## Putting It All Together
 
 A single full example scales local vertices, rotates and translates them to the moving center, then reflects velocity at the walls:
@@ -222,4 +231,14 @@ while (!kbhit()) {
 | Flicker | Use `setactivepage` / `setvisualpage` |
 | Y axis flipped | $y$ grows downward in `graphics.h` |
 
-_10 min read (source: 14 min)_
+## Recall: before you leave this note
+
+Bring any answer you cannot justify back to me — nothing is off-limits.
+
+<RecallQuiz :questions="[
+  { q: 'Why rotate the original points each frame?', options: ['To avoid accumulating rounding drift', 'To make the shape grow uniformly', 'To change the order of the vertices'], answer: 0, why: 'Applying the total angle to the original points each frame keeps the shape rigid. Rotating the already-rotated result accumulates rounding and deforms it.' },
+  { q: 'What does flipping the sign of dx do?', options: ['It scales the ball about its center', 'It makes the ball bounce off a wall', 'It rotates the ball by 90 degrees'], answer: 1, why: 'Reflection in animation is a velocity sign change: dx = −dx at a vertical wall, dy = −dy at a horizontal wall.' },
+  { q: 'In graphics.h, which way does positive y go?', options: ['Up, as in the lecture math examples', 'Down, from the top-left origin', 'Toward the viewer in three dimensions'], answer: 1, why: 'The graphics.h origin is the top-left corner and y grows downward, so a positive ty moves the object down and a positive angle turns clockwise.' }
+]" />
+
+_12 min read (source: 14 min)_

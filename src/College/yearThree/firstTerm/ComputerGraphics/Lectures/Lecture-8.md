@@ -11,6 +11,8 @@ next:
 <script setup>
 import Stepper from '@viz/Stepper.vue'
 import ProjectionViz from '@viz/ProjectionViz.vue'
+import ViewFrameViz from '@viz/ViewFrameViz.vue'
+import RecallQuiz from '@viz/RecallQuiz.vue'
 </script>
 
 # Computer Graphics - Lecture 8: 3D Viewing
@@ -99,6 +101,10 @@ $$P' = M \cdot (5,4,5,1)^T = (0,\;0.221,\;1.717)$$
 > [!NOTE] Hidden slides
 > Steps 1–6 and the final multiplication are image-only slides in the PDF; the values above are transcribed from those images.
 
+The camera frame itself is interactive below. Move the eye and watch the three axes and the transformed test point change; the default values reproduce the worked example exactly. On the published page this is a live SVG; in a plain text editor this is just a marker, and the six steps above carry the same numbers.
+
+<ViewFrameViz />
+
 ## Projection
 
 **Projection** maps a 3D object onto a **view plane** — the displayed surface — producing a 2D image.
@@ -139,4 +145,16 @@ Object positions transform to the view plane while projectors converge to a fini
 > [!NOTE] Why near and far planes exist
 > They bound the depth interval kept for display; together with the clipping window they make the 3D region that maps into the normalized cube.
 
-_8 min read (source: 8 min)_
+## Recall: before you leave this note
+
+Three distinctions the exam likes to mix up.
+
+Bring any answer you cannot justify back to me — nothing is off-limits.
+
+<RecallQuiz :questions="[
+  { q: 'Which stage maps 3D viewing coordinates onto the 2D view plane?', options: ['MC to WC modeling placement', 'WC to VC camera positioning', 'VC to PC projection transform'], answer: 2, why: 'The viewing pipeline transforms MC to WC to VC to PC to NC to DC. Projection (VC to PC) is the step that drops a dimension.' },
+  { q: 'What separates orthographic from oblique projection?', options: ['Whether the projectors are parallel to each other', 'Whether projection direction is normal to the plane', 'Whether the center of projection is finite'], answer: 1, why: 'Both are parallel projections. Orthographic projectors are perpendicular to the view plane; oblique projectors are tilted, as in Cavalier and Cabinet.' },
+  { q: 'Which volume is a frustum with near and far planes?', options: ['Orthographic view volume box', 'Perspective view volume', 'Normalized device unit cube'], answer: 1, why: 'A perspective view volume is a truncated pyramid (frustum) bounded by near and far clipping planes; the orthographic one is a box.' }
+]" />
+
+_9 min read (source: 8 min)_

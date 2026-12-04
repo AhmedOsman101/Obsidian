@@ -499,20 +499,25 @@ onBeforeUnmount(stop);
 }
 .viz-scan__panel table {
   border-collapse: collapse;
-  margin: 10px 0 12px;
-  font-size: 13px;
-  line-height: 1.6;
+  margin: 14px 0 16px;
+  font-size: 14px;
+  line-height: 1.7;
   font-variant-numeric: tabular-nums;
 }
 .viz-scan__panel th,
 .viz-scan__panel td {
-  padding: 9px 20px 9px 0;
+  padding: 14px 36px 14px 0;
   text-align: left;
+  white-space: nowrap;
+  border: 0;
   border-bottom: 1px solid var(--vp-c-divider);
 }
 .viz-scan__panel th:last-child,
 .viz-scan__panel td:last-child {
   padding-right: 0;
+}
+.viz-scan__panel tbody tr {
+  background: transparent;
 }
 .viz-scan__panel th {
   color: var(--vp-c-text-2);

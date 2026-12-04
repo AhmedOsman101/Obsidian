@@ -234,7 +234,8 @@ onBeforeUnmount(stop);
 
     <svg
       class="viz-scan__svg"
-      :viewBox="`-0.6 -0.4 ${gridW + 1.2} ${gridH + 1.2}`"
+      :viewBox="`-1.2 -0.4 ${gridW + 1.8} ${gridH + 1.2}`"
+      :style="{ '--viz-scan-cols': gridW }"
       role="img"
       aria-label="Polygon, scan line and filled spans"
     >
@@ -243,8 +244,20 @@ onBeforeUnmount(stop);
         <line v-for="row in gridH + 1" :key="`y${row}`" x1="0" :y1="row - 1" :x2="gridW" :y2="row - 1" />
       </g>
       <g class="viz-scan__ticks">
-        <text v-for="x in Math.floor(gridW / 2) + 1" :key="`tx${x}`" :x="x * 2 - 1" :y="gridH + 0.2">{{ x * 2 - 2 }}</text>
-        <text v-for="row in Math.floor(gridH / 2) + 1" :key="`ty${row}`" x="-0.2" :y="gridH - (row * 2 - 1) + 0.25">{{ row * 2 - 2 }}</text>
+        <text
+          v-for="i in Math.floor(gridW / 2) + 1"
+          :key="`tx${i}`"
+          class="is-x"
+          :x="i * 2 - 2"
+          :y="gridH + 0.2"
+        >{{ i * 2 - 2 }}</text>
+        <text
+          v-for="i in Math.floor(gridH / 2)"
+          :key="`ty${i}`"
+          class="is-y"
+          x="-0.2"
+          :y="gridH - i * 2 + 0.2"
+        >{{ i * 2 }}</text>
       </g>
 
       <template v-for="s in scanned" :key="`row${s.row}`">
@@ -370,9 +383,11 @@ onBeforeUnmount(stop);
   margin-bottom: 10px;
 }
 .viz-scan__svg {
+  --viz-scan-cell: 0.5cm;
   display: block;
-  width: 100%;
-  max-height: 380px;
+  width: calc(var(--viz-scan-cols, 18) * var(--viz-scan-cell));
+  max-width: 100%;
+  height: auto;
 }
 .viz-scan__grid line {
   stroke: var(--vp-c-divider);
@@ -380,7 +395,13 @@ onBeforeUnmount(stop);
 }
 .viz-scan__ticks text {
   fill: var(--vp-c-text-2);
-  font-size: 0.45px;
+  font-size: 0.55px;
+}
+.viz-scan__ticks text.is-x {
+  text-anchor: middle;
+}
+.viz-scan__ticks text.is-y {
+  text-anchor: end;
 }
 .viz-scan__filled {
   stroke: var(--vp-c-brand-2);

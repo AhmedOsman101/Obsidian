@@ -117,23 +117,27 @@ function scan(row: number) {
     const next = P[(i + 1) % n];
     if (prev.y === row || next.y === row) continue; // horizontal neighbor: handled above
     const sameSide = (prev.y - row) * (next.y - row) > 0;
-    const side = prev.y > row ? "above" : "below";
+    const here = letter(i);
+    const before = letter((i + n - 1) % n);
+    const after = letter((i + 1) % n);
+    const beforeWord = prev.y > row ? "above" : "below";
+    const afterWord = next.y > row ? "above" : "below";
     if (sameSide) {
       hits.push(
-        { x: P[i].x, source: `vertex ${letter(i)} (copy 1)`, weight: 1 },
-        { x: P[i].x, source: `vertex ${letter(i)} (copy 2)`, weight: 1 },
+        { x: P[i].x, source: `vertex ${here} (copy 1)`, weight: 1 },
+        { x: P[i].x, source: `vertex ${here} (copy 2)`, weight: 1 },
       );
       notes.push({
         vertex: i,
         weight: 2,
-        text: `Vertex ${letter(i)} (${P[i].x}, ${row}): both neighbors ${letter((i + n - 1) % n)} and ${letter((i + 1) % n)} lie ${side}. The y values turn around here, so count it as 2 intersection points.`,
+        text: `Vertex ${here} at (${P[i].x}, ${row}) is where edges ${before}${here} and ${here}${after} meet. Their other ends are ${before} at y=${prev.y} and ${after} at y=${next.y} - both ${beforeWord} this scan line (y=${row}). Both edges therefore come from the same side and turn back there: the line only touches the polygon at this tip. Emit TWO crossings at x=${P[i].x}. They pair with each other into a span of zero width, which paints no pixels, but the crossing count stays even and every other pair still forms a real span.`,
       });
     } else {
-      hits.push({ x: P[i].x, source: `vertex ${letter(i)}`, weight: 1 });
+      hits.push({ x: P[i].x, source: `vertex ${here}`, weight: 1 });
       notes.push({
         vertex: i,
         weight: 1,
-        text: `Vertex ${letter(i)} (${P[i].x}, ${row}): one neighbor lies above and one below. The y values keep going the same way, so count it as 1 intersection point.`,
+        text: `Vertex ${here} at (${P[i].x}, ${row}) is where edges ${before}${here} and ${here}${after} meet. Their other ends are on opposite sides: ${before} at y=${prev.y} is ${beforeWord}, ${after} at y=${next.y} is ${afterWord} the scan line (y=${row}). The boundary therefore passes straight through ${here}: this is an ordinary left-or-right crossing, just like hitting the middle of an edge. Emit ONE crossing at x=${P[i].x}; it pairs with a crossing on the far side to produce a span that actually gets painted.`,
       });
     }
   }
@@ -313,7 +317,10 @@ onBeforeUnmount(stop);
     <div class="viz-scan__panel" aria-live="polite">
       <template v-if="!current">
         <p>Press Play or Step. The scan line starts at the lowest vertex (y = {{ minY }}) and moves up one line at a time to y = {{ maxY }}.</p>
-        <p>At a vertex, compare its two neighbors. Both on the same side means 2 intersection points; one on each side means 1.</p>
+        <p><strong>The invariant:</strong> sort the crossings on a row by x and pair them first-with-second, third-with-fourth. Each pair becomes one painted span from a left x to a right x. This only works when the number of crossings is even.</p>
+        <p><strong>Why a vertex needs a decision:</strong> two edges meet there at the same x, so "how many times does the line cross the polygon?" is ambiguous. Look at the other endpoint of each of those two edges. <em>Above</em> means a larger y than this row, <em>below</em> a smaller one. One endpoint above and one below means the boundary passes through the vertex: emit <strong>1 crossing</strong>, exactly like hitting the middle of an edge. Both endpoints on the same side means the polygon reaches a tip and turns back: emit <strong>2 crossings</strong> at the same x, which pair into a zero-width span and paint nothing while keeping the count even.</p>
+        <p>Getting this wrong breaks the even count: with an odd crossing you cannot form all left/right pairs, so a real span disappears or the wrong pixels get painted.</p>
+        <p class="viz-scan__legend"><span class="is-one"></span> green ring = 1 crossing · <span class="is-two"></span> red ring = 2 crossings</p>
       </template>
       <template v-else>
         <p><strong>Scan line y = {{ y }}</strong> (line {{ k }} of {{ totalRows }})</p>
@@ -469,14 +476,20 @@ onBeforeUnmount(stop);
 }
 .viz-scan__panel table {
   border-collapse: collapse;
-  margin: 8px 0;
+  margin: 10px 0 12px;
+  font-size: 13px;
+  line-height: 1.6;
   font-variant-numeric: tabular-nums;
 }
 .viz-scan__panel th,
 .viz-scan__panel td {
-  padding: 3px 10px 3px 0;
+  padding: 9px 20px 9px 0;
   text-align: left;
   border-bottom: 1px solid var(--vp-c-divider);
+}
+.viz-scan__panel th:last-child,
+.viz-scan__panel td:last-child {
+  padding-right: 0;
 }
 .viz-scan__panel th {
   color: var(--vp-c-text-2);
@@ -488,5 +501,18 @@ onBeforeUnmount(stop);
 .viz-scan__panel p.is-one {
   padding-left: 10px;
   border-left: 3px solid var(--one);
+}
+.viz-scan__legend span {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 3px;
+  border: 2px solid var(--one);
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.viz-scan__legend span.is-two {
+  margin-left: 8px;
+  border-color: var(--two);
 }
 </style>

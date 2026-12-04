@@ -64,26 +64,34 @@ The interactive fill below steps one scan line at a time. It shows the raw inter
 
 ### The Vertex Problem
 
-A scan line that passes exactly through a vertex can produce an **odd number of intersections**, and then the pairing breaks: one intersection is left without a partner, so the span it should close stays open.
+The algorithm pairs crossings as **first with second, third with fourth**, and so on, so each row needs an **even** number of crossings. A row that passes exactly through a vertex breaks that assumption: two edges meet at the same $x$, so "how many times did the boundary get crossed here?" has two possible answers.
 
-The fix is to decide how many intersections the vertex counts as. Walk the two edges that meet at the vertex, in clockwise or anticlockwise order, and look at how $y$ changes.
+**What the two neighbors are.** Look at the two edges joined to that vertex — the incoming one and the outgoing one. The other endpoints of those edges are the neighboring vertices, the entries directly before and after it in the ordered list. Compare each neighbor's $y$ with the scan line's $y$: **above** means a larger $y$, **below** a smaller one. In these lecture examples $y$ grows upward; in `graphics.h` it grows downward. The algorithm only compares values, so the rule works either way.
 
-### Special Case 1: Local Maximum or Minimum, Count Twice
+**Why the choice changes real pixels.**
 
-If $y$ **increases to the vertex and then decreases** (a local maximum), or **decreases to the vertex and then increases** (a local minimum), the vertex counts as **two** intersection points at the same $x$.
+| Decision | Geometry at the vertex | What happens on this row |
+| -------- | ---------------------- | ------------------------ |
+| **1 crossing** | The boundary passes through the vertex like any other edge crossing | That crossing pairs with another one on the far side of the polygon; the pair paints a real left-to-right span |
+| **2 crossings at the same $x$** | The polygon reaches a tip and turns back; the line only touches it at that one point | The two crossings pair with each other into a **zero-width span**, so no pixels are painted here, but the count stays even and every other pair on the row is still correct |
+| Wrong count | — | Odd number of crossings, one left unpaired: a real span disappears or the wrong pixels are painted |
+
+### Special Case 1: Tip of the Shape (Local Maximum or Minimum), Count Twice
+
+If $y$ **increases to the vertex and then decreases** (local maximum), or **decreases to the vertex and then increases** (local minimum), both neighboring vertices are on the **same side** of the scan line. The vertex counts as **two** intersection points at the same $x$.
 
 The scan line touches the polygon at a single point, so the pair of intersections has zero length and draws nothing, while the parity of the remaining intersections stays correct.
 
-**Example.** A diamond with a top vertex at $(6,12)$ and a scan line at $y=12$ counts the vertex twice: $x_1=x_2=6$. The span from 6 to 6 is empty, and the polygon is not filled above its top.
+**Example.** A diamond with a top vertex at $(6,12)$ and a scan line at $y=12$: both edges meeting there come from below, so the vertex counts twice, $x_1=x_2=6$. The span from 6 to 6 is empty, and the polygon is not filled above its top.
 
-### Special Case 2: Monotonic Pass, Count Once
+### Special Case 2: Pass-Through (Monotonic), Count Once
 
-If $y$ is **monotonically increasing** or **monotonically decreasing** through the vertex, the two edges continue in the same direction and the vertex counts as **one** intersection point.
+If the neighboring vertices lie on **opposite sides** of the scan line — one above and one below — the boundary passes through the vertex on its way from one to the other. The vertex counts as **one** intersection point, exactly as if the line had crossed the middle of an edge.
 
-**Example.** A pentagon whose two right-side edges both rise through $(12,8)$ crosses that scan line once, so the span from $x=2$ to $x=12$ is filled normally.
+**Example.** In the worked pentagon, $(12,8)$ has neighbor $(12,2)$ below it and neighbor $(7,12)$ above it. The right boundary passes straight through, so this vertex counts **once** and the row fills normally from $x=2$ to $x=12$.
 
 > [!NOTE] The rule in one line
-> Count the vertex **twice** when the two edges lie on the **same side** of the scan line, and **once** when they lie on **opposite sides**. This keeps the number of intersections even on every row.
+> Count the vertex **twice** when both neighboring vertices are on the **same side** of the scan line — the shape turns around at a tip. Count it **once** when they are on **opposite sides** — the boundary passes through. Either way the number of crossings on the row stays even.
 
 ### Worked Example: Scan-Line Fill of a Pentagon
 
@@ -99,7 +107,7 @@ Fill the polygon with vertices $(2,2)$, $(12,2)$, $(12,8)$, $(7,12)$, $(2,8)$.
 | $E_4$ | $(7,12)$ to $(2,8)$  | $x=7+1.25(y-12)$                |
 | $E_5$ | $(2,8)$ to $(2,2)$   | $x=2$                           |
 
-**Vertex checks.** At $(12,8)$ the $y$ value rises from 2 to 8 and then from 8 to 12, so the pass is monotonic and the vertex counts **once**. At $(2,8)$ the $y$ value falls from 12 to 8 and then from 8 to 2, also monotonic, so it counts **once**. At $(7,12)$ the two edges both descend, so it is a local maximum and counts **twice**.
+**Vertex checks.** At $(12,8)$ the neighbors $(12,2)$ and $(7,12)$ lie below and above the row, so the boundary passes through: **once**. At $(2,8)$ the neighbors $(7,12)$ and $(2,2)$ lie above and below: **once**. At $(7,12)$ both neighbors, $(12,8)$ and $(2,8)$, lie below the row — the polygon turns around at this top tip: **twice** at $x=7$.
 
 **Scan by scan.**
 
@@ -220,4 +228,4 @@ The `current != fill` test is not decoration. Without it the function calls itse
 > [!NOTE] Which one to use
 > Boundary fill assumes a drawn outline, so it suits shape tools that stroke an outline first. Flood fill assumes a flat background, so it suits the paint bucket, where clicking a white area replaces exactly that area and leaves the outline alone.
 
-_13 min read (source: 7 min)_
+_15 min read (source: 7 min)_

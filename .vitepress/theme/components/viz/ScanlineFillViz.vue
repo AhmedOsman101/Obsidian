@@ -388,6 +388,7 @@ onBeforeUnmount(stop);
   width: calc(var(--viz-scan-cols, 18) * var(--viz-scan-cell));
   max-width: 100%;
   height: auto;
+  margin-inline: auto;
 }
 .viz-scan__grid line {
   stroke: var(--vp-c-divider);

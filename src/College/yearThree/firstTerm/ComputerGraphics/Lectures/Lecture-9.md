@@ -51,6 +51,8 @@ while (!kbhit()) {          // repeat until a key is pressed
 
 One pass through the loop is one frame; loop speed decides the FPS. `kbhit()` stops the loop when a key is pressed.
 
+![The five-stage animation loop and its graphics.h code, from the lecture PDF](imgs/animation-loop.png)
+
 ## graphics.h Setup
 
 ```cpp
@@ -117,7 +119,9 @@ A transformation maps every point $(x,y)$ to a new $(x',y')$. Apply a small chan
 | **Scaling** | Size | $(x s_x,\;y s_y)$ | Pulsing, zoom in/out |
 | **Reflection** | Mirror / flip | $(-x,y)$ or $(x,-y)$ | Bouncing, mirror images |
 
-### Translation
+#![The four transformations mapped to motion: change position, angle, size or velocity sign](imgs/transform-motion-map.png)
+
+## Translation
 
 $$x' = x + t_x, \qquad y' = y + t_y$$
 
@@ -231,6 +235,40 @@ while (!kbhit()) {
 | Flicker | Use `setactivepage` / `setvisualpage` |
 | Y axis flipped | $y$ grows downward in `graphics.h` |
 
+## Extra worked questions (from the lecture PDF)
+
+**Q1.** A clip runs at 30 FPS for 4 seconds. How many frames is that, and what is the frame time?
+
+<details>
+<summary>Answer</summary>
+
+$\text{frames}=4\times30=120$. Frame time $=1000/30\approx33$ ms. The FPS table in this note lists 30 FPS as "smooth (TV)".
+</details>
+
+**Q2.** Rotate a point by $45^\circ$ in `graphics.h`. What value do you pass to `cos` and `sin`, and which way does the point turn on screen?
+
+<details>
+<summary>Answer</summary>
+
+Pass radians: $45\times\pi/180=\pi/4\approx0.785$. Because the screen $y$ axis points down, a positive angle turns **clockwise** on screen.
+</details>
+
+**Q3.** Reflect a point about the vertical line $x=m=10$. Give the formula and the image of $(3,7)$.
+
+<details>
+<summary>Answer</summary>
+
+$(x,y)\to(2m-x,\;y)$, so $(3,7)\to(20-3,\,7)=(17,7)$. This is the same idea as bouncing: the $x$ position is mirrored across the wall while $y$ is unchanged.
+</details>
+
+**Q4.** Why scale about the center $(x_f,y_f)$ rather than the origin?
+
+<details>
+<summary>Answer</summary>
+
+Scaling from the origin uses $x'=x s$, which also moves the object away from the origin when $s\neq1$. About a fixed point, $x'=x_f+(x-x_f)s$, the chosen point stays fixed, so a growing or pulsing shape stays in place.
+</details>
+
 ## Recall: before you leave this note
 
 Bring any answer you cannot justify back to me — nothing is off-limits.
@@ -241,4 +279,4 @@ Bring any answer you cannot justify back to me — nothing is off-limits.
   { q: 'In graphics.h, which way does positive y go?', options: ['Up, as in the lecture math examples', 'Down, from the top-left origin', 'Toward the viewer in three dimensions'], answer: 1, why: 'The graphics.h origin is the top-left corner and y grows downward, so a positive ty moves the object down and a positive angle turns clockwise.' }
 ]" />
 
-_12 min read (source: 14 min)_
+_14 min read (source: 14 min)_

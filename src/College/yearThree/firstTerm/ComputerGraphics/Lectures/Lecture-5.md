@@ -60,6 +60,12 @@ The algorithm scans the polygon **horizontally** from its **lowermost vertex** t
 3. Draw a line from $(x_1,y_k)$ to $(x_2,y_k)$ with the required color, then from $(x_3,y_k)$ to $(x_4,y_k)$, and so on.
 4. Move up one scan line and repeat until the top vertex is reached.
 
+For an edge from $(x_1,y_1)$ to $(x_2,y_2)$, the crossing $x$ on row $y$ is
+
+$$x = x_1 + (y-y_1)\,\frac{x_2-x_1}{y_2-y_1}$$
+
+which is just linear interpolation along the edge. Horizontal edges have $y_2=y_1$ and are drawn directly instead of being crossed.
+
 The interactive fill below steps one scan line at a time. It shows the raw intersections with their source edge or vertex, the vertex count (once or twice) with the reason, the paired spans, and the pixel count for each row. Switch shape presets to see local maxima and minima; press Play to watch the scan move. In a plain text editor it is just this marker, so the notes above and below stand on their own.
 
 <ScanlineFillViz />
@@ -100,6 +106,10 @@ If the neighboring vertices lie on **opposite sides** of the scan line — one a
 
 > [!NOTE] The rule in one line
 > Count the vertex **twice** when both neighboring vertices are on the **same side** of the scan line — the shape turns around at a tip. Count it **once** when they are on **opposite sides** — the boundary passes through. Either way the number of crossings on the row stays even.
+
+![A vertex where y changes direction counts twice; a monotonic pass counts once](imgs/vertex-count-cases.png)
+
+*Extra figure from the study guide.* The left shape turns around at the dashed row (both neighbors on the same side); the right one passes straight through it.
 
 ### Worked Example: Scan-Line Fill of a Pentagon
 
@@ -276,6 +286,30 @@ Edges crossing $y=7$: $EA$ at $x=1$, $DE$ at $x=2$, $CD$ at $x=8$, $BC$ at $x=9$
 **4-connected.** Its moves are only up, down, left and right, so it cannot pass between two corner-touching boundary pixels. An 8-connected fill can step diagonally through the gap and leak into the other region.
 </details>
 
+**Q4.** State the scan-line fill algorithm in four steps.
+
+<details>
+<summary>Answer</summary>
+
+Scan from $y_{min}$ to $y_{max}$; intersect the row with every edge; sort the crossings by $x$; pair them (1st–2nd, 3rd–4th, …) and paint each span in the fill color.
+</details>
+
+**Q5.** Give two differences between flood fill and boundary fill.
+
+<details>
+<summary>Answer</summary>
+
+Flood fill checks the **original (target) color** and needs the target and fill colors; boundary fill checks the **border color** and needs the border and fill colors. Flood replaces a connected region of one color; boundary fill preserves a drawn outline.
+</details>
+
+**Q6.** A seed is at $(5,5)$. List its 4-connected neighbors and the extra 8-connected ones.
+
+<details>
+<summary>Answer</summary>
+
+4-connected: $(5,6)$, $(5,4)$, $(4,5)$, $(6,5)$. The four additional diagonals are $(4,6)$, $(6,6)$, $(4,4)$, $(6,4)$.
+</details>
+
 ## Recall: before you leave this note
 
 Answer each question out loud before clicking. Say *why* after the feedback, even when you are right — that is the part that survives the exam.
@@ -288,4 +322,4 @@ Bring any answer you cannot justify back to me — nothing is off-limits.
   { q: 'Which condition actually stops boundary fill?', options: ['A neighbor matches the original target color', 'The pixel matches the border or fill color', 'The scan line reaches the top vertex'], answer: 1, why: 'Boundary fill needs the border color and the fill color. It stops at a boundary-colored pixel and will not revisit an already filled pixel.' }
 ]" />
 
-_20 min read (source: 7 min)_
+_22 min read (source: 7 min)_

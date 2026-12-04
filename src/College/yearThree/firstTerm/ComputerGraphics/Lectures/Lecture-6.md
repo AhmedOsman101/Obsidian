@@ -45,6 +45,10 @@ What may change from frame to frame: **position** (translation/rotation), **size
 > [!NOTE] Common thread
 > Both techniques reduce what the viewer sees mid-update: interlacing transfers less data per pass, double buffering hides the partially drawn frame entirely.
 
+![Single buffer versus double buffer, and the four-stage animation pipeline](imgs/buffers-and-pipeline.png)
+
+*Extra figure from the study guide.* Notice the direction of the swap: drawing happens in the back buffer while the front buffer stays on screen.
+
 ## Real-Time vs. Frame-by-Frame Animation
 
 | Type | Definition | Used in |
@@ -82,7 +86,11 @@ The scene must be updated continuously so the viewer perceives continuous motion
 ### Keyframe Animation
 
 1. **Key and in-between frames** — the animator defines important poses (**keys**); intermediate frames are generated automatically or drawn to create smooth motion.
-2. **Interpolating splines** — curves interpolate position, rotation, and other parameters between keyframes, producing natural motion paths.
+2. **Interpolating splines** — curves interpolate position, rotation, and other parameters between keyframes, producing natural motion paths. For linear interpolation between frame $f_1$ at $x_1$ and frame $f_2$ at $x_2$:
+
+$$x(f) = x_1 + \frac{f-f_1}{f_2-f_1}\,(x_2-x_1)$$
+
+Splines replace that straight line with a curve so the path looks natural.
 3. **Morphing** — a smooth transition from one shape or image into another by interpolating corresponding points or features over time.
 
 ## The 12 Principles of Animation
@@ -140,6 +148,22 @@ $x(f)=10+(f-0)/(24-0)\cdot(130-10)$. At $f=6$: $10+0.25\cdot120=40$. At $f=18$: 
 No. 60 FPS allows only $1000/60\approx16.7$ ms per frame. At 25 ms the ceiling is $1000/25=40$ FPS. Double buffering prevents flicker but cannot make the work fit into a shorter frame budget.
 </details>
 
+**Q4.** Pick a technique for each: (a) fire, (b) realistic facial expressions, (c) a cartoon ball with chosen key poses.
+
+<details>
+<summary>Answer</summary>
+
+(a) **Procedural / particle system** — fire is too complex to keyframe by hand. (b) **Motion capture** — records real movement from a performer. (c) **Keyframe** — the animator controls the important poses and in-betweens are generated.
+</details>
+
+**Q5.** Name three principles that make a bouncing ball look real.
+
+<details>
+<summary>Answer</summary>
+
+**Squash and stretch** gives weight at impact; **arcs** bend the path; **slow in / slow out** makes the ball slow near the top and fast near the ground; **timing** sets the number of frames and therefore the apparent speed. Any three of these satisfy the question.
+</details>
+
 ## Recall: before you leave this note
 
 Answer first, then check. The exam question is usually the *distinction*, not the definition.
@@ -152,4 +176,4 @@ Bring any answer you cannot justify back to me — nothing is off-limits.
   { q: 'Few frames for an action means what to the viewer?', options: ['Slow motion with many in-between poses', 'Fast motion because fewer frames are shown', 'No motion because the frames must be equal'], answer: 1, why: 'Timing is the number of frames for an action. Fewer frames cover the same movement in less time, so the action reads as faster.' }
 ]" />
 
-_10 min read (source: 12 min)_
+_11 min read (source: 12 min)_

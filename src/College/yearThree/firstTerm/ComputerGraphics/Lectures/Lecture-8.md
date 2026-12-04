@@ -53,6 +53,14 @@ $$u = \frac{V \times n}{|V \times n|} = (u_x,u_y,u_z), \qquad v = n \times u = (
 - $n$ is the viewing direction, $u$ is perpendicular to both $V$ and $n$, and $v$ is perpendicular to $n$ and $u$.
 - The three unit vectors $(n,u,v)$ with origin at $P_0$ fully define the viewing coordinate system.
 
+The cross product used twice above is
+
+$$a \times b = (a_y b_z - a_z b_y,\; a_z b_x - a_x b_z,\; a_x b_y - a_y b_x)$$
+
+![The camera at P0, the look-at point, and the n, u, v axes](imgs/camera-u-v-n-frame.png)
+
+*Extra figure from the study guide.* Note the direction of $n$: it points **backwards**, from the look-at point toward the eye, which is why $N=P_0-P_{ref}$.
+
 > [!WARNING] Normalize the cross product
 > One slide writes $u = V \times n$ without a denominator; the worked example divides by $|V \times n|$. Use the normalized form — the rotation matrix needs unit axes.
 
@@ -67,6 +75,8 @@ $$R = \begin{bmatrix} u_x & u_y & u_z & 0 \\ v_x & v_y & v_z & 0 \\ n_x & n_y & 
 
 > [!NOTE] Row order
 > The camera axes occupy the rows of $R$ as $u$, $v$, $n$ — not $n$, $u$, $v$. Writing the rows in derivation order silently produces a rotated view.
+
+**Shortcut for the last column of $M=R\cdot T$:** it is $(-u\cdot P_0,\; -v\cdot P_0,\; -n\cdot P_0,\;1)^T$. In the lecture example $-n\cdot P_0=-\sqrt{41}\approx-6.403$, which is why that number appears at the bottom of the translation column.
 
 ## Worked Example: Complete Viewing Transformation
 
@@ -146,8 +156,38 @@ Object positions transform to the view plane while projectors converge to a fini
 | Clipping | Geometry outside the box is discarded | Objects outside the frustum are clipped |
 | Normalization | Becomes the unit cube $(-1,-1,-1)$ to $(1,1,1)$ | The **perspective divide** produces the foreshortening effect |
 
+![Orthographic view volume as a box and perspective view volume as a frustum](imgs/view-volumes.png)
+
+*Extra figure from the study guide.* Both are bounded by near and far planes; the perspective one narrows toward the eye.
+
 > [!NOTE] Why near and far planes exist
 > They bound the depth interval kept for display; together with the clipping window they make the 3D region that maps into the normalized cube.
+
+## Extra worked questions (study guide, not the lecture PDF)
+
+**Q1.** $P_0=(0,0,5)$, $P_{ref}=(0,0,0)$, $V=(0,1,0)$. Find $n,u,v$.
+
+<details>
+<summary>Answer</summary>
+
+$N=P_0-P_{ref}=(0,0,5)$, so $n=(0,0,1)$. Then $V\times n=(0,1,0)\times(0,0,1)=(1,0,0)$, already unit length, so $u=(1,0,0)$ and $v=n\times u=(0,1,0)$. This is the ordinary world frame viewed straight down $z$.
+</details>
+
+**Q2.** $P_0=(3,0,4)$, $P_{ref}=(0,0,0)$, $V=(0,1,0)$. Find $n,u,v$, build $M=R\cdot T$, and transform $P=(3,2,4)$.
+
+<details>
+<summary>Answer</summary>
+
+$N=(3,0,4)$, $|N|=5$, so $n=(0.6,0,0.8)$. $V\times n=(0.8,0,-0.6)$, already unit length, so $u=(0.8,0,-0.6)$ and $v=n\times u=(0,1,0)$. The rows of $M$ are $(0.8,0,-0.6,0)$, $(0,1,0,0)$, $(0.6,0,0.8,-5)$, $(0,0,0,1)$ — the last column is $(-u\cdot P_0,\,-v\cdot P_0,\,-n\cdot P_0)=(0,0,-5)$. Applying $M$ to $(3,2,4,1)^T$: $x'=0.8(3)-0.6(4)=0$, $y'=2$, $z'=0.6(3)+0.8(4)-5=0$. So $P'=(0,2,0)$.
+</details>
+
+**Q3.** Why must we translate before rotating?
+
+<details>
+<summary>Answer</summary>
+
+Rotation is about the origin. The camera is at $P_0$, not the origin, so $T(-P_0)$ must act first to bring it there. In $M=R\cdot T$ the right-hand matrix $T$ is applied first, then $R$.
+</details>
 
 ## Recall: before you leave this note
 
@@ -161,4 +201,4 @@ Bring any answer you cannot justify back to me — nothing is off-limits.
   { q: 'Which volume is a frustum with near and far planes?', options: ['Orthographic view volume box', 'Perspective view volume', 'Normalized device unit cube'], answer: 1, why: 'A perspective view volume is a truncated pyramid (frustum) bounded by near and far clipping planes; the orthographic one is a box.' }
 ]" />
 
-_10 min read (source: 8 min)_
+_13 min read (source: 8 min)_

@@ -38,6 +38,18 @@ interface Note {
   vertex?: number;
   weight?: number;
 }
+interface Decision {
+  vertex: number;
+  weight: number;
+  here: string;
+  before: string;
+  after: string;
+  beforeY: number;
+  afterY: number;
+  beforeWord: string;
+  afterWord: string;
+  x: number;
+}
 
 const props = withDefaults(
   defineProps<{
@@ -111,34 +123,33 @@ function scan(row: number) {
     }
   }
 
+  const decisions: Decision[] = [];
   for (let i = 0; i < n; i++) {
     if (P[i].y !== row) continue;
     const prev = P[(i + n - 1) % n];
     const next = P[(i + 1) % n];
     if (prev.y === row || next.y === row) continue; // horizontal neighbor: handled above
     const sameSide = (prev.y - row) * (next.y - row) > 0;
-    const here = letter(i);
-    const before = letter((i + n - 1) % n);
-    const after = letter((i + 1) % n);
-    const beforeWord = prev.y > row ? "above" : "below";
-    const afterWord = next.y > row ? "above" : "below";
+    const decision: Decision = {
+      vertex: i,
+      weight: sameSide ? 2 : 1,
+      here: letter(i),
+      before: letter((i + n - 1) % n),
+      after: letter((i + 1) % n),
+      beforeY: prev.y,
+      afterY: next.y,
+      beforeWord: prev.y > row ? "above" : "below",
+      afterWord: next.y > row ? "above" : "below",
+      x: P[i].x,
+    };
+    decisions.push(decision);
     if (sameSide) {
       hits.push(
-        { x: P[i].x, source: `vertex ${here} (copy 1)`, weight: 1 },
-        { x: P[i].x, source: `vertex ${here} (copy 2)`, weight: 1 },
+        { x: decision.x, source: `vertex ${decision.here} (copy 1)`, weight: 1 },
+        { x: decision.x, source: `vertex ${decision.here} (copy 2)`, weight: 1 },
       );
-      notes.push({
-        vertex: i,
-        weight: 2,
-        text: `Vertex ${here} at (${P[i].x}, ${row}) is where edges ${before}${here} and ${here}${after} meet. Their other ends are ${before} at y=${prev.y} and ${after} at y=${next.y} - both ${beforeWord} this scan line (y=${row}). Both edges therefore come from the same side and turn back there: the line only touches the polygon at this tip. Emit TWO crossings at x=${P[i].x}. They pair with each other into a span of zero width, which paints no pixels, but the crossing count stays even and every other pair still forms a real span.`,
-      });
     } else {
-      hits.push({ x: P[i].x, source: `vertex ${here}`, weight: 1 });
-      notes.push({
-        vertex: i,
-        weight: 1,
-        text: `Vertex ${here} at (${P[i].x}, ${row}) is where edges ${before}${here} and ${here}${after} meet. Their other ends are on opposite sides: ${before} at y=${prev.y} is ${beforeWord}, ${after} at y=${next.y} is ${afterWord} the scan line (y=${row}). The boundary therefore passes straight through ${here}: this is an ordinary left-or-right crossing, just like hitting the middle of an edge. Emit ONE crossing at x=${P[i].x}; it pairs with a crossing on the far side to produce a span that actually gets painted.`,
-      });
+      hits.push({ x: decision.x, source: `vertex ${decision.here}`, weight: 1 });
     }
   }
 
@@ -149,6 +160,36 @@ function scan(row: number) {
     spans.push({ left, right, pixels: pixelCount(left, right) });
   }
   spans.sort((a, b) => a.left - b.left);
+
+  // Describe what actually happened after sorting and pairing, not a canned rule.
+  for (const d of decisions) {
+    let outcome: string;
+    if (d.weight === 2) {
+      const emptyPair = spans.some((s) => s.left === d.x && s.right === d.x);
+      const leftSpan = spans.find((s) => s.right === d.x && s.left < d.x);
+      const rightSpan = spans.find((s) => s.left === d.x && s.right > d.x);
+      if (emptyPair) {
+        outcome = `In the sorted list these two copies sit next to each other, so they pair together into a span [${d.x.toFixed(2)}, ${d.x.toFixed(2)}] of zero width. No pixels are painted at this tip.`;
+      } else if (leftSpan && rightSpan) {
+        outcome = `The two copies do NOT pair with each other. After sorting, the crossing before them pairs with the first copy and the second copy pairs with the crossing after them, giving two spans [${leftSpan.left.toFixed(2)}, ${d.x.toFixed(2)}] and [${d.x.toFixed(2)}, ${rightSpan.right.toFixed(2)}] that meet at the tip. Both sides are painted.`;
+      } else {
+        outcome = `The two copies keep the crossing count even and become boundaries of the spans on this row.`;
+      }
+    } else {
+      const span = spans.find((s) => s.left === d.x || s.right === d.x);
+      outcome = span
+        ? `That single crossing pairs with the crossing at x = ${(span.left === d.x ? span.right : span.left).toFixed(2)} to form the span [${span.left.toFixed(2)}, ${span.right.toFixed(2)}]. It behaves exactly like a crossing in the middle of an edge.`
+        : `That single crossing behaves exactly like a crossing in the middle of an edge.`;
+    }
+    notes.push({
+      vertex: d.vertex,
+      weight: d.weight,
+      text: d.weight === 2
+        ? `Vertex ${d.here} at (${d.x}, ${row}) is where edges ${d.before}${d.here} and ${d.here}${d.after} meet. Their other ends ${d.before} (y=${d.beforeY}) and ${d.after} (y=${d.afterY}) are both ${d.beforeWord} this row, so the boundary turns around at the tip. Emit TWO crossings at x = ${d.x}. ${outcome}`
+        : `Vertex ${d.here} at (${d.x}, ${row}) is where edges ${d.before}${d.here} and ${d.here}${d.after} meet. Their other ends are on opposite sides: ${d.before} (y=${d.beforeY}) is ${d.beforeWord}, ${d.after} (y=${d.afterY}) is ${d.afterWord}. The boundary passes straight through ${d.here}. Emit ONE crossing at x = ${d.x}. ${outcome}`,
+    });
+  }
+
   // Horizontal boundary rows are drawn directly, not produced by span pairing.
   return { hits, spans, notes, pixels: spans.filter((s) => !s.direct).reduce((sum, s) => sum + s.pixels, 0) };
 }
@@ -333,7 +374,7 @@ onBeforeUnmount(stop);
       <template v-if="!current">
         <p>Press Play or Step. The scan line starts at the lowest vertex (y = {{ minY }}) and moves up one line at a time to y = {{ maxY }}.</p>
         <p><strong>The invariant:</strong> sort the crossings on a row by x and pair them first-with-second, third-with-fourth. Each pair becomes one painted span from a left x to a right x. This only works when the number of crossings is even.</p>
-        <p><strong>Why a vertex needs a decision:</strong> two edges meet there at the same x, so "how many times does the line cross the polygon?" is ambiguous. Look at the other endpoint of each of those two edges. <em>Above</em> means a larger y than this row, <em>below</em> a smaller one. One endpoint above and one below means the boundary passes through the vertex: emit <strong>1 crossing</strong>, exactly like hitting the middle of an edge. Both endpoints on the same side means the polygon reaches a tip and turns back: emit <strong>2 crossings</strong> at the same x, which pair into a zero-width span and paint nothing while keeping the count even.</p>
+        <p><strong>Why a vertex needs a decision:</strong> two edges meet there at the same x, so "how many times does the line cross the polygon?" is ambiguous. Look at the other endpoint of each of those two edges. <em>Above</em> means a larger y than this row, <em>below</em> a smaller one. One endpoint above and one below means the boundary passes through the vertex: emit <strong>1 crossing</strong>, exactly like hitting the middle of an edge. Both endpoints on the same side means the polygon reaches a tip and turns back: emit <strong>2 crossings</strong> at the same x. Those copies keep the count even; what they pair with depends on the rest of the row. At an isolated top tip they pair together and paint nothing; at the bottom of a notch they become the shared boundary of two painted spans.</p>
         <p>Getting this wrong breaks the even count: with an odd crossing you cannot form all left/right pairs, so a real span disappears or the wrong pixels get painted.</p>
         <p class="viz-scan__legend"><span class="is-one"></span> green ring = 1 crossing · <span class="is-two"></span> red ring = 2 crossings</p>
       </template>

@@ -73,7 +73,7 @@ The algorithm pairs crossings as **first with second, third with fourth**, and s
 | Decision | Geometry at the vertex | What happens on this row |
 | -------- | ---------------------- | ------------------------ |
 | **1 crossing** | The boundary passes through the vertex like any other edge crossing | That crossing pairs with another one on the far side of the polygon; the pair paints a real left-to-right span |
-| **2 crossings at the same $x$** | The polygon reaches a tip and turns back; the line only touches it at that one point | The two crossings pair with each other into a **zero-width span**, so no pixels are painted here, but the count stays even and every other pair on the row is still correct |
+| **2 crossings at the same $x$** | The polygon reaches a tip and turns back; the line only touches it at that one point | The count stays even. With no other crossings (an isolated top tip) the copies pair together into a **zero-width span** and paint nothing; with other crossings they become the shared boundary of two painted spans |
 | Wrong count | — | Odd number of crossings, one left unpaired: a real span disappears or the wrong pixels are painted |
 
 ### Special Case 1: Tip of the Shape (Local Maximum or Minimum), Count Twice
@@ -84,11 +84,17 @@ The scan line touches the polygon at a single point, so the pair of intersection
 
 **Example.** A diamond with a top vertex at $(6,12)$ and a scan line at $y=12$: both edges meeting there come from below, so the vertex counts twice, $x_1=x_2=6$. The span from 6 to 6 is empty, and the polygon is not filled above its top.
 
+> [!NOTE] Machine view: the two copies do not always pair together
+> The rule only guarantees an **even** crossing count. Pairing happens later, after every $x$ on the row is collected and sorted. In the diamond example the row contains just $6, 6$, so the copies pair together and paint nothing. If a row with two tip copies also has crossings on both sides (the bottom of a notch), sorting gives, for example, $4.56, 9, 9, 13$: the left crossing pairs with the first copy and the second copy pairs with the right crossing, producing two spans $[4.56,9]$ and $[9,13]$ that meet at the tip. Both sides are painted.
+
 ### Special Case 2: Pass-Through (Monotonic), Count Once
 
 If the neighboring vertices lie on **opposite sides** of the scan line — one above and one below — the boundary passes through the vertex on its way from one to the other. The vertex counts as **one** intersection point, exactly as if the line had crossed the middle of an edge.
 
 **Example.** In the worked pentagon, $(12,8)$ has neighbor $(12,2)$ below it and neighbor $(7,12)$ above it. The right boundary passes straight through, so this vertex counts **once** and the row fills normally from $x=2$ to $x=12$.
+
+> [!NOTE] Why $y=8$ is not a second horizontal-edge row
+> At $y=2$ the polygon really has a horizontal **edge** $E_1$ from $(2,2)$ to $(12,2)$; the code draws that span directly and skips the vertex test at its endpoints. At $y=8$ there is no horizontal edge — $C=(12,8)$ and $E=(2,8)$ are endpoints of vertical or slanted edges that merely share the same $y$. Each vertex is tested separately, each emits **one** crossing, and the result is an ordinary span from $x=2$ to $x=12$. The annotation marks a decision the code had to make, not a different picture.
 
 > [!NOTE] The rule in one line
 > Count the vertex **twice** when both neighboring vertices are on the **same side** of the scan line — the shape turns around at a tip. Count it **once** when they are on **opposite sides** — the boundary passes through. Either way the number of crossings on the row stays even.
@@ -228,4 +234,4 @@ The `current != fill` test is not decoration. Without it the function calls itse
 > [!NOTE] Which one to use
 > Boundary fill assumes a drawn outline, so it suits shape tools that stroke an outline first. Flood fill assumes a flat background, so it suits the paint bucket, where clicking a white area replaces exactly that area and leaves the outline alone.
 
-_15 min read (source: 7 min)_
+_16 min read (source: 7 min)_

@@ -667,7 +667,7 @@ If multiple catch blocks match, only the **first** executes. An **uncaught excep
 { title: 'method3 throws', detail: 'JVM searches for a matching catch in the current method first. None found — the exception leaves method3.', note: 'Local variables of the aborted method go out of scope (eligible for GC).' },
 { title: 'method2 is searched', detail: 'If method2 has catch (Exception2 ex2), it runs; statement5 is skipped, statement6 executes.', note: 'Handlers are tried in source order; first match wins.' },
 { title: 'method1 is searched', detail: 'If the match was not found (or method2 was aborted), control passes one level up. Matching catch (Exception1 ex1): statement3 skipped, statement4 executes.', note: 'Each method is aborted as control passes out of it.' },
-{ title: 'main is the last chance', detail: 'If main matches, the program continues or ends gracefully. No match anywhere: JVM prints the stack trace and terminates — statement1 and statement2 do not run.', note: '"Unknown Source" in a stack trace means the debug symbols were not available.' }
+{ title: 'main is the last chance', detail: 'If main matches, the program continues or ends gracefully. No match anywhere: JVM prints the stack trace and terminates — statement1 and statement2 do not run.', note: '“Unknown Source” in a stack trace means the debug symbols were not available.' }
 ]" />
 
 Handlers propagate **backward** through the call chain, starting from the method that detected the problem (Liang §12.4 Key Point). Callable example: `method3` throws `Exception3` -> caught in `method2` (`Exception2`) -> `method1` (`Exception1`) -> `main`. Any uncaught exception ends the program.

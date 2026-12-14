@@ -121,11 +121,11 @@ class GraduateStudent extends Student {
 <Stepper label="Constructor chaining: new GraduateStudent()" :steps="[
   { title: 'GraduateStudent() starts', detail: 'Its first task is to call super() — the direct superclass constructor.', note: 'Your code runs only after the parent part exists.' },
   { title: 'Student() starts', detail: 'Also calls super() implicitly, before its own body.', note: 'The chain goes one class up at a time.' },
-  { title: 'Person() starts', detail: 'Calls Object() implicitly. The chain has reached the top of the hierarchy.', note: 'The last constructor called is always Object's.' },
+  { title: 'Person() starts', detail: 'Calls Object() implicitly. The chain has reached the top of the hierarchy.', note: `The last constructor called is always Object's.` },
   { title: 'Object() runs first', detail: 'Nothing prints; control returns to Person.', note: 'Object is the root of every class hierarchy.' },
   { title: '(1) Person constructor prints', detail: 'Person body finishes; Student body runs.', note: 'Parent part initializes before the child part can use it.' },
   { title: '(2) Student constructor prints', detail: 'Student body finishes; GraduateStudent body runs.', note: 'Each superclass completes before its subclass.' },
-  { title: '(3) GraduateStudent constructor prints', detail: 'The original caller's body runs last.', note: 'Execution order: Object -> Person -> Student -> GraduateStudent.' }
+  { title: '(3) GraduateStudent constructor prints', detail: `The original caller's body runs last.`, note: 'Execution order: Object -> Person -> Student -> GraduateStudent.' }
 ]" />
 
 ```text

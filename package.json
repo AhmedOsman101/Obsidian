@@ -30,5 +30,5 @@
     "minisearch": "^7.2.0",
     "vue": "^3.5.47"
   },
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.29.0"
 }

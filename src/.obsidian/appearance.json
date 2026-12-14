@@ -11,5 +11,6 @@
   "baseFontSize": 21,
   "baseFontSizeAction": true,
   "accentColor": "",
-  "nativeMenus": false
+  "nativeMenus": false,
+  "showRibbon": true
 }

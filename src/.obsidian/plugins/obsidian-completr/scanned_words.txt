@@ -2669,6 +2669,7 @@ Iron
 Into
 Interfacing
 Impulse
+IPC
 pHYs
 pt
 pu
@@ -4173,6 +4174,8 @@ painted
 polarising
 polled
 postamble
+parenthesized
+pthreads
 sbf
 sPv
 sC
@@ -5840,6 +5843,7 @@ somewhere
 scanline
 synchronous
 slaves
+substitutes
 ff
 fP
 fj
@@ -17152,6 +17156,7 @@ unfilled
 undithered
 unequal
 unguided
+unbuffered
 OB
 Ox
 ONynT
@@ -30555,6 +30560,7 @@ Filled
 Far
 Faces
 Factory
+Friend
 xi
 xpF
 xwG
@@ -33445,6 +33451,7 @@ burn
 bleed
 brightly
 baud
+buffered
 Nb
 NJu
 Nbsa
@@ -57480,6 +57487,8 @@ Aluminium
 Agrees
 Amplifies
 ABCD
+Assessor
+Appending
 Jw
 Jg
 JT

@@ -36,11 +36,11 @@ $$\text{MC} \rightarrow \text{WC} \rightarrow \text{VC} \rightarrow \text{PC} \r
 
 Three values position and point the camera in 3D:
 
-| Symbol | Name | Role |
-| ------ | ---- | ---- |
-| $P_0$ | **Eye / viewpoint** | Location of the camera in world coordinates |
-| $P_{ref}$ | **Look-at / center** | Reference point the camera looks toward; defines the viewing direction |
-| $V$ | **View-up vector** | Specifies the up direction; usually approximately $(0,1,0)$ but can be any orientation |
+| Symbol    | Name                 | Role                                                                                   |
+| --------- | -------------------- | -------------------------------------------------------------------------------------- |
+| $P_0$     | **Eye / viewpoint**  | Location of the camera in world coordinates                                            |
+| $P_{ref}$ | **Look-at / center** | Reference point the camera looks toward; defines the viewing direction                 |
+| $V$       | **View-up vector**   | Specifies the up direction; usually approximately $(0,1,0)$ but can be any orientation |
 
 ## Deriving the Viewing Coordinate System
 
@@ -59,12 +59,12 @@ $$a \times b = (a_y b_z - a_z b_y,\; a_z b_x - a_x b_z,\; a_x b_y - a_y b_x)$$
 
 ![The camera at P0, the look-at point, and the n, u, v axes](imgs/camera-u-v-n-frame.png)
 
-*Extra figure from the study guide.* Note the direction of $n$: it points **backwards**, from the look-at point toward the eye, which is why $N=P_0-P_{ref}$.
+_Extra figure from the study guide._ Note the direction of $n$: it points **backwards**, from the look-at point toward the eye, which is why $N=P_0-P_{ref}$.
 
 > [!WARNING] Normalize the cross product
 > One slide writes $u = V \times n$ without a denominator; the worked example divides by $|V \times n|$. Use the normalized form — the rotation matrix needs unit axes.
 
-## World → Viewing Transformation
+## World -> Viewing Transformation
 
 Two steps in order — **translate**, then **rotate**:
 
@@ -125,21 +125,21 @@ The same cube under all four projection types is shown below; rotate it to see w
 
 ![Parallel versus perspective projection, and orthographic, Cavalier and Cabinet cubes](imgs/projection-types.png)
 
-*Extra figure from the study guide.* The dashed projectors in the left half stay parallel; the ones on the right converge at a finite center of projection, so the image of the distant object is smaller.
+_Extra figure from the study guide._ The dashed projectors in the left half stay parallel; the ones on the right converge at a finite center of projection, so the image of the distant object is smaller.
 
-| Property | **Parallel projection** | **Perspective projection** |
-| -------- | ----------------------- | -------------------------- |
-| Projectors | **Parallel lines** | **Converge** to a center |
-| Center of projection | At **infinity** | At a **finite** distance |
-| Relative proportions | **Preserved** | **Distorted** — distant objects appear smaller |
-| Character | Accurate | Realistic but distorts proportions |
+| Property             | **Parallel projection** | **Perspective projection**                     |
+| -------------------- | ----------------------- | ---------------------------------------------- |
+| Projectors           | **Parallel lines**      | **Converge** to a center                       |
+| Center of projection | At **infinity**         | At a **finite** distance                       |
+| Relative proportions | **Preserved**           | **Distorted** — distant objects appear smaller |
+| Character            | Accurate                | Realistic but distorts proportions             |
 
 ### Parallel Projection Types
 
-| Type | Direction of projection | Properties |
-| ---- | ----------------------- | ---------- |
-| **Orthographic** | **Normal (perpendicular)** to the projection plane | Front, top, side views; no foreshortening along axes; preserves true dimensions; used for accurate measurement in engineering and CAD |
-| **Oblique** | **Not normal** to the projection plane | **Cavalier** and **Cabinet** projections; shows multiple faces at once; depth shown at an angle; distorts angles but keeps scale; useful for technical illustration |
+| Type             | Direction of projection                            | Properties                                                                                                                                                          |
+| ---------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Orthographic** | **Normal (perpendicular)** to the projection plane | Front, top, side views; no foreshortening along axes; preserves true dimensions; used for accurate measurement in engineering and CAD                               |
+| **Oblique**      | **Not normal** to the projection plane             | **Cavalier** and **Cabinet** projections; shows multiple faces at once; depth shown at an angle; distorts angles but keeps scale; useful for technical illustration |
 
 The distinguishing condition is the **direction relative to the view-plane normal**: perpendicular means orthographic, tilted means oblique.
 
@@ -149,16 +149,16 @@ Object positions transform to the view plane while projectors converge to a fini
 
 ## View Volumes and Clipping
 
-| | **Orthographic view volume** | **Perspective view volume** |
-| - | ---------------------------- | --------------------------- |
-| Shape | **Rectangular parallelepiped (box)** | **Frustum** (truncated pyramid) |
-| Bounds | $(x_{wmin},y_{wmin},z_{near})$ to $(x_{wmax},y_{wmax},z_{far})$ | Clipping window on the **near plane** plus **near/far clipping planes** |
-| Clipping | Geometry outside the box is discarded | Objects outside the frustum are clipped |
-| Normalization | Becomes the unit cube $(-1,-1,-1)$ to $(1,1,1)$ | The **perspective divide** produces the foreshortening effect |
+|               | **Orthographic view volume**                                    | **Perspective view volume**                                             |
+| ------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Shape         | **Rectangular parallelepiped (box)**                            | **Frustum** (truncated pyramid)                                         |
+| Bounds        | $(x_{wmin},y_{wmin},z_{near})$ to $(x_{wmax},y_{wmax},z_{far})$ | Clipping window on the **near plane** plus **near/far clipping planes** |
+| Clipping      | Geometry outside the box is discarded                           | Objects outside the frustum are clipped                                 |
+| Normalization | Becomes the unit cube $(-1,-1,-1)$ to $(1,1,1)$                 | The **perspective divide** produces the foreshortening effect           |
 
 ![Orthographic view volume as a box and perspective view volume as a frustum](imgs/view-volumes.png)
 
-*Extra figure from the study guide.* Both are bounded by near and far planes; the perspective one narrows toward the eye.
+_Extra figure from the study guide._ Both are bounded by near and far planes; the perspective one narrows toward the eye.
 
 > [!NOTE] Why near and far planes exist
 > They bound the depth interval kept for display; together with the clipping window they make the 3D region that maps into the normalized cube.

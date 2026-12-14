@@ -14,14 +14,14 @@ import Stepper from '@viz/Stepper.vue'
 
 ## Lecture Map
 
-| Part | Topic | Slides |
-| ---- | ----- | ------ |
-| Part 1 | **Interfaces** — contract, `implements`, Java 8/9 members, Payable case study, `Comparable`, interface vs. abstract class | 5–27 |
-| Part 2 | **Arrays & ArrayList** — arrays of objects, ArrayList methods, `remove(int)` vs `remove(Object)` | 28–47 |
-| Part 3 | **enum** — constants, `name`/`ordinal`/`values`, fields/constructors/methods, switch | 48–66 |
-| Part 4 | **Exception handling** — `throw`/`try`/`catch`/`finally`, propagation, checked vs. unchecked | 67–96 |
+| Part   | Topic                                                                                                                     | Slides |
+| ------ | ------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Part 1 | **Interfaces** — contract, `implements`, Java 8/9 members, Payable case study, `Comparable`, interface vs. abstract class | 5–27   |
+| Part 2 | **Arrays & ArrayList** — arrays of objects, ArrayList methods, `remove(int)` vs `remove(Object)`                          | 28–47  |
+| Part 3 | **enum** — constants, `name`/`ordinal`/`values`, fields/constructors/methods, switch                                      | 48–66  |
+| Part 4 | **Exception handling** — `throw`/`try`/`catch`/`finally`, propagation, checked vs. unchecked                              | 67–96  |
 
-Main reference: Liang, *Introduction to Java Programming and Data Structures* (2022) §13.5–13.8, §7.2, §9.11, §11.11–11.12, Appendix I, Ch. 12.
+Main reference: Liang, _Introduction to Java Programming and Data Structures_ (2022) §13.5–13.8, §7.2, §9.11, §11.11–11.12, Appendix I, Ch. 12.
 
 ## Part 1 — Interfaces
 
@@ -36,7 +36,7 @@ Solution — an **interface**: a class can extend one class and **implement many
 
 ### What Is an Interface?
 
-> “An interface is a class-like construct for defining common operations for objects.” — Liang §13.5
+> "An interface is a class-like construct for defining common operations for objects." — Liang §13.5
 
 - Compiled into its own bytecode file (`Edible.class`), like a class.
 - **Cannot be instantiated**: `new Edible()` is an error.
@@ -63,7 +63,7 @@ public class ClassName extends SuperclassName
   implements FirstInterface, SecondInterface, ... { }
 ```
 
-A concrete class that implements an interface must implement **all** its abstract methods; otherwise it must be declared `abstract`. Implementing is like signing a contract: *“I will declare all the methods specified by the interface, or I will declare my class abstract.”*
+A concrete class that implements an interface must implement **all** its abstract methods; otherwise it must be declared `abstract`. Implementing is like signing a contract: _"I will declare all the methods specified by the interface, or I will declare my class abstract."_
 
 ### What an Interface May Contain (Java 8 and 9)
 
@@ -84,15 +84,16 @@ interface Payable {
 }
 ```
 
-| Member          | Implicit modifiers      |
-| --------------- | ----------------------- |
-| Constant        | `public static final`   |
-| Abstract method | `public abstract`       |
-| Default method  | `public` (has a body)   |
-| Static method   | `public` (has a body)   |
-| Private method  | Java 9, helper only     |
+| Member          | Implicit modifiers    |
+| --------------- | --------------------- |
+| Constant        | `public static final` |
+| Abstract method | `public abstract`     |
+| Default method  | `public` (has a body) |
+| Static method   | `public` (has a body) |
+| Private method  | Java 9, helper only   |
 
 > [!WARNING] What an interface may NOT contain
+>
 > - **No instance variables** and **no constructors**.
 > - Implementing class must make the method **public** (it was public in the interface). Weaker access = compile error.
 
@@ -238,14 +239,14 @@ Unrelated classes (`Invoice`, `SalariedEmployee`) run in **one loop**; adding a 
 
 ### Common Interfaces of the Java API
 
-| Interface | Purpose | Where |
-| --------- | ------- | ----- |
-| **Comparable&lt;E&gt;** | `compareTo(E o)` — natural order, e.g. sorting | Liang §13.6 · today |
-| **Cloneable** | marker interface (no methods): object may be copied with `clone()` | Liang §13.7 |
-| **Serializable** | marker interface: objects can be written to/read from a stream | files, networking |
-| **Runnable** | `run()` — task executed by a thread | multithreading |
-| **ActionListener** | GUI event-listener interfaces: respond to user actions | GUI |
-| **AutoCloseable** | `close()` — used by try-with-resources | Liang §12.11 |
+| Interface               | Purpose                                                            | Where               |
+| ----------------------- | ------------------------------------------------------------------ | ------------------- |
+| **Comparable&lt;E&gt;** | `compareTo(E o)` — natural order, e.g. sorting                     | Liang §13.6 · today |
+| **Cloneable**           | marker interface (no methods): object may be copied with `clone()` | Liang §13.7         |
+| **Serializable**        | marker interface: objects can be written to/read from a stream     | files, networking   |
+| **Runnable**            | `run()` — task executed by a thread                                | multithreading      |
+| **ActionListener**      | GUI event-listener interfaces: respond to user actions             | GUI                 |
+| **AutoCloseable**       | `close()` — used by try-with-resources                             | Liang §12.11        |
 
 A **marker interface** has no methods; it only marks a class as having a property. Many Java classes implement `Comparable`: `String`, `Integer`, `Double`, `Character`, `Date`.
 
@@ -284,21 +285,22 @@ System.out.println(arr[0].compareTo(arr[1]));   // -1
 
 ### Interfaces vs. Abstract Classes
 
-| Aspect | Abstract class | Interface |
-| ------ | -------------- | --------- |
-| Variables | No restrictions | All must be **public static final** |
-| Constructors | Yes — invoked by subclasses (constructor chaining); **cannot be instantiated** with `new` | **None** — cannot be instantiated with `new` |
-| Methods | No restrictions | `public abstract`, `default`, `static` (and `private` since Java 9) |
+| Aspect       | Abstract class                                                                            | Interface                                                           |
+| ------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Variables    | No restrictions                                                                           | All must be **public static final**                                 |
+| Constructors | Yes — invoked by subclasses (constructor chaining); **cannot be instantiated** with `new` | **None** — cannot be instantiated with `new`                        |
+| Methods      | No restrictions                                                                           | `public abstract`, `default`, `static` (and `private` since Java 9) |
 
 A class can extend **only one** superclass but implement **many** interfaces. An interface can extend other interfaces (a **subinterface**) but never an abstract class.
 
 **Design guide (Liang §13.8):**
 
 - **Strong is-a** (clear parent–child): use a class. `GregorianCalendar is a Calendar`.
-- **Weak is-a / is-kind-of** (object has a property): use an interface. All strings are comparable → `String implements Comparable`.
+- **Weak is-a / is-kind-of** (object has a property): use an interface. All strings are comparable -> `String implements Comparable`.
 - Interfaces are more flexible: they give a common supertype to **unrelated** classes.
 
 > [!NOTE] Quick check (True/False)
+>
 > 1. An interface is compiled into a separate bytecode file. — **True**
 > 2. An interface can have static methods. — **True**
 > 3. An interface can extend one or more interfaces. — **True**
@@ -311,13 +313,13 @@ A class can extend **only one** superclass but implement **many** interfaces. An
 
 ### Array Refresher
 
-| Property | Detail |
-| -------- | ------ |
-| Elements | Same type; primitives or references |
-| Length | **Fixed** once created |
-| Index | Referenced by index; nonnegative integer; expression may serve as index |
-| Identity | Arrays are **objects** → **reference types** |
-| Length | Every array knows its own length via a `length` **instance variable** |
+| Property | Detail                                                                  |
+| -------- | ----------------------------------------------------------------------- |
+| Elements | Same type; primitives or references                                     |
+| Length   | **Fixed** once created                                                  |
+| Index    | Referenced by index; nonnegative integer; expression may serve as index |
+| Identity | Arrays are **objects** -> **reference types**                           |
+| Length   | Every array knows its own length via a `length` **instance variable**   |
 
 ### An Array of Objects Is an Array of References
 
@@ -349,19 +351,19 @@ Collections organize, store and retrieve data without knowing how it's stored. *
 
 ```java
 ArrayList<Student> list = new ArrayList<>();
-// ArrayList<int> ✗  →  use ArrayList<Integer> ✓
+// ArrayList<int> ✗  ->  use ArrayList<Integer> ✓
 ```
 
-| Operation | Array | ArrayList |
-| --------- | ----- | --------- |
-| Creating | `String[] a = new String[10];` | `ArrayList<String> list = new ArrayList<>();` |
-| Access element | `a[index]` | `list.get(index)` |
-| Update element | `a[index] = "London";` | `list.set(index, "London")` |
-| Return size | `a.length` | `list.size()` |
-| Add element | — | `list.add("London")` — appends |
-| Insert element | — | `list.add(index, "London")` — shifts right |
-| Remove element | — | `list.remove(index)` · `list.remove(Object)` |
-| Remove all | — | `list.clear()` |
+| Operation      | Array                          | ArrayList                                     |
+| -------------- | ------------------------------ | --------------------------------------------- |
+| Creating       | `String[] a = new String[10];` | `ArrayList<String> list = new ArrayList<>();` |
+| Access element | `a[index]`                     | `list.get(index)`                             |
+| Update element | `a[index] = "London";`         | `list.set(index, "London")`                   |
+| Return size    | `a.length`                     | `list.size()`                                 |
+| Add element    | —                              | `list.add("London")` — appends                |
+| Insert element | —                              | `list.add(index, "London")` — shifts right    |
+| Remove element | —                              | `list.remove(index)` · `list.remove(Object)`  |
+| Remove all     | —                              | `list.clear()`                                |
 
 **Trace It: the remove trap**
 
@@ -386,6 +388,7 @@ System.out.println(cityList + " " + cityList.size() + " " + cityList.indexOf("Ca
 ```
 
 > [!WARNING] Common mistakes
+>
 > - `remove(1)` removes the **element at index 1**; `remove(Integer.valueOf(1))` removes the **object 1**.
 > - `indexOf` returns **-1** when the element is absent.
 > - `get(i)` / `set(i, e)` need an existing index — on a 1-element list `get(1)` throws `IndexOutOfBoundsException`.
@@ -427,7 +430,7 @@ System.out.println(bills.size() + " " + (bills.get(0) instanceof Employee));   /
 
 ## Part 3 — Enums
 
-> “An enumerated type defines a list of enumerated values. Each value is an identifier.” — Liang, Appendix I
+> "An enumerated type defines a list of enumerated values. Each value is an identifier." — Liang, Appendix I
 
 ```java
 public enum Month { JANUARY, FEBRUARY, /* ... */ DECEMBER }
@@ -437,13 +440,13 @@ public enum Suit { CLUBS, DIAMONDS, HEARTS, SPADES }
 
 An enum is a **type-safe** set of values spelled **UPPERCASE**. It is a subtype of `Object` and `Comparable`. `C` enums are really ints; Java enums are **objects**. Usually its own `.java` file.
 
-| Member | Behavior |
-| ------ | -------- |
-| `name()` | Name of the constant (`"JANUARY"`). `toString()` also returns it and can be overridden |
-| `ordinal()` | Position, **first value = 0** |
-| `values()` | Static: returns an **array of all values** |
-| `valueOf(String)` | Static: returns the value with that name |
-| `compareTo()` | Compares by **ordinal** |
+| Member            | Behavior                                                                               |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| `name()`          | Name of the constant (`"JANUARY"`). `toString()` also returns it and can be overridden |
+| `ordinal()`       | Position, **first value = 0**                                                          |
+| `values()`        | Static: returns an **array of all values**                                             |
+| `valueOf(String)` | Static: returns the value with that name                                               |
+| `compareTo()`     | Compares by **ordinal**                                                                |
 
 ```java
 enum Day { SUNDAY, MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY }
@@ -470,7 +473,7 @@ public enum TrafficLight {
 }
 ```
 
-Rules (Liang I.4): the value declaration must be the **first statement**; each value's argument is passed to the constructor; the constructor is **private** (private by default); `new TrafficLight(...)` is an error (*enum classes may not be instantiated*).
+Rules (Liang I.4): the value declaration must be the **first statement**; each value's argument is passed to the constructor; the constructor is **private** (private by default); `new TrafficLight(...)` is an error (_enum classes may not be instantiated_).
 
 ```java
 public enum Month {
@@ -549,7 +552,7 @@ public class MyDate {
 
 ## Part 4 — Exception Handling
 
-> “An exception is an object that represents an error or a condition that prevents execution from proceeding normally.” — Liang §12.1
+> "An exception is an object that represents an error or a condition that prevents execution from proceeding normally." — Liang §12.1
 
 An **exception** signals a problem at run time. Without handling, the JVM prints a **stack trace** and terminates abnormally; with handling, the exception is thrown, a caller catches it, and the program continues. Everyday analogy: a cancelled flight (the exception) goes to the airline desk (the handler), which rebooks you — the trip continues.
 
@@ -661,13 +664,13 @@ If multiple catch blocks match, only the **first** executes. An **uncaught excep
 ### How Java Finds a Handler: Propagation
 
 <Stepper label="Exception propagation" :steps="[
-  { title: 'method3 throws', detail: 'JVM searches for a matching catch in the current method first. None found — the exception leaves method3.', note: 'Local variables of the aborted method go out of scope (eligible for GC).' },
-  { title: 'method2 is searched', detail: 'If method2 has catch (Exception2 ex2), it runs; statement5 is skipped, statement6 executes.', note: 'Handlers are tried in source order; first match wins.' },
-  { title: 'method1 is searched', detail: 'If the match was not found (or method2 was aborted), control passes one level up. Matching catch (Exception1 ex1): statement3 skipped, statement4 executes.', note: 'Each method is aborted as control passes out of it.' },
-  { title: 'main is the last chance', detail: 'If main matches, the program continues or ends gracefully. No match anywhere: JVM prints the stack trace and terminates — statement1 and statement2 do not run.', note: '“Unknown Source” in a stack trace means the debug symbols were not available.' }
+{ title: 'method3 throws', detail: 'JVM searches for a matching catch in the current method first. None found — the exception leaves method3.', note: 'Local variables of the aborted method go out of scope (eligible for GC).' },
+{ title: 'method2 is searched', detail: 'If method2 has catch (Exception2 ex2), it runs; statement5 is skipped, statement6 executes.', note: 'Handlers are tried in source order; first match wins.' },
+{ title: 'method1 is searched', detail: 'If the match was not found (or method2 was aborted), control passes one level up. Matching catch (Exception1 ex1): statement3 skipped, statement4 executes.', note: 'Each method is aborted as control passes out of it.' },
+{ title: 'main is the last chance', detail: 'If main matches, the program continues or ends gracefully. No match anywhere: JVM prints the stack trace and terminates — statement1 and statement2 do not run.', note: '"Unknown Source" in a stack trace means the debug symbols were not available.' }
 ]" />
 
-Handlers propagate **backward** through the call chain, starting from the method that detected the problem (Liang §12.4 Key Point). Callable example: `method3` throws `Exception3` → caught in `method2` (`Exception2`) → `method1` (`Exception1`) → `main`. Any uncaught exception ends the program.
+Handlers propagate **backward** through the call chain, starting from the method that detected the problem (Liang §12.4 Key Point). Callable example: `method3` throws `Exception3` -> caught in `method2` (`Exception2`) -> `method1` (`Exception1`) -> `main`. Any uncaught exception ends the program.
 
 ### Checked vs. Unchecked — Catch or Declare
 
@@ -709,21 +712,21 @@ Simple, expected situations are better handled with plain `if` statements.
 
 ## Common Mistakes to Avoid
 
-| Mistake | Fix |
-| ------- | --- |
-| Implementing an interface method without `public` | `public double getPaymentAmount()` |
-| `new Payable()` | `new Invoice(...)` — a class that implements it |
-| Not implementing all abstract methods | implement them, or declare the class `abstract` |
-| Calling a method on an array element that is still `null` | `arr[i] = new Student(...)` first |
-| `ArrayList<int>` | `ArrayList<Integer>` |
-| `list.remove(3)` to remove the value 3 | `list.remove(Integer.valueOf(3))` |
-| enum constructor called with `new` | use the values: `TrafficLight.RED` |
-| `catch (Exception)` before `catch (RuntimeException)` | subclass first, superclass last |
-| Ignoring a checked exception | catch it or add `throws` to the header |
+| Mistake                                                   | Fix                                             |
+| --------------------------------------------------------- | ----------------------------------------------- |
+| Implementing an interface method without `public`         | `public double getPaymentAmount()`              |
+| `new Payable()`                                           | `new Invoice(...)` — a class that implements it |
+| Not implementing all abstract methods                     | implement them, or declare the class `abstract` |
+| Calling a method on an array element that is still `null` | `arr[i] = new Student(...)` first               |
+| `ArrayList<int>`                                          | `ArrayList<Integer>`                            |
+| `list.remove(3)` to remove the value 3                    | `list.remove(Integer.valueOf(3))`               |
+| enum constructor called with `new`                        | use the values: `TrafficLight.RED`              |
+| `catch (Exception)` before `catch (RuntimeException)`     | subclass first, superclass last                 |
+| Ignoring a checked exception                              | catch it or add `throws` to the header          |
 
 ## Exit Questions
 
-1. List what a Java 21 interface may contain, and two things it may **not** contain. *(Remember)*
+1. List what a Java 21 interface may contain, and two things it may **not** contain. _(Remember)_
 2. What is printed? (Analyze)
 
    ```java
@@ -733,8 +736,10 @@ Simple, expected situations are better handled with plain `if` statements.
    l.remove("D");
    System.out.println(l + " " + l.size());
    ```
-   *Answer: `[B, C] 2` — `remove(0)` removes "A" (index 0); `remove("D")` removes nothing (object not found).*
-3. Write an enum `Level` with three values. What is `Level.ADVANCED.ordinal()`? *(Apply)*
+
+   _Answer: `[B, C] 2` — `remove(0)` removes "A" (index 0); `remove("D")` removes nothing (object not found)._
+
+3. Write an enum `Level` with three values. What is `Level.ADVANCED.ordinal()`? _(Apply)_
 4. What is printed? (Analyze)
 
    ```java
@@ -746,12 +751,14 @@ Simple, expected situations are better handled with plain `if` statements.
    catch (RuntimeException ex) { System.out.print("x "); }
    finally { System.out.print("z"); }
    ```
-   *Answer: `x z` — `a[1] = 3` throws `ArrayIndexOutOfBoundsException` (unchecked); w never prints; finally always runs.*
-5. Invoices, students and reports must all be printable with `print()`. Interface or abstract class? Justify. *(Evaluate)*
+
+   _Answer: `x z` — `a[1] = 3` throws `ArrayIndexOutOfBoundsException` (unchecked); w never prints; finally always runs._
+
+5. Invoices, students and reports must all be printable with `print()`. Interface or abstract class? Justify. _(Evaluate)_
 
 ## Reading
 
-Liang, *Introduction to Java Programming and Data Structures* (2022): §13.5–13.8 (interfaces), §7.2, §9.11, §11.11–11.12, Appendix I (enum), §12.1–12.6 (exceptions). Deitel, *Java How to Program*: Ch. 7, 10, 11.
+Liang, _Introduction to Java Programming and Data Structures_ (2022): §13.5–13.8 (interfaces), §7.2, §9.11, §11.11–11.12, Appendix I (enum), §12.1–12.6 (exceptions). Deitel, _Java How to Program_: Ch. 7, 10, 11.
 
 ## See Also (Java I)
 

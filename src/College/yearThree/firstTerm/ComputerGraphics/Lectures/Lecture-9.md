@@ -19,19 +19,19 @@ import RecallQuiz from '@viz/RecallQuiz.vue'
 
 **Frame** = the scene drawn at one instant. **FPS** = frames per second shown to the viewer. **Frame time** $= 1000 \div \text{FPS}$ milliseconds. Higher FPS means smaller changes per frame and smoother motion.
 
-| FPS | Frame time | How it feels |
-| --- | ---------- | ------------ |
-| 5 | 200 ms | Slideshow, very choppy |
-| 12 | 83 ms | Visible steps (hand-drawn look) |
-| 24 | 42 ms | Cinema standard |
-| 30 | 33 ms | Smooth (TV) |
-| 60 | 17 ms | Very smooth (games) |
+| FPS | Frame time | How it feels                    |
+| --- | ---------- | ------------------------------- |
+| 5   | 200 ms     | Slideshow, very choppy          |
+| 12  | 83 ms      | Visible steps (hand-drawn look) |
+| 24  | 42 ms      | Cinema standard                 |
+| 30  | 33 ms      | Smooth (TV)                     |
+| 60  | 17 ms      | Very smooth (games)             |
 
-Few frames → big jumps and choppy motion (60 px per jump at 5 FPS); many frames → small steps and smooth motion (10 px per step at 30 FPS). **Too many** frames means more drawing work per second; without double buffering the image can flicker.
+Few frames -> big jumps and choppy motion (60 px per jump at 5 FPS); many frames -> small steps and smooth motion (10 px per step at 30 FPS). **Too many** frames means more drawing work per second; without double buffering the image can flicker.
 
 ## The Animation Loop
 
-The five stages repeat once per frame: **Update** (new $x$, $y$, angle) → **Clear** (`cleardevice()`) → **Draw** shapes at the new place → **Wait** (`delay(ms)`) → **Repeat**.
+The five stages repeat once per frame: **Update** (new $x$, $y$, angle) -> **Clear** (`cleardevice()`) -> **Draw** shapes at the new place -> **Wait** (`delay(ms)`) -> **Repeat**.
 
 ```mermaid
 flowchart LR
@@ -71,53 +71,53 @@ The origin is the **top-left corner** and **$y$ grows downward**. `initwindow(w,
 
 ### Drawing Functions
 
-| Function | What it draws | Example |
-| -------- | ------------- | ------- |
-| `putpixel(x,y,c)` | A single pixel | `putpixel(50,50,RED)` |
-| `line(x1,y1,x2,y2)` | Straight line | `line(0,0,100,80)` |
-| `rectangle(l,t,r,b)` | Rectangle outline | `rectangle(50,50,150,100)` |
-| `circle(x,y,r)` | Circle outline | `circle(200,150,40)` |
-| `ellipse(x,y,s,e,xr,yr)` | Ellipse / elliptical arc | `ellipse(200,150,0,360,60,30)` |
-| `arc(x,y,s,e,r)` | Circular arc | `arc(200,150,0,90,50)` |
-| `drawpoly(n,pts)` | Polygon from a point array | `drawpoly(4,pts)` |
-| `bar(l,t,r,b)` | Filled rectangle | `bar(50,50,150,100)` |
-| `fillellipse(x,y,xr,yr)` | Filled ellipse | `fillellipse(200,150,60,30)` |
+| Function                 | What it draws              | Example                        |
+| ------------------------ | -------------------------- | ------------------------------ |
+| `putpixel(x,y,c)`        | A single pixel             | `putpixel(50,50,RED)`          |
+| `line(x1,y1,x2,y2)`      | Straight line              | `line(0,0,100,80)`             |
+| `rectangle(l,t,r,b)`     | Rectangle outline          | `rectangle(50,50,150,100)`     |
+| `circle(x,y,r)`          | Circle outline             | `circle(200,150,40)`           |
+| `ellipse(x,y,s,e,xr,yr)` | Ellipse / elliptical arc   | `ellipse(200,150,0,360,60,30)` |
+| `arc(x,y,s,e,r)`         | Circular arc               | `arc(200,150,0,90,50)`         |
+| `drawpoly(n,pts)`        | Polygon from a point array | `drawpoly(4,pts)`              |
+| `bar(l,t,r,b)`           | Filled rectangle           | `bar(50,50,150,100)`           |
+| `fillellipse(x,y,xr,yr)` | Filled ellipse             | `fillellipse(200,150,60,30)`   |
 
 ### Colors, Styles and Text
 
-| Function | Purpose | Example |
-| -------- | ------- | ------- |
-| `setcolor(c)` | Outline / text color | `setcolor(YELLOW)` |
-| `setbkcolor(c)` | Background color (then `cleardevice`) | `setbkcolor(BLUE)` |
-| `setfillstyle(style,c)` | Fill pattern and color | `setfillstyle(SOLID_FILL,RED)` |
-| `setlinestyle(s,p,t)` | Line type and thickness | `setlinestyle(DASHED_LINE,0,3)` |
-| `outtextxy(x,y,str)` | Write text at a position | `outtextxy(10,10,"Frame 1")` |
-| `settextstyle(f,d,size)` | Font, direction and size | `settextstyle(DEFAULT_FONT,0,2)` |
+| Function                 | Purpose                               | Example                          |
+| ------------------------ | ------------------------------------- | -------------------------------- |
+| `setcolor(c)`            | Outline / text color                  | `setcolor(YELLOW)`               |
+| `setbkcolor(c)`          | Background color (then `cleardevice`) | `setbkcolor(BLUE)`               |
+| `setfillstyle(style,c)`  | Fill pattern and color                | `setfillstyle(SOLID_FILL,RED)`   |
+| `setlinestyle(s,p,t)`    | Line type and thickness               | `setlinestyle(DASHED_LINE,0,3)`  |
+| `outtextxy(x,y,str)`     | Write text at a position              | `outtextxy(10,10,"Frame 1")`     |
+| `settextstyle(f,d,size)` | Font, direction and size              | `settextstyle(DEFAULT_FONT,0,2)` |
 
 Color constants include `BLACK`, `BLUE`, `GREEN`, `CYAN`, `RED`, `MAGENTA`, `YELLOW`, `WHITE`.
 
 ### Functions That Make Animation Possible
 
-| Function | Role |
-| -------- | ---- |
-| `cleardevice()` | Erases the previous frame |
-| `delay(ms)` | Pauses between frames → controls FPS |
-| `kbhit()` / `getch()` | Stop the loop when a key is pressed / wait for a key |
-| `getmaxx()` / `getmaxy()` | Screen limits → wrap around or bounce at edges |
-| `setactivepage(p)` / `setvisualpage(p)` | Double buffering → no flicker |
-| `getimage()` / `putimage()` | Save a picture and redraw it anywhere (sprites) |
-| `setviewport()` / `clearviewport()` | Animate inside a limited region |
+| Function                                | Role                                                 |
+| --------------------------------------- | ---------------------------------------------------- |
+| `cleardevice()`                         | Erases the previous frame                            |
+| `delay(ms)`                             | Pauses between frames -> controls FPS                |
+| `kbhit()` / `getch()`                   | Stop the loop when a key is pressed / wait for a key |
+| `getmaxx()` / `getmaxy()`               | Screen limits -> wrap around or bounce at edges      |
+| `setactivepage(p)` / `setvisualpage(p)` | Double buffering -> no flicker                       |
+| `getimage()` / `putimage()`             | Save a picture and redraw it anywhere (sprites)      |
+| `setviewport()` / `clearviewport()`     | Animate inside a limited region                      |
 
 ## Transformations = Motion
 
-A transformation maps every point $(x,y)$ to a new $(x',y')$. Apply a small change every frame and the result is motion: **Frame $n$ → $P' = \text{Transform}(P)$ → draw → Frame $n+1$ → repeat**.
+A transformation maps every point $(x,y)$ to a new $(x',y')$. Apply a small change every frame and the result is motion: **Frame $n$ -> $P' = \text{Transform}(P)$ -> draw -> Frame $n+1$ -> repeat**.
 
-| Transformation | Change per frame | Formula | Used for |
-| -------------- | ---------------- | ------- | -------- |
-| **Translation** | Position | $(x+t_x,\;y+t_y)$ | Cars, bullets, falling objects |
-| **Rotation** | Angle | $(x\cos\theta-y\sin\theta,\;\dots)$ | Wheels, fans, planets |
-| **Scaling** | Size | $(x s_x,\;y s_y)$ | Pulsing, zoom in/out |
-| **Reflection** | Mirror / flip | $(-x,y)$ or $(x,-y)$ | Bouncing, mirror images |
+| Transformation  | Change per frame | Formula                             | Used for                       |
+| --------------- | ---------------- | ----------------------------------- | ------------------------------ |
+| **Translation** | Position         | $(x+t_x,\;y+t_y)$                   | Cars, bullets, falling objects |
+| **Rotation**    | Angle            | $(x\cos\theta-y\sin\theta,\;\dots)$ | Wheels, fans, planets          |
+| **Scaling**     | Size             | $(x s_x,\;y s_y)$                   | Pulsing, zoom in/out           |
+| **Reflection**  | Mirror / flip    | $(-x,y)$ or $(x,-y)$                | Bouncing, mirror images        |
 
 #![The four transformations mapped to motion: change position, angle, size or velocity sign](imgs/transform-motion-map.png)
 
@@ -154,13 +154,13 @@ $s>1$ enlarges, $s<1$ shrinks; $s_x=s_y$ is uniform and keeps the shape, $s_x\ne
 
 ### Reflection
 
-| Reflect about | $(x,y)$ becomes |
-| ------------- | --------------- |
-| $x$-axis | $(x,-y)$ |
-| $y$-axis | $(-x,y)$ |
-| Origin | $(-x,-y)$ |
-| Line $y=x$ | $(y,x)$ |
-| Vertical line $x=m$ | $(2m-x,y)$ |
+| Reflect about       | $(x,y)$ becomes |
+| ------------------- | --------------- |
+| $x$-axis            | $(x,-y)$        |
+| $y$-axis            | $(-x,y)$        |
+| Origin              | $(-x,-y)$       |
+| Line $y=x$          | $(y,x)$         |
+| Vertical line $x=m$ | $(2m-x,y)$      |
 
 In animation, reflecting a **velocity component** makes an object bounce:
 
@@ -176,14 +176,14 @@ The radius $r$ is included in the wall test so the ball turns at contact, not af
 
 With homogeneous $P=(x,y,1)$, every transformation is $P' = M \cdot P$:
 
-| Transformation | Matrix | Parameters |
-| -------------- | ------ | ---------- |
-| Translation | $\begin{bmatrix}1&0&t_x\\0&1&t_y\\0&0&1\end{bmatrix}$ | $t_x,t_y$ |
-| Rotation | $\begin{bmatrix}\cos\theta&-\sin\theta&0\\\sin\theta&\cos\theta&0\\0&0&1\end{bmatrix}$ | $\theta$ |
-| Scaling | $\begin{bmatrix}s_x&0&0\\0&s_y&0\\0&0&1\end{bmatrix}$ | $s_x,s_y$ |
-| Reflection ($x$-axis) | $\begin{bmatrix}1&0&0\\0&-1&0\\0&0&1\end{bmatrix}$ | — |
+| Transformation        | Matrix                                                                                 | Parameters |
+| --------------------- | -------------------------------------------------------------------------------------- | ---------- |
+| Translation           | $\begin{bmatrix}1&0&t_x\\0&1&t_y\\0&0&1\end{bmatrix}$                                  | $t_x,t_y$  |
+| Rotation              | $\begin{bmatrix}\cos\theta&-\sin\theta&0\\\sin\theta&\cos\theta&0\\0&0&1\end{bmatrix}$ | $\theta$   |
+| Scaling               | $\begin{bmatrix}s_x&0&0\\0&s_y&0\\0&0&1\end{bmatrix}$                                  | $s_x,s_y$  |
+| Reflection ($x$-axis) | $\begin{bmatrix}1&0&0\\0&-1&0\\0&0&1\end{bmatrix}$                                     | —          |
 
-Combine several steps by **multiplying their matrices**. Rotate about a pivot: translate by $(-c_x,-c_y)$ → rotate by $\theta$ → translate back by $(+c_x,+c_y)$. **Order matters**: scale → rotate → translate gives the usual result (the shape turns in place, then moves).
+Combine several steps by **multiplying their matrices**. Rotate about a pivot: translate by $(-c_x,-c_y)$ -> rotate by $\theta$ -> translate back by $(+c_x,+c_y)$. **Order matters**: scale -> rotate -> translate gives the usual result (the shape turns in place, then moves).
 
 Step the frame slider to see each transformation as motion rather than as a formula. The dashed triangle is frame 0; the solid one is the current frame. Scaling is about the center so the shape stays put, and reflection is shown as a velocity flip at the wall. On the published page this is a live SVG; in a plain text editor this is just a marker, and the formulas above carry the same content.
 
@@ -215,25 +215,25 @@ while (!kbhit()) {
 }
 ```
 
-| Concept | Changes every frame | Visible result | Code |
-| ------- | ------------------- | -------------- | ---- |
-| Frame / FPS | One loop pass + wait | Speed and smoothness | `delay(20)` |
-| Translation | Position | Object moves | `cx += vx` |
-| Rotation | Angle | Object spins | `ang += 0.05` |
-| Scaling | Size factor | Object pulses | `s += ds` |
-| Reflection | Velocity sign | Object bounces | `vx = -vx` |
-| Double buffering | Active / visible page | No flicker | `setvisualpage(page)` |
+| Concept          | Changes every frame   | Visible result       | Code                  |
+| ---------------- | --------------------- | -------------------- | --------------------- |
+| Frame / FPS      | One loop pass + wait  | Speed and smoothness | `delay(20)`           |
+| Translation      | Position              | Object moves         | `cx += vx`            |
+| Rotation         | Angle                 | Object spins         | `ang += 0.05`         |
+| Scaling          | Size factor           | Object pulses        | `s += ds`             |
+| Reflection       | Velocity sign         | Object bounces       | `vx = -vx`            |
+| Double buffering | Active / visible page | No flicker           | `setvisualpage(page)` |
 
 ## Common Mistakes
 
-| Symptom | Cause / fix |
-| ------- | ----------- |
-| Trails on screen | Forgot `cleardevice()` at the start of each frame |
-| Choppy motion | `delay()` too large or step too big; use about **20–30 ms** |
-| Wrong rotation | `cos`/`sin` need **radians**, not degrees |
-| Shape deforms | Rotate the **original** points; do not accumulate rounding |
-| Flicker | Use `setactivepage` / `setvisualpage` |
-| Y axis flipped | $y$ grows downward in `graphics.h` |
+| Symptom          | Cause / fix                                                 |
+| ---------------- | ----------------------------------------------------------- |
+| Trails on screen | Forgot `cleardevice()` at the start of each frame           |
+| Choppy motion    | `delay()` too large or step too big; use about **20–30 ms** |
+| Wrong rotation   | `cos`/`sin` need **radians**, not degrees                   |
+| Shape deforms    | Rotate the **original** points; do not accumulate rounding  |
+| Flicker          | Use `setactivepage` / `setvisualpage`                       |
+| Y axis flipped   | $y$ grows downward in `graphics.h`                          |
 
 ## Extra worked questions (from the lecture PDF)
 

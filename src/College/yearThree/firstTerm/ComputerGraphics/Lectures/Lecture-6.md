@@ -22,20 +22,20 @@ import RecallQuiz from '@viz/RecallQuiz.vue'
 
 What may change from frame to frame: **position** (translation/rotation), **size**, **color**, **transparency**, or **surface texture**.
 
-| Application area | Use |
-| ---------------- | --- |
-| **Interactive computing** | Real-time feedback and user interaction |
-| **Entertainment** | Movies, cartoons, digital media |
-| **Flight simulators** | Training and realistic virtual environments |
-| **Scientific computing** | Visualization of complex data and simulations |
-| **Advertising** | Engaging product demos and campaigns |
+| Application area          | Use                                           |
+| ------------------------- | --------------------------------------------- |
+| **Interactive computing** | Real-time feedback and user interaction       |
+| **Entertainment**         | Movies, cartoons, digital media               |
+| **Flight simulators**     | Training and realistic virtual environments   |
+| **Scientific computing**  | Visualization of complex data and simulations |
+| **Advertising**           | Engaging product demos and campaigns          |
 
 ## Creating Frames: Single vs. Double Buffer
 
-| Method | How it works | Result |
-| ------ | ------------ | ------ |
-| **Single buffer** | One memory area is used for both drawing and displaying; while the next frame is drawn, the previous content may flicker or show incomplete updates | Visual artifacts and slower perceived performance |
-| **Double buffer (recommended)** | One frame is displayed while the other is drawn: the **front buffer** is on screen, the **back buffer** is updated, then the two are **swapped** | Eliminates tearing and flicker; smoother, faster, professional animation |
+| Method                          | How it works                                                                                                                                        | Result                                                                   |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **Single buffer**               | One memory area is used for both drawing and displaying; while the next frame is drawn, the previous content may flicker or show incomplete updates | Visual artifacts and slower perceived performance                        |
+| **Double buffer (recommended)** | One frame is displayed while the other is drawn: the **front buffer** is on screen, the **back buffer** is updated, then the two are **swapped**    | Eliminates tearing and flicker; smoother, faster, professional animation |
 
 ## Making Display Faster
 
@@ -47,14 +47,14 @@ What may change from frame to frame: **position** (translation/rotation), **size
 
 ![Single buffer versus double buffer, and the four-stage animation pipeline](imgs/buffers-and-pipeline.png)
 
-*Extra figure from the study guide.* Notice the direction of the swap: drawing happens in the back buffer while the front buffer stays on screen.
+_Extra figure from the study guide._ Notice the direction of the swap: drawing happens in the back buffer while the front buffer stays on screen.
 
 ## Real-Time vs. Frame-by-Frame Animation
 
-| Type | Definition | Used in |
-| ---- | ---------- | ------- |
-| **Real-time animation** | Each stage of the sequence is viewed **as it is created**; the animation must run at a rate compatible with the **refresh rate** | Simulators and gaming |
-| **Frame-by-frame animation** | Each frame is separately generated and stored, then frames are combined to film and recorded on a monitor | 3D movies and high-quality offline rendering |
+| Type                         | Definition                                                                                                                       | Used in                                      |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| **Real-time animation**      | Each stage of the sequence is viewed **as it is created**; the animation must run at a rate compatible with the **refresh rate** | Simulators and gaming                        |
+| **Frame-by-frame animation** | Each frame is separately generated and stored, then frames are combined to film and recorded on a monitor                        | 3D movies and high-quality offline rendering |
 
 The four tabs below turn the technique list into something you can move. **Keyframes** shows the animator's two poses and every generated in-between; **Motion capture** replays recorded poses; **Procedural** generates positions from velocity and gravity; **Timing** puts linear motion beside slow in / slow out. On the published page these are live SVGs; in a plain text editor this is just a marker, and the tables above and below stand alone.
 
@@ -62,7 +62,7 @@ The four tabs below turn the technique list into something you can move. **Keyfr
 
 ![Keyframes with generated in-betweens, plus squash and stretch, arcs, and slow in / slow out](imgs/keyframes-and-principles.png)
 
-*Extra figure from the study guide.* The circles between the two keys are generated frames; the spacing of the dots in the timing strip shows why slow in / slow out reads as weight.
+_Extra figure from the study guide._ The circles between the two keys are generated frames; the spacing of the dots in the timing strip shows why slow in / slow out reads as weight.
 
 ## Graphics Animation Pipeline
 
@@ -77,10 +77,10 @@ The scene must be updated continuously so the viewer perceives continuous motion
 
 ## Basic Animation Techniques
 
-| Technique | Supporting ideas |
-| --------- | ---------------- |
-| **Keyframe animation** | Key and in-between frames; interpolating splines; morphing |
-| **Motion capture** | Record real motion; map to digital characters; high realism |
+| Technique                | Supporting ideas                                              |
+| ------------------------ | ------------------------------------------------------------- |
+| **Keyframe animation**   | Key and in-between frames; interpolating splines; morphing    |
+| **Motion capture**       | Record real motion; map to digital characters; high realism   |
 | **Procedural animation** | Motion specification; particle systems; rule-based generation |
 
 ### Keyframe Animation
@@ -90,34 +90,33 @@ The scene must be updated continuously so the viewer perceives continuous motion
 
 $$x(f) = x_1 + \frac{f-f_1}{f_2-f_1}\,(x_2-x_1)$$
 
-Splines replace that straight line with a curve so the path looks natural.
-3. **Morphing** — a smooth transition from one shape or image into another by interpolating corresponding points or features over time.
+Splines replace that straight line with a curve so the path looks natural. 3. **Morphing** — a smooth transition from one shape or image into another by interpolating corresponding points or features over time.
 
 ## The 12 Principles of Animation
 
 Developed at Disney; still fundamental for both 2D and 3D animation.
 
-| # | Principle | What it means |
-| - | --------- | ------------- |
-| 1 | **Squash and stretch** | Give a sense of weight and flexibility to drawn objects |
-| 2 | **Anticipation** | Prepare the audience for an action and make it appear more realistic |
-| 3 | **Staging** | Direct attention and make clear what is most important in a scene |
-| 4 | **Straight ahead & pose to pose** | Straight ahead: animate frame by frame from start to end. Pose to pose: draw a few key frames, then fill the intervals later |
-| 5 | **Follow through & overlapping action** | Body parts continue moving after the main body stops; different parts move at different times with overlapping movements — the character appears to obey physics |
-| 6 | **Slow in and slow out** | Use time to accelerate and slow down: speed increases at the start, decreases at the end |
-| 7 | **Arcs** | Natural action follows an arched trajectory, for greater realism |
-| 8 | **Secondary action** | Adding secondary actions to the main action gives a scene more life and supports the main action |
-| 9 | **Timing** | Number of drawings or frames for an action: **few frames = fast motion**, **more frames = slow motion** |
-| 10 | **Exaggeration** | Make movements and expressions more extreme so they read more clearly |
-| 11 | **Solid drawing** | Account for forms in three-dimensional space; give them volume and weight |
-| 12 | **Appeal** | In a cartoon character, the equivalent of charisma in an actor |
+| #   | Principle                               | What it means                                                                                                                                                    |
+| --- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Squash and stretch**                  | Give a sense of weight and flexibility to drawn objects                                                                                                          |
+| 2   | **Anticipation**                        | Prepare the audience for an action and make it appear more realistic                                                                                             |
+| 3   | **Staging**                             | Direct attention and make clear what is most important in a scene                                                                                                |
+| 4   | **Straight ahead & pose to pose**       | Straight ahead: animate frame by frame from start to end. Pose to pose: draw a few key frames, then fill the intervals later                                     |
+| 5   | **Follow through & overlapping action** | Body parts continue moving after the main body stops; different parts move at different times with overlapping movements — the character appears to obey physics |
+| 6   | **Slow in and slow out**                | Use time to accelerate and slow down: speed increases at the start, decreases at the end                                                                         |
+| 7   | **Arcs**                                | Natural action follows an arched trajectory, for greater realism                                                                                                 |
+| 8   | **Secondary action**                    | Adding secondary actions to the main action gives a scene more life and supports the main action                                                                 |
+| 9   | **Timing**                              | Number of drawings or frames for an action: **few frames = fast motion**, **more frames = slow motion**                                                          |
+| 10  | **Exaggeration**                        | Make movements and expressions more extreme so they read more clearly                                                                                            |
+| 11  | **Solid drawing**                       | Account for forms in three-dimensional space; give them volume and weight                                                                                        |
+| 12  | **Appeal**                              | In a cartoon character, the equivalent of charisma in an actor                                                                                                   |
 
 ## Motion Capture and Procedural Animation
 
-| Technique | Definition |
-| --------- | ---------- |
-| **Motion capture** | Recording the movement of real actors or objects and transferring that data to digital characters; produces highly realistic, natural motion for games, films, and simulations |
-| **Procedural animation** | Motion generated algorithmically, including **motion specification** and **particle systems**; useful for fire, water, crowds, and cloth that are hard to keyframe by hand |
+| Technique                | Definition                                                                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Motion capture**       | Recording the movement of real actors or objects and transferring that data to digital characters; produces highly realistic, natural motion for games, films, and simulations |
+| **Procedural animation** | Motion generated algorithmically, including **motion specification** and **particle systems**; useful for fire, water, crowds, and cloth that are hard to keyframe by hand     |
 
 > [!NOTE] Where these sit
 > Motion capture and procedural animation are the advanced end of the technique list: keyframes give direct control, motion capture gives realism from reality, and procedural methods generate motion that would be impractical to draw by hand.
@@ -166,7 +165,7 @@ No. 60 FPS allows only $1000/60\approx16.7$ ms per frame. At 25 ms the ceiling i
 
 ## Recall: before you leave this note
 
-Answer first, then check. The exam question is usually the *distinction*, not the definition.
+Answer first, then check. The exam question is usually the _distinction_, not the definition.
 
 Bring any answer you cannot justify back to me — nothing is off-limits.
 

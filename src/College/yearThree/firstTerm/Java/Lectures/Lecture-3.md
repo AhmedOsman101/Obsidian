@@ -16,12 +16,12 @@ import Stepper from '@viz/Stepper.vue'
 
 ## Four Pillars: Where Each Lives
 
-| Pillar            | Meaning                                                  | Java example                          |
-| ----------------- | ------------------------------------------------------- | ------------------------------------- |
-| **Encapsulation** | Bundling data and methods; controlling access            | `private` fields + `public` methods   |
-| **Inheritance**   | Creating a new class based on an existing one            | `class Dog extends Animal`            |
-| **Polymorphism**  | One interface/method call, many behaviors                | Method overriding                     |
-| **Abstraction**   | Hiding implementation details, exposing essentials       | `abstract class`, `interface`         |
+| Pillar            | Meaning                                            | Java example                        |
+| ----------------- | -------------------------------------------------- | ----------------------------------- |
+| **Encapsulation** | Bundling data and methods; controlling access      | `private` fields + `public` methods |
+| **Inheritance**   | Creating a new class based on an existing one      | `class Dog extends Animal`          |
+| **Polymorphism**  | One interface/method call, many behaviors          | Method overriding                   |
+| **Abstraction**   | Hiding implementation details, exposing essentials | `abstract class`, `interface`       |
 
 Liang (§11.7) names **three** pillars — encapsulation, inheritance, polymorphism — and treats abstraction as the design idea behind classes, abstract classes, and interfaces. Both views are accepted in this course; abstraction is not optional, just not counted as its own pillar.
 
@@ -37,16 +37,16 @@ Student, Instructor, Employee, Administrator all repeat `name`, `id`, `getName()
 
 Inheritance models **is-a**:
 
-| Term          | Also called                          |
-| ------------- | ------------------------------------ |
-| **Superclass** | parent class, base class, supertype  |
-| **Subclass**   | child class, derived class, subtype  |
+| Term           | Also called                         |
+| -------------- | ----------------------------------- |
+| **Superclass** | parent class, base class, supertype |
+| **Subclass**   | child class, derived class, subtype |
 
 Rules:
 
 - Every class except `Object` has **exactly one direct superclass** — Java supports **single inheritance of classes** only.
 - Java classes form hierarchies of **many levels**.
-- Use inheritance only when the sentence "A ___ is a ___" is true. `Car` **has an** `Engine` → composition, not inheritance.
+- Use inheritance only when the sentence "A ___ is a ___" is true. `Car` **has an** `Engine` -> composition, not inheritance.
 
 Checkpoint answers: **(a)** Yes — every class is a subclass of `Object`. **(b)** No. **(c)** Yes, indirectly (through `Student`).
 
@@ -70,12 +70,12 @@ public class Student extends Person {
 }
 ```
 
-| Member                              | Inherited?                                        |
-| ----------------------------------- | ------------------------------------------------- |
-| public methods of the superclass    | Yes, usable directly (e.g. `getName()`)            |
-| protected members                   | Yes, accessible                                   |
-| `private` fields (e.g. `name`)      | Inherited but **not directly accessible** — use methods |
-| Constructors                        | **NOT inherited** — call with `super(...)`         |
+| Member                           | Inherited?                                              |
+| -------------------------------- | ------------------------------------------------------- |
+| public methods of the superclass | Yes, usable directly (e.g. `getName()`)                 |
+| protected members                | Yes, accessible                                         |
+| `private` fields (e.g. `name`)   | Inherited but **not directly accessible** — use methods |
+| Constructors                     | **NOT inherited** — call with `super(...)`              |
 
 Which lines compile?
 
@@ -121,11 +121,11 @@ class GraduateStudent extends Student {
 <Stepper label="Constructor chaining: new GraduateStudent()" :steps="[
   { title: 'GraduateStudent() starts', detail: 'Its first task is to call super() — the direct superclass constructor.', note: 'Your code runs only after the parent part exists.' },
   { title: 'Student() starts', detail: 'Also calls super() implicitly, before its own body.', note: 'The chain goes one class up at a time.' },
-  { title: 'Person() starts', detail: 'Calls Object() implicitly. The chain has reached the top of the hierarchy.', note: 'The last constructor called is always Object’s.' },
+  { title: 'Person() starts', detail: 'Calls Object() implicitly. The chain has reached the top of the hierarchy.', note: 'The last constructor called is always Object's.' },
   { title: 'Object() runs first', detail: 'Nothing prints; control returns to Person.', note: 'Object is the root of every class hierarchy.' },
   { title: '(1) Person constructor prints', detail: 'Person body finishes; Student body runs.', note: 'Parent part initializes before the child part can use it.' },
   { title: '(2) Student constructor prints', detail: 'Student body finishes; GraduateStudent body runs.', note: 'Each superclass completes before its subclass.' },
-  { title: '(3) GraduateStudent constructor prints', detail: 'The original caller’s body runs last.', note: 'Execution order: Object → Person → Student → GraduateStudent.' }
+  { title: '(3) GraduateStudent constructor prints', detail: 'The original caller's body runs last.', note: 'Execution order: Object -> Person -> Student -> GraduateStudent.' }
 ]" />
 
 ```text
@@ -136,6 +136,7 @@ Output
 ```
 
 > [!WARNING] Find the Error: implicit `super()`
+>
 > ```java
 > class Person {
 >   private String name;
@@ -148,6 +149,7 @@ Output
 >   }
 > }
 > ```
+>
 > The compiler inserts `super();` — but `Person` has **no no-arg constructor**. Error at line 8: `constructor Person in class Person cannot be applied to given types`.
 > Fix: call the existing constructor as the first statement: `super("Unknown");`
 
@@ -175,13 +177,13 @@ public class Cat extends Animal {
 
 ### Overriding vs. Overloading
 
-| Aspect     | Overriding                        | Overloading                         |
-| ---------- | --------------------------------- | ----------------------------------- |
-| Where      | superclass + subclass             | same class (or subclass)            |
-| Signature  | same name, same parameters        | same name, **different** parameters |
-| Return     | same (or subtype)                 | can differ                          |
-| Decided    | at **run time** (dynamic binding) | at **compile time**                 |
-| Purpose    | specialize inherited behavior     | same action, different inputs       |
+| Aspect    | Overriding                        | Overloading                         |
+| --------- | --------------------------------- | ----------------------------------- |
+| Where     | superclass + subclass             | same class (or subclass)            |
+| Signature | same name, same parameters        | same name, **different** parameters |
+| Return    | same (or subtype)                 | can differ                          |
+| Decided   | at **run time** (dynamic binding) | at **compile time**                 |
+| Purpose   | specialize inherited behavior     | same action, different inputs       |
 
 ```java
 class A { public void p(double x) { System.out.println("A.p(double) " + x); } }
@@ -206,12 +208,12 @@ Inheritance has a cost: the superclass's **`private` members are hidden** — th
 
 Declaring a superclass member `protected` gives it an **intermediate level of access**: accessible by members of the superclass, members of its subclasses, and members of **other classes in the same package** (package access). All public and protected superclass members keep their access modifier in the subclass.
 
-| Modifier   | Same class | Same package | Subclass (other pkg) | Anywhere |
-| ---------- | ---------- | ------------ | -------------------- | -------- |
-| `public`   | ✓          | ✓            | ✓                    | ✓        |
-| `protected`| ✓          | ✓            | ✓                    | ✗        |
-| *(default)*| ✓          | ✓            | ✗                    | ✗        |
-| `private`  | ✓          | ✗            | ✗                    | ✗        |
+| Modifier    | Same class | Same package | Subclass (other pkg) | Anywhere |
+| ----------- | ---------- | ------------ | -------------------- | -------- |
+| `public`    | ✓          | ✓            | ✓                    | ✓        |
+| `protected` | ✓          | ✓            | ✓                    | ✗        |
+| _(default)_ | ✓          | ✓            | ✗                    | ✗        |
+| `private`   | ✓          | ✗            | ✗                    | ✗        |
 
 (Liang §11.14, Table 11.2 Data and Methods Visibility)
 
@@ -220,7 +222,7 @@ Declaring a superclass member `protected` gives it an **intermediate level of ac
 - Keep data fields `private` (encapsulation). Give subclasses access through public or protected **methods**, not protected fields.
 - Use `protected` for members intended for subclasses (e.g. a helper method) — not as a shortcut to skip get/set.
 - `protected` also opens the member to **every class in the same package**, which is not always desirable.
-- An overriding method may **widen** visibility (`protected` → `public`) but never narrow it.
+- An overriding method may **widen** visibility (`protected` -> `public`) but never narrow it.
 
 ### Design A vs. Design B
 
@@ -284,7 +286,7 @@ m(new Person());            // Person
 m(new Object());            // java.lang.Object@6d06d69c
 ```
 
-Java searches for `toString()` starting at the **actual class** and moving up: GraduateStudent → Student → Person → Object. `Object`'s own `toString()` prints `ClassName@hashCode`.
+Java searches for `toString()` starting at the **actual class** and moving up: GraduateStudent -> Student -> Person -> Object. `Object`'s own `toString()` prints `ClassName@hashCode`.
 
 ### Polymorphic Collections
 
@@ -307,11 +309,11 @@ The loop never mentions Dog, Cat or Bird. Adding a new subclass requires **no ch
 
 ### Casting: Upcasting and Downcasting
 
-|                | Upcasting (implicit) | Downcasting (explicit) |
-| -------------- | -------------------- | ---------------------- |
-| Example        | `Animal a = new Dog();` | `Dog d = (Dog) a;`  |
-| Safety         | Always safe          | Unchecked — you promise the compiler |
-| When needed    | Always automatic     | Only when you need a method that exists solely in the subclass |
+|             | Upcasting (implicit)    | Downcasting (explicit)                                         |
+| ----------- | ----------------------- | -------------------------------------------------------------- |
+| Example     | `Animal a = new Dog();` | `Dog d = (Dog) a;`                                             |
+| Safety      | Always safe             | Unchecked — you promise the compiler                           |
+| When needed | Always automatic        | Only when you need a method that exists solely in the subclass |
 
 A cast **never changes the object** — it only changes how the compiler views the reference.
 
@@ -379,8 +381,9 @@ System.out.println(p1 == p3);      // true
 ```
 
 > [!WARNING] Common mistakes
+>
 > - `==` compares **references** (same object?); `equals()` compares **contents** as defined by the class.
-> - Writing `equals(Person o)` **overloads** it — use `equals(Object o)` with `@Override` so it actually *is* the override.
+> - Writing `equals(Person o)` **overloads** it — use `equals(Object o)` with `@Override` so it actually _is_ the override.
 > - Override **`hashCode()`** together with `equals()`.
 
 ## Abstract Classes (Preview of Chapter 13)
@@ -533,7 +536,7 @@ Concepts used: inheritance, constructor chaining, overriding, polymorphism, dyna
 
 ## Exit Questions
 
-1. Which keyword creates a subclass? What does `super(...)` do, and where must it appear? *(Remember)*
+1. Which keyword creates a subclass? What does `super(...)` do, and where must it appear? _(Remember)_
 2. What is printed? (Analyze)
 
    ```java
@@ -547,16 +550,18 @@ Concepts used: inheritance, constructor chaining, overriding, polymorphism, dyna
    }
    // main: A x = new B(); x.show();
    ```
-   *Answer: `A B B.show` — constructor chaining (`Object` → `A` → `B`), then dynamic binding to `B.show()`.*
+
+   _Answer: `A B B.show` — constructor chaining (`Object` -> `A` -> `B`), then dynamic binding to `B.show()`._
+
 3. `Animal a = new Dog(); Dog d = a;` — does it compile? Fix it.
-   *It does not; `a` needs an explicit downcast: `Dog d = (Dog) a;` (test with `instanceof` first).*
-4. Should `Car` extend `Engine`? Justify. *(Evaluate)*
-   *No — "a Car is an Engine" is false; a Car **has an** Engine. Use composition.*
-5. Design a `Vehicle` hierarchy (`Car`, `Bus`, `Bicycle`) with an overridden `describe()`, and process all vehicles in one `ArrayList<Vehicle>`. *(Create)*
+   _It does not; `a` needs an explicit downcast: `Dog d = (Dog) a;` (test with `instanceof` first)._
+4. Should `Car` extend `Engine`? Justify. _(Evaluate)_
+   _No — "a Car is an Engine" is false; a Car **has an** Engine. Use composition._
+5. Design a `Vehicle` hierarchy (`Car`, `Bus`, `Bicycle`) with an overridden `describe()`, and process all vehicles in one `ArrayList<Vehicle>`. _(Create)_
 
 ## Reading
 
-Liang, *Introduction to Java Programming and Data Structures* (2022): Chapter 11 (§11.1–11.10, 11.14–11.15), §13.2 preview. Code figures: Deitel, Ch. 9–10.
+Liang, _Introduction to Java Programming and Data Structures_ (2022): Chapter 11 (§11.1–11.10, 11.14–11.15), §13.2 preview. Code figures: Deitel, Ch. 9–10.
 
 ## See Also (Java I)
 

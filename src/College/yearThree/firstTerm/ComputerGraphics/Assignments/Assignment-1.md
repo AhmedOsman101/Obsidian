@@ -144,12 +144,12 @@ Example on the bottom face ABCD. In the plane $z = 1$ the face is the square $A(
 
 Both algorithms start from a seed pixel inside the area and spread to neighbors. What stops them is different.
 
-| Point of comparison      | Flood fill                               | Boundary fill                         |
-| ------------------------ | ---------------------------------------- | ------------------------------------- |
-| Seed pixel               | has the old interior color              | is inside a closed boundary           |
-| Stops when               | a neighbor no longer has the old color | a neighbor has the boundary color   |
-| Needs                    | the interior to be one uniform color    | the outline to be closed, with no gap |
-| If the outline has a gap | the fill stays inside                    | the fill leaks outside                |
+| Point of comparison      | Flood fill                             | Boundary fill                         |
+| ------------------------ | -------------------------------------- | ------------------------------------- |
+| Seed pixel               | has the old interior color             | is inside a closed boundary           |
+| Stops when               | a neighbor no longer has the old color | a neighbor has the boundary color     |
+| Needs                    | the interior to be one uniform color   | the outline to be closed, with no gap |
+| If the outline has a gap | the fill stays inside                  | the fill leaks outside                |
 
 On the bottom face, both algorithms fill the same 16 pixels. Flood fill seeds at a white pixel and paints white pixels until the stack empties. Boundary fill paints only pixels other than the black border color. Flood fill is the safer choice when the color of the interior is known; boundary fill suits a shape whose outline was just drawn.
 
@@ -158,10 +158,10 @@ On the bottom face, both algorithms fill the same 16 pixels. Flood fill seeds at
 The two differ in which neighbors they look at.
 
 | Neighbors considered | 4-connected              | 8-connected                        |
-| --------------------- | ------------------------ | ---------------------------------- |
-| Directions            | up, down, left, right    | the four above plus the diagonals  |
-| Diagonal step         | not allowed              | allowed                            |
-| At a diagonal wall    | the wall blocks the fill | the fill passes through the corner |
+| -------------------- | ------------------------ | ---------------------------------- |
+| Directions           | up, down, left, right    | the four above plus the diagonals  |
+| Diagonal step        | not allowed              | allowed                            |
+| At a diagonal wall   | the wall blocks the fill | the fill passes through the corner |
 
 ![](imgs/fig-6-connectivity.svg)
 

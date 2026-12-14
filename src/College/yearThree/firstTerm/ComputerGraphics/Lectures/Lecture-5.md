@@ -24,7 +24,7 @@ import RecallQuiz from '@viz/RecallQuiz.vue'
 | Algorithm                  | How it reaches the interior                                           | Starts from       |
 | -------------------------- | --------------------------------------------------------------------- | ----------------- |
 | **Scan-line polygon fill** | Scans horizontal lines and fills the spans between intersection pairs | The lowest vertex |
-| **Flood fill**             | Spreads from a seed to neighbors that match the target color         | A **seed point**  |
+| **Flood fill**             | Spreads from a seed to neighbors that match the target color          | A **seed point**  |
 | **Boundary fill**          | Spreads from a seed until it meets the boundary color                 | A **seed point**  |
 
 The scan-line method works on the **geometry** of the polygon. Flood fill and boundary fill work on the **pixels** already on the screen, so they need a closed boundary to exist first.
@@ -78,11 +78,11 @@ The algorithm pairs crossings as **first with second, third with fourth**, and s
 
 **Why the choice changes real pixels.**
 
-| Decision | Geometry at the vertex | What happens on this row |
-| -------- | ---------------------- | ------------------------ |
-| **1 crossing** | The boundary passes through the vertex like any other edge crossing | That crossing pairs with another one on the far side of the polygon; the pair paints a real left-to-right span |
+| Decision                        | Geometry at the vertex                                                               | What happens on this row                                                                                                                                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1 crossing**                  | The boundary passes through the vertex like any other edge crossing                  | That crossing pairs with another one on the far side of the polygon; the pair paints a real left-to-right span                                                                                                       |
 | **2 crossings at the same $x$** | The polygon reaches a tip and turns back; the line only touches it at that one point | The count stays even. With no other crossings (an isolated top tip) the copies pair together into a **zero-width span** and paint nothing; with other crossings they become the shared boundary of two painted spans |
-| Wrong count | — | Odd number of crossings, one left unpaired: a real span disappears or the wrong pixels are painted |
+| Wrong count                     | —                                                                                    | Odd number of crossings, one left unpaired: a real span disappears or the wrong pixels are painted                                                                                                                   |
 
 ### Special Case 1: Tip of the Shape (Local Maximum or Minimum), Count Twice
 
@@ -109,7 +109,7 @@ If the neighboring vertices lie on **opposite sides** of the scan line — one a
 
 ![A vertex where y changes direction counts twice; a monotonic pass counts once](imgs/vertex-count-cases.png)
 
-*Extra figure from the study guide.* The left shape turns around at the dashed row (both neighbors on the same side); the right one passes straight through it.
+_Extra figure from the study guide._ The left shape turns around at the dashed row (both neighbors on the same side); the right one passes straight through it.
 
 ### Worked Example: Scan-Line Fill of a Pentagon
 
@@ -146,7 +146,7 @@ Total filled pixels: $6 \times 11 + 7 + 5 + 3 = 81$.
 
 ![Worked scan-line spans on rows y=6 and y=4 for a different pentagon](imgs/scanline-worked-spans.png)
 
-*Extra figure from the study guide.* It uses a different polygon, but it shows the same idea as the table: paired crossings become spans, and a vertex hit can produce two spans that meet at the vertex.
+_Extra figure from the study guide._ It uses a different polygon, but it shows the same idea as the table: paired crossings become spans, and a vertex hit can produce two spans that meet at the vertex.
 
 > [!NOTE] Why row 12 fills nothing
 > The top vertex is a single point. Counting it twice produces a pair with the same $x$, so the span length is zero. That is exactly the behavior the special case is designed to give.
@@ -155,14 +155,14 @@ Total filled pixels: $6 \times 11 + 7 + 5 + 3 = 81$.
 
 **Flood fill** fills a connected area with a new color, starting from a pixel called the **seed point**. It spreads to neighboring pixels that satisfy the filling condition and stops when no eligible neighbor is left.
 
-| Variant                  | Neighbors checked                            | Behavior                          |
-| ------------------------ | --------------------------------------------- | ---------------------------------- |
+| Variant                  | Neighbors checked                             | Behavior                          |
+| ------------------------ | --------------------------------------------- | --------------------------------- |
 | **4-connected (4-fill)** | Up, down, left, right                         | Diagonal pixels are not neighbors |
-| **8-connected (8-fill)** | Up, down, left, right, and the four diagonals | Fill can spread diagonally         |
+| **8-connected (8-fill)** | Up, down, left, right, and the four diagonals | Fill can spread diagonally        |
 
 ![Four-connected neighbors versus eight-connected neighbors, with a diagonal wall](imgs/connectivity-4-vs-8.png)
 
-*Extra figure from the study guide.* The wall is one pixel thick: 4-connectivity cannot cross it, 8-connectivity steps between the diagonal pixels. The lecture PDF's $6\times6$ example below gives the same result in numbers.
+_Extra figure from the study guide._ The wall is one pixel thick: 4-connectivity cannot cross it, 8-connectivity steps between the diagonal pixels. The lecture PDF's $6\times6$ example below gives the same result in numbers.
 
 The two grids below apply the **same seed and the same step** to the same wall. Step them together: the 4-fill stops at the diagonal wall, while the 8-fill slips through the corner gap. Switch to boundary fill to see a closed border stop both variants. On the published page these are live SVGs; in a plain text editor this is just a marker.
 
@@ -223,7 +223,7 @@ The loop ends when no neighbor can be colored, which means the seed region is co
 
 **Boundary fill** fills the interior of a closed region from a seed point and stops when it reaches the **boundary color**.
 
-| Variant                       | Neighbors checked                     |
+| Variant                       | Neighbors checked                      |
 | ----------------------------- | -------------------------------------- |
 | **4-connected boundary fill** | Up, down, left, right                  |
 | **8-connected boundary fill** | The four sides plus the four diagonals |
@@ -260,7 +260,7 @@ The `current != fill` test is not decoration. Without it the function calls itse
 
 ## Extra worked questions (study guide, not the lecture PDF)
 
-These use a different pentagon, so they are practice for the *rule*, not new lecture content. Try each before opening the answer.
+These use a different pentagon, so they are practice for the _rule_, not new lecture content. Try each before opening the answer.
 
 **Q1.** Polygon $A(1,1), B(9,1), C(9,8), D(5,4), E(1,8)$. Find the spans on scan line $y=7$.
 
@@ -312,7 +312,7 @@ Flood fill checks the **original (target) color** and needs the target and fill 
 
 ## Recall: before you leave this note
 
-Answer each question out loud before clicking. Say *why* after the feedback, even when you are right — that is the part that survives the exam.
+Answer each question out loud before clicking. Say _why_ after the feedback, even when you are right — that is the part that survives the exam.
 
 Bring any answer you cannot justify back to me — nothing is off-limits.
 

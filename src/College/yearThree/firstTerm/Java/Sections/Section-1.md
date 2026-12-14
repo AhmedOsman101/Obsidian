@@ -19,14 +19,14 @@ next:
 - **Free license**; development cost stays minimal.
 - Java is everywhere: mobile phones, games, navigation systems, e-business solutions.
 
-| Use case | Examples |
-| -------- | --------- |
-| Desktop applications | standalone programs |
-| Web applications | server-side / browser-delivered apps |
-| Enterprise applications | large business systems |
-| Mobile applications | phones, handhelds |
-| Smart card applications | embedded smart cards |
-| Embedded applications | Sun SPOT, Raspberry Pi |
+| Use case                | Examples                             |
+| ----------------------- | ------------------------------------ |
+| Desktop applications    | standalone programs                  |
+| Web applications        | server-side / browser-delivered apps |
+| Enterprise applications | large business systems               |
+| Mobile applications     | phones, handhelds                    |
+| Smart card applications | embedded smart cards                 |
+| Embedded applications   | Sun SPOT, Raspberry Pi               |
 
 ## Java Principles
 
@@ -82,8 +82,8 @@ flowchart LR
     A["System"] -->|"out (static)"| B["PrintStream"]
 ```
 
-| System | PrintStream |
-| ------ | ----------- |
+| System                     | PrintStream                                         |
+| -------------------------- | --------------------------------------------------- |
 | `+ PrintStream out:static` | `+ Print(String): void` · `+ println(String): void` |
 
 ## Identifiers
@@ -97,16 +97,16 @@ An **identifier** is the name given to a feature (variable, method, or class).
 
 Java data types are classified into **two** types: **Primitive** and **Reference**.
 
-| Category | Type | Size | Range / Standard |
-| -------- | ---- | ---- | --------------- |
-| Boolean | `boolean` | 1 bit | `true` / `false` |
-| Integer | `byte` | 1 byte | −2⁷ … 2⁷−1 (−128 … +127) |
-| | `short` | 2 bytes | −2¹⁵ … 2¹⁵−1 (−32 768 … +32 767) |
-| | `int` | 4 bytes | −2³¹ … 2³¹−1 |
-| | `long` | 8 bytes | −2⁶³ … 2⁶³−1 |
-| Floating point | `float` | 4 bytes | IEEE 754 |
-| | `double` | 8 bytes | IEEE 754 |
-| Character | `char` | 2 bytes | unsigned Unicode (0 … 2¹⁶−1) |
+| Category       | Type      | Size    | Range / Standard                 |
+| -------------- | --------- | ------- | -------------------------------- |
+| Boolean        | `boolean` | 1 bit   | `true` / `false`                 |
+| Integer        | `byte`    | 1 byte  | −2⁷ … 2⁷−1 (−128 … +127)         |
+|                | `short`   | 2 bytes | −2¹⁵ … 2¹⁵−1 (−32 768 … +32 767) |
+|                | `int`     | 4 bytes | −2³¹ … 2³¹−1                     |
+|                | `long`    | 8 bytes | −2⁶³ … 2⁶³−1                     |
+| Floating point | `float`   | 4 bytes | IEEE 754                         |
+|                | `double`  | 8 bytes | IEEE 754                         |
+| Character      | `char`    | 2 bytes | unsigned Unicode (0 … 2¹⁶−1)     |
 
 **Reference types:** Arrays, Classes, Interfaces.
 
@@ -116,11 +116,11 @@ Operators are classified into: **Unary · Arithmetic · Assignment · Relational
 
 ### Unary Operators
 
-| `+` | `-` | `++` | `--` | `!` | `~` | `()` |
-| --- | --- | ---- | ---- | -- | --- | ---- |
+| `+`      | `-`      | `++`      | `--`      | `!`                | `~`               | `()`    |
+| -------- | -------- | --------- | --------- | ------------------ | ----------------- | ------- |
 | positive | negative | increment | decrement | boolean complement | bitwise inversion | casting |
 
-**Widening (implicit casting)** — byte → short → int → long → float → double, and char → int.
+**Widening (implicit casting)** — byte -> short -> int -> long -> float -> double, and char -> int.
 
 ```mermaid
 flowchart LR
@@ -134,8 +134,8 @@ flowchart LR
 
 ### Arithmetic Operators
 
-| `+` | `-` | `*` | `/` | `%` |
-| --- | --- | --- | --- | --- |
+| `+` | `-`      | `*`      | `/`      | `%`    |
+| --- | -------- | -------- | -------- | ------ |
 | add | subtract | multiply | division | modulo |
 
 ### Assignment Operators
@@ -151,20 +151,20 @@ flowchart LR
 
 ### Shift Operators
 
-| `>>` | `<<` | `>>>` |
-| ---- | ---- | ----- |
+| `>>`        | `<<`       | `>>>`                |
+| ----------- | ---------- | -------------------- |
 | right shift | left shift | unsigned right shift |
 
 ### Bitwise and Logical Operators
 
 | `&` | `\|` | `^` |
-| --- | --- | --- |
-| AND | OR | XOR |
+| --- | ---- | --- |
+| AND | OR   | XOR |
 
 ### Short-circuit Operators
 
-| `&&` | `\|\|` |
-| ---- | ------ |
+| `&&`                      | `\|\|`                   |
+| ------------------------- | ------------------------ |
 | condition1 AND condition2 | condition1 OR condition2 |
 
 ### Ternary Operator
@@ -253,7 +253,7 @@ switch (myVariable) {
 
 ## Flow Control: Iteration
 
-### while — condition checked at the **beginning**
+### while — condition checked at the beginning
 
 ```java
 while (boolean_condition) {
@@ -261,7 +261,7 @@ while (boolean_condition) {
 }
 ```
 
-### do..while — condition checked at the **end**
+### do..while — condition checked at the end
 
 ```java
 // both forms are equivalent to the while example above
@@ -344,7 +344,7 @@ for (double i = 1; i <= n; i++) {
 System.out.println(sum);
 ```
 
-2. **Reverse the digits of an integer input by the user** (e.g. `12345` → `54321`).
+2. **Reverse the digits of an integer input by the user** (e.g. `12345` -> `54321`).
 
 ```java
 Scanner sc = new Scanner(System.in);

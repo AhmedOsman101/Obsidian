@@ -56,7 +56,7 @@ public class SerratedDisc {
 - A `.java` file-name extension.
 - The `class` keyword.
 - The `public` keyword — an access modifier meaning "available to the public".
-- **No `main` → can't execute** from that class.
+- **No `main` -> can't execute** from that class.
 
 ```java
 // Student.java
@@ -95,7 +95,7 @@ int i = c.getValue();
 ## The Four OOP Principles
 
 | Encapsulation | Inheritance | Abstraction | Polymorphism |
-| ------------- | ----------- | ----------- | ------------- |
+| ------------- | ----------- | ----------- | ------------ |
 
 Four columns of a "temple": the principles hold the OOP roof up together.
 
@@ -132,28 +132,28 @@ There are two types of modifiers: **access modifiers** and **non-access modifier
 
 **Four access modifiers:** `private`, `default`, `protected`, `public`.
 
-| Modifier | Top-level class | Methods | Variables |
-| -------- | --------------- | ------- | --------- |
-| `public` | Yes | Yes | Yes |
-| `protected` | − | Yes | Yes |
-| `default` (no modifier) | Yes | Yes | Yes |
-| `private` | − | Yes | Yes |
-| `final` | Yes | Yes | Yes |
-| `static` | − | Yes | Yes |
-| `abstract` | Yes | Yes | − |
-| `native` | − | Yes | − |
-| `transient` | − | − | Yes |
-| `volatile` | − | − | Yes |
-| `synchronized` | − | Yes | − |
+| Modifier                | Top-level class | Methods | Variables |
+| ----------------------- | --------------- | ------- | --------- |
+| `public`                | Yes             | Yes     | Yes       |
+| `protected`             | −               | Yes     | Yes       |
+| `default` (no modifier) | Yes             | Yes     | Yes       |
+| `private`               | −               | Yes     | Yes       |
+| `final`                 | Yes             | Yes     | Yes       |
+| `static`                | −               | Yes     | Yes       |
+| `abstract`              | Yes             | Yes     | −         |
+| `native`                | −               | Yes     | −         |
+| `transient`             | −               | −       | Yes       |
+| `volatile`              | −               | −       | Yes       |
+| `synchronized`          | −               | Yes     | −         |
 
 **Scope of each access modifier:**
 
-| Modifier | Accessible from |
-| -------- | --------------- |
-| `private` | **only within the class** |
-| `default` | **only within the package** |
+| Modifier    | Accessible from                                                               |
+| ----------- | ----------------------------------------------------------------------------- |
+| `private`   | **only within the class**                                                     |
+| `default`   | **only within the package**                                                   |
 | `protected` | **within the package** and **outside the package through inheritance** (only) |
-| `public` | **everywhere** — the widest scope |
+| `public`    | **everywhere** — the widest scope                                             |
 
 ### Getters and Setters
 
@@ -253,7 +253,7 @@ public class String {
 
 - The statement goes at the **beginning** of the source file.
 - Only **one** package declaration per source file.
-- If **no package** name is declared → the class is placed in the **default package**.
+- If **no package** name is declared -> the class is placed in the **default package**.
 
 ## UML — Graphical Class Representation
 
@@ -332,21 +332,21 @@ public class Main {
 
 Create a class `Employee` with:
 
-| UML | Meaning |
-| --- | ------- |
-| `-id:int` | private attribute |
-| `-firstName:String` | private attribute |
-| `-lastName:String` | private attribute |
-| `-salary:int` | private attribute |
-| `+Employee(id:int,firstName:String,lastName:String,salary:int)` | full constructor |
-| `+getID():int` | accessor |
-| `+getFirstName():String` | accessor |
-| `+getLastName():String` | accessor |
-| `+getName():String` | returns `"firstName lastName"` |
-| `+getSalary():int` | accessor |
-| `+setSalary(salary:int):void` | mutator |
-| `+getAnnualSalary():int` | salary × 12 |
-| `+raiseSalary(int percent):int` | Increase the salary by the percent, return the new salary |
+| UML                                                             | Meaning                                                   |
+| --------------------------------------------------------------- | --------------------------------------------------------- |
+| `-id:int`                                                       | private attribute                                         |
+| `-firstName:String`                                             | private attribute                                         |
+| `-lastName:String`                                              | private attribute                                         |
+| `-salary:int`                                                   | private attribute                                         |
+| `+Employee(id:int,firstName:String,lastName:String,salary:int)` | full constructor                                          |
+| `+getID():int`                                                  | accessor                                                  |
+| `+getFirstName():String`                                        | accessor                                                  |
+| `+getLastName():String`                                         | accessor                                                  |
+| `+getName():String`                                             | returns `"firstName lastName"`                            |
+| `+getSalary():int`                                              | accessor                                                  |
+| `+setSalary(salary:int):void`                                   | mutator                                                   |
+| `+getAnnualSalary():int`                                        | salary × 12                                               |
+| `+raiseSalary(int percent):int`                                 | Increase the salary by the percent, return the new salary |
 
 ## Reading
 

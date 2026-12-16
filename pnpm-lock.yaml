@@ -197,8 +197,8 @@ importers:
         specifier: ^0.1.4
         version: 0.1.4(typescript@7.0.2)
       '@shikijs/types':
-        specifier: ^4.6.0
-        version: 4.6.0
+        specifier: ^4.6.1
+        version: 4.6.1
       dayjs:
         specifier: ^1.11.23
         version: 1.11.23
@@ -219,8 +219,8 @@ importers:
         specifier: ^0.4.6
         version: 0.4.6
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       fastdom:
         specifier: 1.0.12
         version: 1.0.12
@@ -235,10 +235,10 @@ importers:
         version: 12.4.1
       vitepress:
         specifier: 2.0.0-alpha.21
-        version: 2.0.0-alpha.21(@types/node@26.6.11)(markdown-it-mathjax3@4.3.2)(nprogress@0.2.0)(postcss@8.5.32)(typescript@7.0.2)
+        version: 2.0.0-alpha.21(@types/node@26.6.12)(markdown-it-mathjax3@4.3.2)(nprogress@0.2.0)(postcss@8.5.32)(typescript@7.0.2)
       vitepress-plugin-mermaid:
         specifier: ^2.0.17
-        version: 2.0.17(mermaid@12.4.1)(vitepress@2.0.0-alpha.21(@types/node@26.6.11)(markdown-it-mathjax3@4.3.2)(nprogress@0.2.0)(postcss@8.5.32)(typescript@7.0.2))
+        version: 2.0.17(mermaid@12.4.1)(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(markdown-it-mathjax3@4.3.2)(nprogress@0.2.0)(postcss@8.5.32)(typescript@7.0.2))
       vitepress-plugin-nprogress:
         specifier: ^0.1.1
         version: 0.1.1
@@ -468,8 +468,8 @@ packages:
     resolution: {integrity: sha512-drtPrtD8N0DENyD2cyt6Ajy+IWsiCLgMxODwLTpvH1UsN6a9jf90tNTPjqwHvA+0Lzu9e0txk8DjfqH1p9UJRw==}
     engines: {node: '>=20'}
 
-  '@shikijs/types@4.6.0':
-    resolution: {integrity: sha512-+ENG1adsKt/X7cRYw1Nl7BEpBmPOjmQ7bR/eGmHuMlT8gtOFf3KEi5l31DJYyAWhW6Y6bjP1plU7FmaxWGENFw==}
+  '@shikijs/types@4.6.1':
+    resolution: {integrity: sha512-0YTw9HSOBrPd+z8JzPr/z5HUWd8MqDDnud3zPtovcjtn+qxdEr03eWNRIN63PFDPZHfWeDEsi1J8r15LuENaPA==}
     engines: {node: '>=20'}
 
   '@shikijs/vscode-textmate@10.1.0':
@@ -586,8 +586,8 @@ packages:
   '@types/mdurl@2.0.0':
     resolution: {integrity: sha512-RGdgjQUZba5p6QEFAVx2OGb8rQDL/cPRG7GiedRzMcJ1tYnUANBncjbSB1NRGwbvjcPeikRABz2nshyPk1bhWg==}
 
-  '@types/node@26.6.11':
-    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
   '@types/trusted-types@2.0.7':
     resolution: {integrity: sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==}
@@ -1873,7 +1873,7 @@ snapshots:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
 
-  '@shikijs/types@4.6.0':
+  '@shikijs/types@4.6.1':
     dependencies:
       '@shikijs/vscode-textmate': 10.1.0
       '@types/hast': 3.0.5
@@ -2016,7 +2016,7 @@ snapshots:
 
   '@types/mdurl@2.0.0': {}
 
-  '@types/node@26.6.11':
+  '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
 
@@ -2094,10 +2094,10 @@ snapshots:
       d3-selection: 3.0.1
       d3-transition: 3.0.2(d3-selection@3.0.1)
 
-  '@vitejs/plugin-vue@6.0.10(vite@8.3.5(@types/node@26.6.11))(vue@3.5.47(typescript@7.0.2))':
+  '@vitejs/plugin-vue@6.0.10(vite@8.3.5(@types/node@26.6.12))(vue@3.5.47(typescript@7.0.2))':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
-      vite: 8.3.5(@types/node@26.6.11)
+      vite: 8.3.5(@types/node@26.6.12)
       vue: 3.5.47(typescript@7.0.2)
 
   '@vue/compiler-core@3.5.47':
@@ -3031,7 +3031,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  vite@8.3.5(@types/node@26.6.11):
+  vite@8.3.5(@types/node@26.6.12):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -3039,13 +3039,13 @@ snapshots:
       rolldown: 1.2.16
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       fsevents: 2.3.3
 
-  vitepress-plugin-mermaid@2.0.17(mermaid@12.4.1)(vitepress@2.0.0-alpha.21(@types/node@26.6.11)(markdown-it-mathjax3@4.3.2)(nprogress@0.2.0)(postcss@8.5.32)(typescript@7.0.2)):
+  vitepress-plugin-mermaid@2.0.17(mermaid@12.4.1)(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(markdown-it-mathjax3@4.3.2)(nprogress@0.2.0)(postcss@8.5.32)(typescript@7.0.2)):
     dependencies:
       mermaid: 12.4.1
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.11)(markdown-it-mathjax3@4.3.2)(nprogress@0.2.0)(postcss@8.5.32)(typescript@7.0.2)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(markdown-it-mathjax3@4.3.2)(nprogress@0.2.0)(postcss@8.5.32)(typescript@7.0.2)
     optionalDependencies:
       '@mermaid-js/mermaid-mindmap': 9.3.0
 
@@ -3059,7 +3059,7 @@ snapshots:
       gray-matter: 4.0.3
       qsu: 1.100.0
 
-  vitepress@2.0.0-alpha.21(@types/node@26.6.11)(markdown-it-mathjax3@4.3.2)(nprogress@0.2.0)(postcss@8.5.32)(typescript@7.0.2):
+  vitepress@2.0.0-alpha.21(@types/node@26.6.12)(markdown-it-mathjax3@4.3.2)(nprogress@0.2.0)(postcss@8.5.32)(typescript@7.0.2):
     dependencies:
       '@docsearch/css': 4.7.1
       '@docsearch/js': 4.7.1
@@ -3067,7 +3067,7 @@ snapshots:
       '@iconify-json/simple-icons': 1.2.101
       '@shikijs/transformers': 4.5.0
       '@types/markdown-it': 14.2.0
-      '@vitejs/plugin-vue': 6.0.10(vite@8.3.5(@types/node@26.6.11))(vue@3.5.47(typescript@7.0.2))
+      '@vitejs/plugin-vue': 6.0.10(vite@8.3.5(@types/node@26.6.12))(vue@3.5.47(typescript@7.0.2))
       '@vue/devtools-api': 8.2.1
       '@vue/shared': 3.5.44
       '@vueuse/core': 15.0.0(vue@3.5.47(typescript@7.0.2))
@@ -3076,7 +3076,7 @@ snapshots:
       mark.js: 8.11.1
       minisearch: 7.2.0
       shiki: 4.5.0
-      vite: 8.3.5(@types/node@26.6.11)
+      vite: 8.3.5(@types/node@26.6.12)
       vue: 3.5.47(typescript@7.0.2)
     optionalDependencies:
       markdown-it-mathjax3: 4.3.2

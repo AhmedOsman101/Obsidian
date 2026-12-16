@@ -13,7 +13,7 @@
     "@types/node": "^26.6.12",
     "fastdom": "1.0.12",
     "husky": "^9.1.7",
-    "markdown-it-mathjax3": "4.3.2",
+    "markdown-it-mathjax3": "5.2.0",
     "mermaid": "^12.4.1",
     "vitepress": "2.0.0-alpha.21",
     "vitepress-plugin-mermaid": "^2.0.17",

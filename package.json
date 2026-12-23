@@ -14,7 +14,7 @@
     "fastdom": "1.0.12",
     "husky": "^9.1.7",
     "markdown-it-mathjax3": "5.2.0",
-    "mermaid": "^12.4.1",
+    "mermaid": "^13.0.0",
     "vitepress": "2.0.0-alpha.21",
     "vitepress-plugin-mermaid": "^2.0.17",
     "vitepress-plugin-nprogress": "^0.1.1",

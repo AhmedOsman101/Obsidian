@@ -201,7 +201,7 @@ importers:
         specifier: ^4.4.3
         version: 4.4.3
       katex:
-        specifier: ^0.19.1
+        specifier: ^0.19.4
         version: 0.19.4
       minisearch:
         specifier: ^7.2.0

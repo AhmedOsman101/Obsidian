@@ -3,7 +3,9 @@ title: Lecture 6
 prev:
   text: "Lecture 5"
   link: "/College/yearThree/firstTerm/ComputerArchitecture/Lectures/Lecture-5"
-next: false
+next:
+  text: "Lecture 7"
+  link: "/College/yearThree/firstTerm/ComputerArchitecture/Lectures/Lecture-7"
 ---
 
 # Computer Architecture - Lecture 6: Introduction to Assembly Language

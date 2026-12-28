@@ -3,6 +3,9 @@ title: Section 3
 prev:
   text: "Section 2"
   link: "/College/yearThree/firstTerm/C/Sections/Section-2"
+next:
+  text: "Section 4"
+  link: "/College/yearThree/firstTerm/C/Sections/Section-4"
 ---
 
 # Advanced C - Section 3: Structures, Unions and Enumerations

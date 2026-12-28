@@ -3,7 +3,9 @@ title: Section 4
 prev:
   text: "Section 3"
   link: "/College/yearThree/firstTerm/DataCommunication/Sections/Section-3"
-next: false
+next:
+  text: "Section 5~6"
+  link: "/College/yearThree/firstTerm/DataCommunication/Sections/Section-5-6"
 ---
 
 # Data Communication - Section 4: UART, RS-232, and RS-485

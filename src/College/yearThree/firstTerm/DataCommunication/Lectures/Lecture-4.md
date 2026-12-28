@@ -3,7 +3,9 @@ title: Lecture 4
 prev:
   text: "Lecture 3"
   link: "/College/yearThree/firstTerm/DataCommunication/Lectures/Lecture-3"
-next: false
+next:
+  text: "Lecture 5"
+  link: "/College/yearThree/firstTerm/DataCommunication/Lectures/Lecture-5"
 ---
 
 # Data Communication - Lecture 4: Modulation and Signal Encoding

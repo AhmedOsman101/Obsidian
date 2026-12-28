@@ -3,7 +3,9 @@ title: Section 3
 prev:
   text: "Section 2"
   link: "/College/yearThree/firstTerm/ComputerGraphics/Sections/Section-2"
-next: false
+next:
+  text: "Section 4"
+  link: "/College/yearThree/firstTerm/ComputerGraphics/Sections/Section-4"
 ---
 
 # Computer Graphics - Section 3: Bars, Text and 3D Bars

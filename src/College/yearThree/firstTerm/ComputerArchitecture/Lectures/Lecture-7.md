@@ -242,7 +242,7 @@ Naming the operands does not change the instructions — `mov eax,val1` still as
 { q: 'value WORD, sum DWORD, marks WORD 10 DUP(?). What is the offset of marks?', options: ['6', '4', '14'], answer: 0, why: 'WORD is 2 bytes and DWORD is 4 bytes, so marks starts at 2 + 4 = 6.' },
 { q: 'In little endian, the byte stored at the lowest address is…', options: ['the least significant byte', 'the most significant byte', 'always the zero byte'], answer: 0, why: 'Little endian = address of the least significant byte; Intel 80x86 uses it. Big endian is the opposite.' },
 { q: 'What does a string usually carry at its end in this MASM code?', options: ['A carriage return byte', 'A NULL byte of value 0', 'A dollar sign byte'], answer: 1, why: 'MASM strings are terminated by a byte equal to 0; the $ terminator is a DOS service 09h rule, not a MASM rule.' },
-{ q: 'Which line makes 20 bytes of uninitialized storage?', options: ['var2 BYTE 20 DUP(?)', 'var1 BYTE 20 DUP(0)', 'var3 BYTE 4 DUP(\"STACK\")'], answer: 0, why: 'DUP(?) leaves the 20 bytes uninitialized; the others initialize them.' }
+{ q: 'Which line makes 20 bytes of uninitialized storage?', options: ['var2 BYTE 20 DUP(?)', 'var1 BYTE 20 DUP(0)', 'var3 BYTE 4 DUP(&quot;STACK&quot;)'], answer: 0, why: 'DUP(?) leaves the 20 bytes uninitialized; the others initialize them.' }
 ]" />
 
 _8 min read (source: 9 min)_

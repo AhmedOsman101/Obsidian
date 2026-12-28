@@ -128,9 +128,9 @@ A **blank final variable** is uninitialized at declaration (`final int i; i = 30
 `hour [0,23]`, `minute [0,59]`, `second [0,59]` (no validation); constructor, getters/setters, `setTime`; `nextSecond()`/`previousSecond()` change 1 second and **return this**.
 
 <RecallQuiz :questions="[
-{ q: 'What does the Student constructor without this print for new Student(111, \"ankit\", 5000)?', options: ['111 ankit 5000', '0 null 0.0', '0 ankit 0.0', '111 null 5000'], answer: 1, why: 'rollno = rollno assigns the parameter to itself, leaving fields at defaults.' },
+{ q: 'What does the Student constructor without this print for new Student(111, &quot;ankit&quot;, 5000)?', options: ['111 ankit 5000', '0 null 0.0', '0 ankit 0.0', '111 null 5000'], answer: 1, why: 'rollno = rollno assigns the parameter to itself, leaving fields at defaults.' },
 { q: 'Which two are legal inside a static method?', options: ['this and super', 'instance fields only', 'static members only', 'instance methods only'], answer: 2, why: 'Static methods access only static members directly; this and super are forbidden.' },
-{ q: 'What is printed by new A("x") when A(String) calls this(5) then prints hello a, and A(int x) prints x?', options: ['hello a then 5', '5 then hello a', 'only hello a shown', 'compile time error here'], answer: 1, why: 'this(5) runs the parameterized constructor first, then resumes A(String).' },
+{ q: 'What is printed by new A(&quot;x&quot;) when A(String) calls this(5) then prints hello a, and A(int x) prints x?', options: ['hello a then 5', '5 then hello a', 'only hello a shown', 'compile time error here'], answer: 1, why: 'this(5) runs the parameterized constructor first, then resumes A(String).' },
 { q: 'How should a static counter in Product be exposed safely?', options: ['public static counter field', 'public instance counter field', 'private instance counter field', 'private static counter getter'], answer: 3, why: 'A private static field blocks outside writes; a public static getter reads it.' },
 { q: 'Which statement about final is true?', options: ['Final methods not inherited ever', 'Final constructors are always legal', 'Final methods inherited not overridden', 'Final parameters can be reassigned'], answer: 2, why: 'A final method is inherited but cannot be overridden; constructors cannot be final.' }
 ]" />

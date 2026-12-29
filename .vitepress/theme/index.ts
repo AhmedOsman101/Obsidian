@@ -5,6 +5,7 @@ import "vitepress-plugin-nprogress/lib/css/index.css";
 import MyLayout from "./Layout.vue";
 import "./main.css";
 import "./layout.css";
+import "./mathjax.css";
 export default {
 ...DefaultTheme,
 Layout: MyLayout,

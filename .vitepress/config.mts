@@ -27,6 +27,19 @@ const vitePressOptions: UserConfig = {
       level: [2, 4],
     },
     math: true,
+    config(md) {
+      // markdown-it-mathjax3 wraps each formula in a <span> with an inline
+      // <style> tag. Vue's template compiler rejects <style> inside a
+      // template, so VitePress dev mode fails on every page with inline
+      // math. Strip the tag; the stylesheet is hoisted to theme/mathjax.css.
+      const rules = md.renderer.rules as Record<string, any>;
+      for (const name of ["math_inline", "math_block"]) {
+        const original = rules[name];
+        if (!original) continue;
+        rules[name] = (tokens: any, idx: any, options: any, env: any, self: any) =>
+          original(tokens, idx, options, env, self).replace(/<style>[\s\S]*?<\/style>/, "");
+      }
+    },
   },
   themeConfig: {
     logo: "/logo.svg",
@@ -34,9 +47,7 @@ const vitePressOptions: UserConfig = {
     search: {
       provider: "local",
     },
-    outline: {
-      level: [2, 4],
-    },
+    outline: false,
     footer: {
       copyright: `Copyright (c) 2024-${new Date().getFullYear()} <a href="https://github.com/AhmedOsman101">Ahmad Othman</a>`,
     },

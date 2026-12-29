@@ -19,6 +19,42 @@ img:hover {
   transform: scale(1.05);
 }
 
+/* Keep wide content inside the page on small screens */
+
+/* MathJax formulas scroll inside their own box instead of the page */
+.vp-doc mjx-container[jax="SVG"] {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+}
+
+.vp-doc mjx-container[jax="SVG"][display="true"] {
+  display: block;
+}
+
+/* Tables: the wrapper scrolls, not the page */
+.vp-doc div:has(> table) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.vp-doc table {
+  display: table;
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+  overflow: visible;
+}
+
+/* Long code lines scroll inside the code block */
+.vp-doc div[class*="language-"],
+.vp-doc pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 h1:not(.text),
 h2:not(.text),
 h3:not(.text),

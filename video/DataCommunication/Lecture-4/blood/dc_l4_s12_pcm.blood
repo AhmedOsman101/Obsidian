@@ -1,0 +1,183 @@
+/// Data Communication - Lecture 4, Section 12: PCM pipeline, sampling theorem, aliasing.
+namespace bloodshot.dc_l4_s12_pcm
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 54400
+priv const VOICE_START_MS: u64 = 350
+priv const T0: u64 = 450
+priv const TCODE: u64 = 3100
+priv const TOPS: u64 = 12800
+priv const TQFIX: u64 = 21300
+priv const TTHEO: u64 = 26900
+priv const TALIAS: u64 = 37300
+priv const TPREF: u64 = 46600
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+@derive(Copy)
+pub struct PcmRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for PcmRig {
+    fn draw(r: PcmRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 12 / 13",
+                "PCM — Analog Data to Digital Data", 12u64, 13u64)
+
+            // Codec card
+            let u0 = ease(t, T0, 560)
+            bloodshot.dc_kit.draw_card(mut v, "cd_card", 40.0, 110.0, 880.0, 86.0, u0, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cd_t", "A CODEC WORKS IN BOTH DIRECTIONS",
+                58.0, 118.0, 10.5, ui.FACE_BOLD, CYAN, t, T0 + 80, 420, 4.0, 520.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cd_1", "ENCODE   analog input  ->  samples  ->  quantized values  ->  binary codes",
+                58.0, 144.0, 10.0, ui.FACE_REGULAR, BODY, t, T0 + 200, 420, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cd_2", "DECODE   codes  ->  reconstruction levels  ->  continuous output  ->  low-pass filter",
+                58.0, 166.0, 10.0, ui.FACE_REGULAR, BODY, t, TCODE, 420, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cd_3", "the resulting bits then go to a line encoder or a modem",
+                58.0, 184.0, 9.0, ui.FACE_REGULAR, MUTED, t, TCODE + 2800, 420, 2.0, 840.0)
+
+            // Three operations cards
+            let ot: [u64; 3] = [TOPS, TOPS + 1000, TOPS + 2400]
+            let names: [str; 3] = ["SAMPLING", "QUANTIZATION", "ENCODING"]
+            let dis: [str; 3] = ["discretizes TIME", "discretizes AMPLITUDE", "labels — discretizes nothing"]
+            let res: [str; 3] = ["measurements x(t) at regular instants", "one permitted reconstruction level per sample", "a binary code for the chosen level"]
+            let cols: [ui.Color; 3] = [CYAN, AMBER, TEAL]
+            for i in 0..3 {
+                let x = 40.0 + i.to_f32() * 300.0
+                let u = ease(t, ot[i], 560)
+                bloodshot.dc_kit.draw_card(mut v, "op_$i", x, 198.0, 280.0, 100.0, u, cols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "opn_$i", names[i],
+                    x + 14.0, 206.0, 11.0, ui.FACE_BOLD, cols[i], t, ot[i] + 80, 420, 4.0, 252.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "opd_$i", dis[i],
+                    x + 14.0, 232.0, 9.5, ui.FACE_BOLD, BODY, t, ot[i] + 180, 420, 3.0, 252.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "opr_$i", res[i],
+                    x + 14.0, 256.0, 9.5, ui.FACE_REGULAR, MUTED, t, ot[i] + 320, 420, 3.0, 252.0)
+            }
+
+            // Finer quantizer strip
+            let uq = ease(t, TQFIX, 560)
+            bloodshot.dc_kit.draw_card(mut v, "qf_card", 40.0, 304.0, 880.0, 38.0, uq, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qf_1",
+                "A FINER QUANTIZER CANNOT FIX ALIASING — aliasing is lost frequency information, not lost amplitude precision",
+                58.0, 315.0, 9.5, ui.FACE_BOLD, RED, t, TQFIX + 100, 440, 3.0, 840.0)
+
+            // Sampling theorem card
+            let ut = ease(t, TTHEO, 560)
+            bloodshot.dc_kit.draw_card(mut v, "th_card", 40.0, 348.0, 430.0, 146.0, ut, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th_t", "THE SAMPLING THEOREM",
+                58.0, 356.0, 11.0, ui.FACE_BOLD, TEAL, t, TTHEO + 80, 420, 4.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th_1", "baseband signal bandlimited to B Hz",
+                58.0, 382.0, 10.0, ui.FACE_REGULAR, BODY, t, TTHEO + 200, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th_2", "uniform sampling at f_s > 2B,  T_s = 1 / f_s",
+                58.0, 404.0, 10.0, ui.FACE_BOLD, TEAL, t, TTHEO + 900, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th_3", "is sufficient for ideal reconstruction from samples",
+                58.0, 426.0, 9.5, ui.FACE_REGULAR, BODY, t, TTHEO + 1800, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th_4", "f_s = 2B is a boundary, not a design rule",
+                58.0, 452.0, 9.5, ui.FACE_BOLD, AMBER, t, TTHEO + 5200, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th_5", "practice: sample above 2B, prefilter, leave a transition margin",
+                58.0, 472.0, 9.0, ui.FACE_REGULAR, MUTED, t, TTHEO + 6600, 420, 2.0, 392.0)
+
+            // Aliasing card
+            let ua = ease(t, TALIAS, 560)
+            bloodshot.dc_kit.draw_card(mut v, "al_card", 490.0, 348.0, 430.0, 146.0, ua, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "al_t", "ALIASING — DIFFERENT WAVES, SAME SAMPLES",
+                508.0, 356.0, 10.5, ui.FACE_BOLD, AMBER, t, TALIAS + 80, 420, 4.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "al_1", "f_s = 8000 samples/s",
+                508.0, 382.0, 10.0, ui.FACE_BOLD, BODY, t, TALIAS + 200, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "al_2", "a 5000 Hz cosine and a 3000 Hz cosine look identical",
+                508.0, 404.0, 10.0, ui.FACE_REGULAR, BODY, t, TALIAS + 900, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "al_3", "8000 - 5000 = 3000  ·  f_alias = |f - k f_s|",
+                508.0, 426.0, 10.0, ui.FACE_BOLD, AMBER, t, TALIAS + 2400, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "al_4", "125 us sample interval over a 1 ms window",
+                508.0, 450.0, 9.0, ui.FACE_REGULAR, MUTED, t, TALIAS + 4200, 420, 2.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "al_5", "prefilter before the sampler, or the information is destroyed",
+                508.0, 470.0, 9.5, ui.FACE_BOLD, RED, t, TPREF, 420, 3.0, 392.0)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<PcmRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("PCM")
+    seq.seek(bloodshot.ms(TCODE))
+    let _ = seq.beat("Codec")
+    seq.seek(bloodshot.ms(TOPS))
+    let _ = seq.beat("Three operations")
+    seq.seek(bloodshot.ms(TQFIX))
+    let _ = seq.beat("Quantizer cannot fix aliasing")
+    seq.seek(bloodshot.ms(TTHEO))
+    let _ = seq.beat("Sampling theorem")
+    seq.seek(bloodshot.ms(TALIAS))
+    let _ = seq.beat("Aliasing")
+    seq.seek(bloodshot.ms(TPREF))
+    let _ = seq.beat("Prefilter")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<PcmRig> {
+        title: "DC Lecture 4 - S12 PCM"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: PcmRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l4/s12_sfx.wav"
+                let voice = "/tmp/opencode/tts/l4/s12_pcm_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L4 S12: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l4/s12_sfx.wav"
+            let voice = "/tmp/opencode/tts/l4/s12_pcm_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L4 S12: ${e.detail}"); 1u8 }
+        }
+    }
+}

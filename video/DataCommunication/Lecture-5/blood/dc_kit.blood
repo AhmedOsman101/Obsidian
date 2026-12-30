@@ -1,0 +1,152 @@
+/// Shared palette, chrome and helpers for the Data Communication lecture films.
+/// Stage coordinates: 960 x 540 points (1920 x 1080 px @ Retina 2x, 30 fps).
+namespace bloodshot.dc_kit
+
+pub const BG0: ui.Color = ui.Color.srgb(7u8, 11u8, 24u8, 1.0)
+pub const PANEL: ui.Color = ui.Color.srgb(17u8, 28u8, 54u8, 0.88)
+pub const PANEL_SOFT: ui.Color = ui.Color.srgb(26u8, 40u8, 76u8, 0.78)
+pub const BORDER: ui.Color = ui.Color.srgb(56u8, 189u8, 248u8, 0.22)
+pub const INK: ui.Color = ui.Color.srgb(234u8, 241u8, 251u8, 1.0)
+pub const BODY: ui.Color = ui.Color.srgb(211u8, 223u8, 242u8, 1.0)
+pub const MUTED: ui.Color = ui.Color.srgb(147u8, 167u8, 196u8, 1.0)
+pub const CYAN: ui.Color = ui.Color.srgb(56u8, 189u8, 248u8, 1.0)
+pub const AMBER: ui.Color = ui.Color.srgb(251u8, 191u8, 36u8, 1.0)
+pub const VIOLET: ui.Color = ui.Color.srgb(167u8, 139u8, 250u8, 1.0)
+pub const TEAL: ui.Color = ui.Color.srgb(45u8, 212u8, 191u8, 1.0)
+pub const RED: ui.Color = ui.Color.srgb(251u8, 113u8, 133u8, 1.0)
+pub const CYAN_LIGHT: ui.Color = ui.Color.srgb(196u8, 233u8, 255u8, 1.0)
+pub const GRID: ui.Color = ui.Color.srgb(255u8, 255u8, 255u8, 0.025)
+
+pub fn ease_out(t: u64, start_ms: u64, dur_ms: u64) -> f32 {
+    bloodshot.ease_at(bloodshot.Ease.ExpoOut, bloodshot.ramp(t, bloodshot.ms(start_ms), bloodshot.ms(dur_ms)))
+}
+
+pub fn fade_in(t: u64, start_ms: u64, dur_ms: u64) -> f32 {
+    bloodshot.smoother(bloodshot.ramp(t, bloodshot.ms(start_ms), bloodshot.ms(dur_ms)))
+}
+
+/// Draws one line of text in a box wide enough to avoid Linux ellipsis clipping.
+pub fn draw_text_wide(
+    mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, text: str, x: f32, y: f32, size_pt: f32, face: u8, ink: ui.Color, w: f32,
+) {
+    if text.len == 0 || ink.a <= 0.004 || size_pt <= 0.0 { return }
+    let bw = bloodshot.text_w(text, size_pt, face) + 4.0
+    let box_w = if w + 6.0 > bw { w + 6.0 } else { bw }
+    let lh = bloodshot.line_height(size_pt)
+    let g = stage.place_at(mut v, key, x, y, box_w, lh)
+    let txt_st = v.style(ui.Style { font: ui.Font.sized(size_pt, face), color: .Some(ink) })
+    v.text_box("t", text, ui.Sizing.Fixed { pt: box_w }, ui.Sizing.Fixed { pt: lh }, txt_st)
+    v.end(move g)
+}
+
+pub fn rise_text(
+    mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, text: str, x: f32, y: f32, size_pt: f32, face: u8,
+    ink: ui.Color, t: u64, start_ms: u64, dur_ms: u64, lift_pt: f32, w: f32,
+) {
+    let u = ease_out(t, start_ms, dur_ms)
+    let a = fade_in(t, start_ms, dur_ms * 7 / 10)
+    if a <= 0.01 { return }
+    draw_text_wide(mut v, mut stage, key, text, x, y + (1.0 - u) * lift_pt,
+        size_pt, face, bloodshot.with_alpha(ink, a), w)
+}
+
+pub fn draw_backdrop(mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+    stage.bleed_begin(v)
+    let _ = bloodshot.draw_panel_spec(mut v, "glow_tr", ui.Rect.new(710.0, -140.0, 400.0, 400.0),
+        bloodshot.PanelSpec { radius: 200.0, fill: bloodshot.with_alpha(CYAN, 0.045) })
+    let _ = bloodshot.draw_panel_spec(mut v, "glow_bl", ui.Rect.new(-150.0, 340.0, 360.0, 360.0),
+        bloodshot.PanelSpec { radius: 180.0, fill: bloodshot.with_alpha(VIOLET, 0.04) })
+    stage.bleed_end(v)
+
+    let sk = bloodshot.Sketch.new()
+    let gs = ui.canvas.StrokeStyle { width: 1.0, ink: GRID }
+    sk.line(ui.canvas.Pt.new(240.0, 0.0), ui.canvas.Pt.new(240.0, 540.0), gs)
+    sk.line(ui.canvas.Pt.new(480.0, 0.0), ui.canvas.Pt.new(480.0, 540.0), gs)
+    sk.line(ui.canvas.Pt.new(720.0, 0.0), ui.canvas.Pt.new(720.0, 540.0), gs)
+    sk.line(ui.canvas.Pt.new(0.0, 270.0), ui.canvas.Pt.new(960.0, 270.0), gs)
+    v.canvas("bg_grid", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+pub fn draw_card(
+    mut v: ui.View<bloodshot.PreviewMsg>, key: str, x: f32, y: f32, w: f32, h: f32,
+    u: f32, accent: ui.Color,
+) {
+    if u <= 0.004 { return }
+    let a = ui.clamp01(u * 1.7)
+    let dy = (1.0 - u) * 12.0
+    let _ = bloodshot.draw_panel_spec(mut v, key, ui.Rect.new(x, y + dy, w, h),
+        bloodshot.PanelSpec {
+            radius: 14.0
+            fill: bloodshot.with_alpha(PANEL, a)
+            border: bloodshot.with_alpha(accent, 0.35 * a)
+            border_w: 1.0
+            shadow_alpha: 0.22 * a
+        })
+}
+
+/// Top chrome shared by every content section: lecture pill, counter, title, progress dots.
+pub fn draw_chrome(
+    mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    t: u64, lecture: str, sec_label: str, title: str, sec_no: u64, sec_total: u64,
+) {
+    let ca = fade_in(t, 0, 420)
+    if ca <= 0.01 { return }
+    let lw = bloodshot.text_w(lecture, 11.0, ui.FACE_BOLD)
+    let pill_w = lw + 36.0
+    let _ = bloodshot.draw_pill_spec(mut v, "chrome_pill", ui.Rect.new(40.0, 26.0, pill_w, 24.0),
+        bloodshot.PillSpec {
+            fill: bloodshot.with_alpha(CYAN, 0.14 * ca)
+            border: bloodshot.with_alpha(CYAN, 0.45 * ca)
+            border_w: 1.0
+        })
+    draw_text_wide(mut v, mut stage, "chrome_lec", lecture, 53.0, 32.0, 11.0, ui.FACE_BOLD,
+        bloodshot.with_alpha(CYAN_LIGHT, ca), lw + 12.0)
+
+    let sw = bloodshot.text_w(sec_label, 11.0, ui.FACE_BOLD)
+    draw_text_wide(mut v, mut stage, "chrome_sec", sec_label, 920.0 - (sw + 18.0), 32.0, 11.0, ui.FACE_BOLD,
+        bloodshot.with_alpha(MUTED, ca), sw + 8.0)
+
+    rise_text(mut v, mut stage, "chrome_title", title, 40.0, 58.0, 28.0, ui.FACE_BOLD,
+        INK, t, 80, 560, 12.0, 840.0)
+
+    let bar_u = ease_out(t, 300, 520)
+    let bw = 44.0 * bar_u
+    if bw > 1.0 {
+        let _ = bloodshot.draw_panel_spec(mut v, "chrome_bar", ui.Rect.new(40.0, 104.0, bw, 3.0),
+            bloodshot.PanelSpec { radius: 1.5, fill: bloodshot.with_alpha(CYAN, bar_u * ca) })
+    }
+
+    let spacing = 16.0
+    let span = if sec_total > 1 { (sec_total - 1).to_f32() * spacing } else { 0.0 }
+    let x0 = 480.0 - span * 0.5
+    for i in 0..sec_total {
+        let cx = x0 + i.to_f32() * spacing
+        let is_active = i + 1 == sec_no
+        let is_done = i + 1 < sec_no
+        let dw: f32 = if is_active { 20.0 } else { 8.0 }
+        let ink: ui.Color = if is_active {
+            CYAN
+        } else if is_done {
+            bloodshot.with_alpha(CYAN, 0.45)
+        } else {
+            bloodshot.with_alpha(MUTED, 0.25)
+        }
+        let _ = bloodshot.draw_panel_spec(mut v, "chrome_dot_$i",
+            ui.Rect.new(cx - dw * 0.5, 512.0, dw, 4.0),
+            bloodshot.PanelSpec { radius: 2.0, fill: bloodshot.with_alpha(ink, ca) })
+    }
+}
+
+/// Writes the chime-only SFX bed for a section into `path`.
+pub fn write_sfx(path: str, dur_ms: u64, chime_ms: u64) -> () needs { std.sys.Fs } fails { bloodshot.Error } {
+    let tr = audio.sfx.Track.new(bloodshot.ms(dur_ms), 48000u32)
+    tr.add_harmonic_tick(0.28, 523.25, -0.15, -18.0)
+    tr.add_harmonic_tick(1.12, 659.25, 0.15, -20.0)
+    let extra = chime_ms.to_f64() / 1000.0
+    if chime_ms > 1200 {
+        tr.add_harmonic_tick(extra, 783.99, 0.0, -22.0)
+    }
+    bloodshot.write_wav_i16(path, tr.master_clean(-22.0, -3.0))?
+}

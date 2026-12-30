@@ -1,0 +1,209 @@
+/// Data Communication - Lecture 5, Section 1: Single-bit vs burst errors.
+namespace bloodshot.dc_l5_s1_errors
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 54900
+priv const VOICE_START_MS: u64 = 350
+priv const T0: u64 = 450
+priv const TDEF: u64 = 13800
+priv const TONE: u64 = 18000
+priv const TBURST: u64 = 27050
+priv const TSCALE: u64 = 40800
+priv const TEND: u64 = 51100
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn draw_bits(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+    let a1 = fade(t, TONE + 400, 420)
+    if a1 > 0.01 {
+        let ok = ui.canvas.StrokeStyle { width: 1.5, ink: bloodshot.with_alpha(TEAL, 0.85 * a1) }
+        let bad = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(RED, 0.95 * a1) }
+        for k in 0..12 {
+            let x = 70.0 + k.to_f32() * 28.0
+            let is_bad = k == 5
+            sk.line(ui.canvas.Pt.new(x, 308.0), ui.canvas.Pt.new(x + 22.0, 308.0), if is_bad { bad } else { ok })
+            sk.line(ui.canvas.Pt.new(x, 330.0), ui.canvas.Pt.new(x + 22.0, 330.0), if is_bad { bad } else { ok })
+            if is_bad {
+                sk.line(ui.canvas.Pt.new(x, 308.0), ui.canvas.Pt.new(x, 330.0), bad)
+                sk.line(ui.canvas.Pt.new(x + 22.0, 308.0), ui.canvas.Pt.new(x + 22.0, 330.0), bad)
+            }
+        }
+    }
+    let a2 = fade(t, TBURST + 400, 420)
+    if a2 > 0.01 {
+        let ok = ui.canvas.StrokeStyle { width: 1.5, ink: bloodshot.with_alpha(TEAL, 0.85 * a2) }
+        let bad = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(RED, 0.95 * a2) }
+        for k in 0..12 {
+            let x = 520.0 + k.to_f32() * 28.0
+            let is_bad = k >= 3 && k <= 7
+            let st = if is_bad { bad } else { ok }
+            sk.line(ui.canvas.Pt.new(x, 308.0), ui.canvas.Pt.new(x + 22.0, 308.0), st)
+            sk.line(ui.canvas.Pt.new(x, 330.0), ui.canvas.Pt.new(x + 22.0, 330.0), st)
+            if k == 3 {
+                sk.line(ui.canvas.Pt.new(x, 308.0), ui.canvas.Pt.new(x, 330.0), bad)
+            }
+            if k == 7 {
+                sk.line(ui.canvas.Pt.new(x + 22.0, 308.0), ui.canvas.Pt.new(x + 22.0, 330.0), bad)
+            }
+        }
+    }
+    v.canvas("l5_s1_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct ErrorsRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for ErrorsRig {
+    fn draw(r: ErrorsRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 5", "SECTION 1 / 10",
+                "Errors: Single-Bit vs. Burst", 1u64, 10u64)
+
+            // Recap strip
+            let u0 = ease(t, T0, 560)
+            bloodshot.dc_kit.draw_card(mut v, "recap", 40.0, 112.0, 880.0, 44.0, u0, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "recap_1",
+                "LECTURE 4: bits -> signals   ·   LECTURE 5: what the channel damages + flow control & error control",
+                58.0, 126.0, 10.0, ui.FACE_BOLD, CYAN, t, T0 + 100, 440, 4.0, 840.0)
+
+            // Definition banner
+            let ud = ease(t, TDEF, 560)
+            bloodshot.dc_kit.draw_card(mut v, "def", 40.0, 166.0, 880.0, 36.0, ud, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "def_1",
+                "ERROR = a bit altered between transmission and reception   (1 sent -> 0 received, or 0 -> 1)",
+                58.0, 177.0, 9.5, ui.FACE_REGULAR, BODY, t, TDEF + 80, 420, 3.0, 840.0)
+
+            // Single-bit card
+            let u1 = ease(t, TONE, 560)
+            bloodshot.dc_kit.draw_card(mut v, "sb", 40.0, 212.0, 430.0, 146.0, u1, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sbt", "SINGLE-BIT ERROR",
+                58.0, 220.0, 12.0, ui.FACE_BOLD, TEAL, t, TONE + 80, 420, 5.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sb1", "isolated: alters one bit, not nearby bits",
+                58.0, 246.0, 10.0, ui.FACE_REGULAR, BODY, t, TONE + 200, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sb2", "cause: white noise (slight SNR drop)",
+                58.0, 266.0, 9.5, ui.FACE_REGULAR, MUTED, t, TONE + 1200, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sb3", "rare and easy to handle",
+                58.0, 286.0, 9.5, ui.FACE_BOLD, TEAL, t, TONE + 2400, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sb_bit", "only bit 5 flipped",
+                160.0, 336.0, 9.0, ui.FACE_BOLD, RED, t, TONE + 900, 420, 2.0, 200.0)
+
+            // Burst card
+            let u2 = ease(t, TBURST, 560)
+            bloodshot.dc_kit.draw_card(mut v, "br", 490.0, 212.0, 430.0, 146.0, u2, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "brt", "BURST ERROR  (LENGTH B)",
+                508.0, 220.0, 12.0, ui.FACE_BOLD, RED, t, TBURST + 80, 420, 5.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "br1", "contiguous B bits: first & last (plus middle) wrong",
+                508.0, 246.0, 10.0, ui.FACE_REGULAR, BODY, t, TBURST + 200, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "br2", "cause: impulse noise or wireless fading",
+                508.0, 266.0, 9.5, ui.FACE_REGULAR, MUTED, t, TBURST + 1400, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "br3", "more common, harder, worse at high data rates",
+                508.0, 286.0, 9.5, ui.FACE_BOLD, AMBER, t, TBURST + 2800, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "br_bit", "B = 5-bit burst span",
+                608.0, 336.0, 9.0, ui.FACE_BOLD, RED, t, TBURST + 900, 420, 2.0, 220.0)
+
+            // Scaling card (Stallings Ex. 6.1)
+            let us = ease(t, TSCALE, 560)
+            bloodshot.dc_kit.draw_card(mut v, "sc", 40.0, 370.0, 880.0, 124.0, us, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sct", "BURST LENGTH SCALES WITH DATA RATE  (STALLINGS EX. 6.1)",
+                58.0, 378.0, 11.0, ui.FACE_BOLD, AMBER, t, TSCALE + 80, 420, 4.0, 760.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sc1", "1 µs impulse-noise or fading event:",
+                58.0, 404.0, 10.0, ui.FACE_REGULAR, BODY, t, TSCALE + 260, 420, 3.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sc2", "at 10 Mbps:   10 × 10^6 × 1 µs  =  10 bits damaged",
+                58.0, 428.0, 11.0, ui.FACE_BOLD, CYAN, t, TSCALE + 900, 440, 4.0, 780.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sc3", "at 100 Mbps:  100 × 10^6 × 1 µs =  100 bits damaged",
+                58.0, 452.0, 11.0, ui.FACE_BOLD, RED, t, TSCALE + 2400, 440, 4.0, 780.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sc4", "the same noise event is a longer burst on a faster link",
+                58.0, 474.0, 9.5, ui.FACE_BOLD, AMBER, t, TEND, 420, 3.0, 820.0)
+
+            draw_bits(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<ErrorsRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Intro")
+    seq.seek(bloodshot.ms(TDEF))
+    let _ = seq.beat("Definition")
+    seq.seek(bloodshot.ms(TONE))
+    let _ = seq.beat("Single-bit")
+    seq.seek(bloodshot.ms(TBURST))
+    let _ = seq.beat("Burst")
+    seq.seek(bloodshot.ms(TSCALE))
+    let _ = seq.beat("Scaling")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<ErrorsRig> {
+        title: "DC Lecture 5 - S1 Errors"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: ErrorsRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l5/s1_sfx.wav"
+                let voice = "/tmp/opencode/tts/l5/s1_errors_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L5 S1: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l5/s1_sfx.wav"
+            let voice = "/tmp/opencode/tts/l5/s1_errors_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L5 S1: ${e.detail}"); 1u8 }
+        }
+    }
+}

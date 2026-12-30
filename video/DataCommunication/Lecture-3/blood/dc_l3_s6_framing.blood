@@ -1,0 +1,217 @@
+/// Data Communication - Lecture 3, Section 6: Frame settings and parity.
+namespace bloodshot.dc_l3_s6_framing
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 59600
+priv const VOICE_START_MS: u64 = 350
+priv const TBANNER: u64 = 450
+priv const TSTART: u64 = 8200
+priv const TDATA: u64 = 10200
+priv const TPAR: u64 = 13400
+priv const TSTOP: u64 = 15900
+priv const TWARN: u64 = 18250
+priv const TIDLE: u64 = 28100
+priv const TBIT: u64 = 32800
+priv const TPAR1: u64 = 43000
+priv const TPAR2: u64 = 48500
+priv const TNOISE: u64 = 54750
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn rect_lines(mut sk: bloodshot.Sketch, x: f32, y: f32, w: f32, h: f32, st: ui.canvas.StrokeStyle) {
+    sk.line(ui.canvas.Pt.new(x, y), ui.canvas.Pt.new(x + w, y), st)
+    sk.line(ui.canvas.Pt.new(x + w, y), ui.canvas.Pt.new(x + w, y + h), st)
+    sk.line(ui.canvas.Pt.new(x + w, y + h), ui.canvas.Pt.new(x, y + h), st)
+    sk.line(ui.canvas.Pt.new(x, y + h), ui.canvas.Pt.new(x, y), st)
+}
+
+priv fn draw_bits(mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, t: u64) {
+    let sk = bloodshot.Sketch.new()
+    let aw = fade(t, TBIT + 200, 460)
+    if aw > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 1.6, ink: bloodshot.with_alpha(AMBER, 0.7 * aw), caps: 1u32 }
+        for k in 0..8 {
+            let x = 130.0 + k.to_f32() * 90.0
+            rect_lines(mut sk, x, 362.0, 90.0, 24.0, st)
+        }
+    }
+    let asn = fade(t, TBIT + 900, 460)
+    if asn > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 1.6, ink: bloodshot.with_alpha(CYAN, 0.85 * asn), caps: 1u32 }
+        for k in 0..8 {
+            let x = 130.0 + k.to_f32() * 90.0
+            rect_lines(mut sk, x, 394.0, 90.0, 24.0, st)
+        }
+    }
+    v.canvas("l3_s6_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+
+    let written: [str; 8] = ["1", "0", "1", "1", "1", "0", "0", "1"]
+    let sent: [str; 8] = ["1", "0", "0", "1", "1", "1", "0", "1"]
+    for k in 0..8 {
+        let x = 130.0 + k.to_f32() * 90.0
+        bloodshot.dc_kit.rise_text(mut v, mut stage, "wb_$k", written[k],
+            x + 36.0, 366.0, 11.0, ui.FACE_BOLD, AMBER, t, TBIT + 400 + k * 90, 380, 3.0, 20.0)
+        bloodshot.dc_kit.rise_text(mut v, mut stage, "sb_$k", sent[k],
+            x + 36.0, 398.0, 11.0, ui.FACE_BOLD, CYAN, t, TBIT + 1100 + k * 90, 380, 3.0, 20.0)
+    }
+}
+
+@derive(Copy)
+pub struct FramingRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for FramingRig {
+    fn draw(r: FramingRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 6 / 10",
+                "Frame Settings and Parity", 6u64, 10u64)
+
+            // Banner
+            let ub = ease(t, TBANNER, 560)
+            bloodshot.dc_kit.draw_card(mut v, "com_card", 40.0, 112.0, 880.0, 54.0, ub, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "com_1",
+                "A COM port is a real asynchronous interface — a UART, often reached through USB-to-serial",
+                58.0, 128.0, 10.5, ui.FACE_REGULAR, BODY, t, TBANNER + 100, 460, 4.0, 840.0)
+
+            // Four settings
+            let tt: [u64; 4] = [TSTART, TDATA, TPAR, TSTOP]
+            let names: [str; 4] = ["START BIT", "DATA BITS", "PARITY", "STOP BITS"]
+            let s1: [str; 4] = ["always 0", "5 to 8 — usually 8", "none · even · odd", "1 or 2"]
+            let s2: [str; 4] = ["drop to low starts a byte", "sent LSB first", "one optional extra bit", "returns the line high"]
+            let cols: [ui.Color; 4] = [RED, CYAN, VIOLET, TEAL]
+            for i in 0..4 {
+                let x = 40.0 + i.to_f32() * 220.0
+                let u = ease(t, tt[i], 560)
+                bloodshot.dc_kit.draw_card(mut v, "st_$i", x, 170.0, 210.0, 102.0, u, cols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "stn_$i", names[i],
+                    x + 14.0, 178.0, 10.5, ui.FACE_BOLD, cols[i], t, tt[i] + 80, 440, 5.0, 186.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "st1_$i", s1[i],
+                    x + 14.0, 204.0, 10.0, ui.FACE_BOLD, BODY, t, tt[i] + 160, 440, 4.0, 186.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "st2_$i", s2[i],
+                    x + 14.0, 222.0, 9.5, ui.FACE_REGULAR, MUTED, t, tt[i] + 260, 440, 4.0, 186.0)
+            }
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tag_idle", "line idles high",
+                54.0, 248.0, 9.5, ui.FACE_BOLD, TEAL, t, TIDLE, 420, 3.0, 150.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tag_noise", "noise here = false start",
+                54.0, 264.0, 9.5, ui.FACE_BOLD, RED, t, TNOISE, 420, 3.0, 180.0)
+
+            // Warning strip
+            let uw = ease(t, TWARN, 560)
+            bloodshot.dc_kit.draw_card(mut v, "warn_card", 40.0, 280.0, 880.0, 36.0, uw, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "warn_1",
+                "mismatch any one setting — the link decodes garbage, even with a perfectly clean signal",
+                58.0, 291.0, 10.0, ui.FACE_REGULAR, BODY, t, TWARN + 100, 460, 3.0, 840.0)
+
+            // Bit order card
+            let uo = ease(t, TBIT, 560)
+            bloodshot.dc_kit.draw_card(mut v, "bit_card", 40.0, 322.0, 880.0, 102.0, uo, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "bit_t", "HEX B9 — LEAST SIGNIFICANT BIT FIRST",
+                58.0, 330.0, 11.0, ui.FACE_BOLD, CYAN, t, TBIT + 80, 440, 5.0, 460.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "bit_w", "written",
+                58.0, 364.0, 9.5, ui.FACE_BOLD, AMBER, t, TBIT + 300, 400, 3.0, 66.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "bit_s", "sent",
+                58.0, 396.0, 9.5, ui.FACE_BOLD, CYAN, t, TBIT + 1000, 400, 3.0, 44.0)
+
+            // Parity strip
+            let up = ease(t, TPAR1, 560)
+            bloodshot.dc_kit.draw_card(mut v, "par_card", 40.0, 430.0, 880.0, 48.0, up, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "par_t",
+                "PARITY — DETECTION ONLY, NEVER CORRECTION",
+                58.0, 437.0, 10.5, ui.FACE_BOLD, VIOLET, t, TPAR1 + 100, 440, 4.0, 480.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "par_1",
+                "even: total ones even · odd: total ones odd · one flipped bit caught · two pass unnoticed",
+                58.0, 457.0, 10.0, ui.FACE_REGULAR, BODY, t, TPAR2, 460, 4.0, 840.0)
+
+            draw_bits(mut v, mut stage, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<FramingRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("COM port")
+    seq.seek(bloodshot.ms(TSTART))
+    let _ = seq.beat("Four settings")
+    seq.seek(bloodshot.ms(TWARN))
+    let _ = seq.beat("Mismatch")
+    seq.seek(bloodshot.ms(TBIT))
+    let _ = seq.beat("B9 example")
+    seq.seek(bloodshot.ms(TPAR1))
+    let _ = seq.beat("Parity")
+    seq.seek(bloodshot.ms(TNOISE))
+    let _ = seq.beat("False start")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<FramingRig> {
+        title: "DC Lecture 3 - S6 Framing"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: FramingRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l3/s6_sfx.wav"
+                let voice = "/tmp/opencode/tts/l3/s6_framing_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L3 S6: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l3/s6_sfx.wav"
+            let voice = "/tmp/opencode/tts/l3/s6_framing_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L3 S6: ${e.detail}"); 1u8 }
+        }
+    }
+}

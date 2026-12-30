@@ -1,0 +1,171 @@
+/// Data Communication - Lecture 5, Section 6: Forward Error Correction (FEC).
+namespace bloodshot.dc_l5_s6_fec
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 60900
+priv const VOICE_START_MS: u64 = 350
+priv const T0: u64 = 450
+priv const TWHY: u64 = 10850
+priv const TFEC: u64 = 26800
+priv const TOUT: u64 = 33100
+priv const TNEXT: u64 = 53500
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+@derive(Copy)
+pub struct FecRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for FecRig {
+    fn draw(r: FecRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 5", "SECTION 6 / 10",
+                "Forward Error Correction (FEC)", 6u64, 10u64)
+
+            // Retransmission problem
+            let u0 = ease(t, T0, 560)
+            bloodshot.dc_kit.draw_card(mut v, "ret", 40.0, 112.0, 430.0, 128.0, u0, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rt", "WHY RETRANSMISSION FAILS ON WIRELESS",
+                58.0, 122.0, 10.5, ui.FACE_BOLD, RED, t, T0 + 80, 420, 4.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "r1",
+                "usual repair: resend bad frame + all later frames",
+                58.0, 148.0, 9.5, ui.FACE_REGULAR, BODY, t, T0 + 260, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "r2",
+                "1. high BER -> huge number of retransmissions",
+                58.0, 174.0, 9.5, ui.FACE_BOLD, AMBER, t, TWHY, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "r3",
+                "2. long propagation delay (satellite) -> inefficient",
+                58.0, 198.0, 9.5, ui.FACE_BOLD, AMBER, t, TWHY + 2400, 420, 3.0, 392.0)
+
+            // FEC idea
+            let uf = ease(t, TFEC, 560)
+            bloodshot.dc_kit.draw_card(mut v, "fec", 490.0, 112.0, 430.0, 128.0, uf, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ft", "FEC — CORRECT WITH NO RETRANSMISSION",
+                508.0, 122.0, 10.5, ui.FACE_BOLD, TEAL, t, TFEC + 80, 420, 4.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "f1",
+                "receiver repairs errors from received bits ALONE",
+                508.0, 152.0, 10.0, ui.FACE_BOLD, BODY, t, TFEC + 260, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "f2",
+                "codeword -> FEC decoder -> four possible outcomes",
+                508.0, 180.0, 9.5, ui.FACE_REGULAR, MUTED, t, TFEC + 1100, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "f3",
+                "no round-trip wait on every error",
+                508.0, 206.0, 9.5, ui.FACE_BOLD, TEAL, t, TFEC + 1900, 420, 3.0, 392.0)
+
+            // Four decoder outcomes
+            let ot: [u64; 4] = [TOUT, TOUT + 4200, TOUT + 8600, TOUT + 13500]
+            let oname: [str; 4] = [
+                "1. NO ERRORS",
+                "2. DETECTABLE, CORRECTABLE",
+                "3. DETECTABLE, NOT CORRECTABLE",
+                "4. UNDETECTABLE ERRORS"
+            ]
+            let odesc: [str; 4] = [
+                "input equals original codeword -> output original k-bit data block",
+                "error pattern is detected and repaired by the decoder",
+                "error detected, but decoder can only report uncorrectable error",
+                "rare pattern slips through and maps to a DIFFERENT k-bit block"
+            ]
+            let ocols: [ui.Color; 4] = [TEAL, CYAN, AMBER, RED]
+            for i in 0..4 {
+                let x = if i % 2 == 0 { 40.0 } else { 490.0 }
+                let y = if i < 2 { 252.0 } else { 344.0 }
+                let u = ease(t, ot[i], 560)
+                bloodshot.dc_kit.draw_card(mut v, "oc_$i", x, y, 430.0, 82.0, u, ocols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "on_$i", oname[i],
+                    x + 18.0, y + 10.0, 10.0, ui.FACE_BOLD, ocols[i], t, ot[i] + 80, 420, 4.0, 394.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "od_$i", odesc[i],
+                    x + 18.0, y + 36.0, 9.5, ui.FACE_REGULAR, BODY, t, ot[i] + 240, 420, 3.0, 394.0)
+            }
+
+            // Bridge to Lecture 6
+            let un = ease(t, TNEXT, 560)
+            bloodshot.dc_kit.draw_card(mut v, "nx", 40.0, 440.0, 880.0, 52.0, un, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "n1",
+                "NEXT IN LECTURE 6:   Hamming distance  ·  d_min  ·  detect & correct formulas",
+                58.0, 458.0, 11.0, ui.FACE_BOLD, VIOLET, t, TNEXT + 100, 440, 4.0, 840.0)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<FecRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Retransmit")
+    seq.seek(bloodshot.ms(TWHY))
+    let _ = seq.beat("Wireless")
+    seq.seek(bloodshot.ms(TFEC))
+    let _ = seq.beat("FEC")
+    seq.seek(bloodshot.ms(TOUT))
+    let _ = seq.beat("Outcomes")
+    seq.seek(bloodshot.ms(TNEXT))
+    let _ = seq.beat("Next")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<FecRig> {
+        title: "DC Lecture 5 - S6 FEC"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: FecRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l5/s6_sfx.wav"
+                let voice = "/tmp/opencode/tts/l5/s6_fec_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L5 S6: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l5/s6_sfx.wav"
+            let voice = "/tmp/opencode/tts/l5/s6_fec_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L5 S6: ${e.detail}"); 1u8 }
+        }
+    }
+}

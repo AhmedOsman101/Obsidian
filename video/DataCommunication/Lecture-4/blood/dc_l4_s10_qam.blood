@@ -1,0 +1,218 @@
+/// Data Communication - Lecture 4, Section 10: QPSK, QAM and the rate trade.
+namespace bloodshot.dc_l4_s10_qam
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 60900
+priv const VOICE_START_MS: u64 = 350
+priv const T1: u64 = 450
+priv const T2: u64 = 13500
+priv const T3: u64 = 18950
+priv const T4: u64 = 28200
+priv const T5: u64 = 45250
+priv const T6: u64 = 49250
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn draw_const(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // QPSK four points
+    let a1 = fade(t, T1 + 600, 460)
+    if a1 > 0.01 {
+        let ring = ui.canvas.StrokeStyle { width: 1.0, ink: bloodshot.with_alpha(MUTED, 0.35 * a1) }
+        sk.arc(ui.canvas.Pt.new(390.0, 188.0), 34.0, 0.0, 6.283185, ring)
+        let dot = ui.canvas.StrokeStyle { width: 3.0, ink: bloodshot.with_alpha(TEAL, 0.95 * a1) }
+        let pts: [[f32; 2]; 4] = [[414.0, 164.0], [366.0, 164.0], [366.0, 212.0], [414.0, 212.0]]
+        for k in 0..4 {
+            sk.arc(ui.canvas.Pt.new(pts[k][0], pts[k][1]), 4.5, 0.0, 6.283185, dot)
+        }
+    }
+
+    // 16-QAM grid
+    let a2 = fade(t, T4 + 600, 460)
+    if a2 > 0.01 {
+        let g = ui.canvas.StrokeStyle { width: 1.0, ink: bloodshot.with_alpha(MUTED, 0.3 * a2) }
+        sk.line(ui.canvas.Pt.new(746.0, 352.0), ui.canvas.Pt.new(906.0, 352.0), g)
+        sk.line(ui.canvas.Pt.new(826.0, 300.0), ui.canvas.Pt.new(826.0, 404.0), g)
+        let dot = ui.canvas.StrokeStyle { width: 2.4, ink: bloodshot.with_alpha(CYAN, 0.9 * a2) }
+        let hot = ui.canvas.StrokeStyle { width: 3.4, ink: bloodshot.with_alpha(AMBER, 0.95 * a2) }
+        for ix in 0..4 {
+            for iy in 0..4 {
+                let x = 760.0 + ix.to_f32() * 24.0
+                let y = 316.0 + iy.to_f32() * 24.0
+                let is_hot = ix == 0 && iy == 1
+                sk.arc(ui.canvas.Pt.new(x, y), if is_hot { 6.5 } else { 4.0 }, 0.0, 6.283185, if is_hot { hot } else { dot })
+            }
+        }
+        if a2 > 0.5 {
+            sk.arc(ui.canvas.Pt.new(760.0, 340.0), 11.0, 0.0, 6.283185,
+                ui.canvas.StrokeStyle { width: 1.4, ink: bloodshot.with_alpha(AMBER, (a2 - 0.5) * 1.8) })
+        }
+    }
+
+    v.canvas("l4_s10_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct QamRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for QamRig {
+    fn draw(r: QamRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 10 / 13",
+                "QPSK, QAM and the Rate Trade", 10u64, 13u64)
+
+            // QPSK card
+            let u1 = ease(t, T1, 560)
+            bloodshot.dc_kit.draw_card(mut v, "qpsk_card", 40.0, 110.0, 430.0, 170.0, u1, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qpsk_t", "QPSK — FOUR PHASES, TWO BITS",
+                58.0, 118.0, 11.0, ui.FACE_BOLD, TEAL, t, T1 + 80, 420, 4.0, 280.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qpsk_1", "phases 90° apart, 2 bits per symbol",
+                58.0, 142.0, 9.5, ui.FACE_REGULAR, BODY, t, T1 + 200, 420, 3.0, 280.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qpsk_2", "Gray map: 00 45° · 01 135° · 11 225° · 10 315°",
+                58.0, 164.0, 9.0, ui.FACE_BOLD, TEAL, t, T1 + 800, 420, 3.0, 290.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qpsk_3", "neighbours differ by one bit",
+                58.0, 184.0, 9.0, ui.FACE_REGULAR, MUTED, t, T1 + 1500, 420, 3.0, 280.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qpsk_4", "D = 2400 baud, M = 4 -> L = 2 -> R = 4800 bit/s",
+                58.0, 246.0, 9.5, ui.FACE_BOLD, AMBER, t, T2, 420, 3.0, 400.0)
+
+            // QAM card
+            let u3 = ease(t, T3, 560)
+            bloodshot.dc_kit.draw_card(mut v, "qam_card", 490.0, 110.0, 430.0, 170.0, u3, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qam_t", "QAM — TWO ORTHOGONAL COMPONENTS",
+                508.0, 118.0, 11.0, ui.FACE_BOLD, VIOLET, t, T3 + 80, 420, 4.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qam_1", "s(t) = I(t)·cos(2πfc t) + Q(t)·sin(2πfc t)",
+                508.0, 144.0, 10.0, ui.FACE_REGULAR, BODY, t, T3 + 200, 420, 3.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qam_2", "I and Q independently select amplitudes",
+                508.0, 168.0, 9.5, ui.FACE_REGULAR, BODY, t, T3 + 1800, 420, 3.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qam_3", "carriers 90° apart, same frequency",
+                508.0, 190.0, 9.5, ui.FACE_REGULAR, BODY, t, T3 + 3600, 420, 3.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qam_4", "= amplitude and phase modulation combined",
+                508.0, 212.0, 9.5, ui.FACE_BOLD, VIOLET, t, T3 + 5600, 420, 3.0, 400.0)
+
+            // 16-QAM card
+            let u4 = ease(t, T4, 560)
+            bloodshot.dc_kit.draw_card(mut v, "q16_card", 40.0, 290.0, 880.0, 120.0, u4, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "q16_t", "SQUARE 16-QAM — 4 I LEVELS × 4 Q LEVELS",
+                58.0, 298.0, 11.0, ui.FACE_BOLD, CYAN, t, T4 + 80, 420, 4.0, 600.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "q16_1", "16 states = 4 bits per symbol",
+                58.0, 324.0, 10.5, ui.FACE_BOLD, CYAN, t, T4 + 200, 420, 3.0, 600.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "q16_2", "each axis: -3 -> 00 · -1 -> 01 · +1 -> 11 · +3 -> 10",
+                58.0, 350.0, 9.5, ui.FACE_REGULAR, BODY, t, T4 + 2600, 420, 3.0, 620.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "q16_3", "point I = -3, Q = +1 carries 0011",
+                58.0, 372.0, 9.5, ui.FACE_BOLD, AMBER, t, T4 + 7400, 420, 3.0, 600.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "q16_4", "R = 9600 bit/s, M = 16 -> L = 4 -> D = 2400 baud",
+                58.0, 394.0, 9.5, ui.FACE_BOLD, TEAL, t, T5, 420, 3.0, 620.0)
+
+            // More states card
+            let u6 = ease(t, T6, 560)
+            bloodshot.dc_kit.draw_card(mut v, "ms_card", 40.0, 420.0, 880.0, 76.0, u6, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ms_t", "MORE STATES — RATE AGAINST RELIABILITY",
+                58.0, 428.0, 10.5, ui.FACE_BOLD, RED, t, T6 + 80, 420, 4.0, 480.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ms_1",
+                "more states -> more bits per symbol · fixed bit rate -> lower symbol rate · fixed bandwidth -> higher bit rate",
+                58.0, 452.0, 9.5, ui.FACE_REGULAR, BODY, t, T6 + 200, 420, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ms_2",
+                "fixed average power -> denser states are harder to distinguish in noise: spectral efficiency bought with noise margin",
+                58.0, 474.0, 9.5, ui.FACE_BOLD, AMBER, t, T6 + 3000, 420, 3.0, 840.0)
+
+            // QPSK labels
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb00", "00", 424.0, 152.0, 8.5, ui.FACE_BOLD, CYAN, t, T1 + 1200, 380, 2.0, 30.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb01", "01", 332.0, 152.0, 8.5, ui.FACE_BOLD, CYAN, t, T1 + 1300, 380, 2.0, 30.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb11", "11", 332.0, 216.0, 8.5, ui.FACE_BOLD, CYAN, t, T1 + 1400, 380, 2.0, 30.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb10", "10", 424.0, 216.0, 8.5, ui.FACE_BOLD, CYAN, t, T1 + 1500, 380, 2.0, 30.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb16", "0011", 690.0, 332.0, 9.0, ui.FACE_BOLD, AMBER, t, T4 + 7600, 380, 2.0, 50.0)
+
+            draw_const(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<QamRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("QPSK")
+    seq.seek(bloodshot.ms(T2))
+    let _ = seq.beat("QPSK example")
+    seq.seek(bloodshot.ms(T3))
+    let _ = seq.beat("QAM")
+    seq.seek(bloodshot.ms(T4))
+    let _ = seq.beat("16-QAM")
+    seq.seek(bloodshot.ms(T5))
+    let _ = seq.beat("16-QAM example")
+    seq.seek(bloodshot.ms(T6))
+    let _ = seq.beat("More states")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<QamRig> {
+        title: "DC Lecture 4 - S10 QPSK and QAM"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: QamRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l4/s10_sfx.wav"
+                let voice = "/tmp/opencode/tts/l4/s10_qam_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L4 S10: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l4/s10_sfx.wav"
+            let voice = "/tmp/opencode/tts/l4/s10_qam_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L4 S10: ${e.detail}"); 1u8 }
+        }
+    }
+}

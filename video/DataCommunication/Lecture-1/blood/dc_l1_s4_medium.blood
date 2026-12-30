@@ -1,0 +1,281 @@
+/// Data Communication - Lecture 1, Section 4: Medium and Protocol.
+namespace bloodshot.dc_l1_s4_medium
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const PANEL_SOFT: ui.Color = bloodshot.dc_kit.PANEL_SOFT
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 35400
+priv const VOICE_START_MS: u64 = 350
+priv const T_MED: u64 = 4354
+priv const T_GUIDED: u64 = 11071
+priv const T_UNGUIDED: u64 = 17530
+priv const T_PROTO: u64 = 23019
+priv const T_MISMATCH: u64 = 27799
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn draw_guided(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let a = fade(t, T_GUIDED + 350, 500)
+    if a <= 0.01 { return }
+    let sk = bloodshot.Sketch.new()
+    // copper wire: plain straight conductor
+    let cu = ui.canvas.StrokeStyle { width: 3.2, ink: bloodshot.with_alpha(AMBER, 0.95 * a), caps: 1u32 }
+    sk.line(ui.canvas.Pt.new(72.0, 208.0), ui.canvas.Pt.new(166.0, 208.0), cu)
+    // twisted pair: two opposite waves
+    let tp = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(TEAL, 0.95 * a), caps: 1u32 }
+    let n: u64 = 40
+    for i in 0..n {
+        let u0 = i.to_f32() / n.to_f32()
+        let u1 = (i + 1).to_f32() / n.to_f32()
+        let x0 = 192.0 + u0 * 116.0
+        let x1 = 192.0 + u1 * 116.0
+        let y0a = 208.0 - std.f32.sin(u0 * 25.13274 + 0.7) * 10.0
+        let y1a = 208.0 - std.f32.sin(u1 * 25.13274 + 0.7) * 10.0
+        let y0b = 208.0 + std.f32.sin(u0 * 25.13274 + 0.7) * 10.0
+        let y1b = 208.0 + std.f32.sin(u1 * 25.13274 + 0.7) * 10.0
+        sk.line(ui.canvas.Pt.new(x0, y0a), ui.canvas.Pt.new(x1, y1a), tp)
+        sk.line(ui.canvas.Pt.new(x0, y0b), ui.canvas.Pt.new(x1, y1b), tp)
+    }
+    // optical fibre: glowing line with travelling light pulse
+    let fb = ui.canvas.StrokeStyle { width: 1.6, ink: bloodshot.with_alpha(CYAN, 0.4 * a) }
+    sk.line(ui.canvas.Pt.new(326.0, 208.0), ui.canvas.Pt.new(448.0, 208.0), fb)
+    let cyc = (bloodshot.secs(t) * 0.55) - std.f32.floor(bloodshot.secs(t) * 0.55)
+    let p0 = ui.canvas.Pt.new(326.0, 208.0)
+    let pm = ui.canvas.Pt.new(388.0, 208.0)
+    let p1 = ui.canvas.Pt.new(448.0, 208.0)
+    let s1 = cyc
+    let s0 = if cyc > 0.18 { cyc - 0.18 } else { 0.0 }
+    let pst = ui.canvas.StrokeStyle { width: 3.0, ink: bloodshot.with_alpha(CYAN, 0.95 * a) }
+    sk.pulse(p0, pm, p1, s0, s1, 30.0, pst)
+    v.canvas("s4_guided_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+priv fn draw_unguided(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let a = fade(t, T_GUIDED + 350, 500)
+    let b = fade(t, T_UNGUIDED + 350, 500)
+    if a <= 0.01 { return }
+    let sk = bloodshot.Sketch.new()
+    // Radio: emitter dot + expanding arcs
+    let radio = bloodshot.with_alpha(AMBER, 0.95 * a)
+    let ripple = (bloodshot.secs(t) * 0.4) - std.f32.floor(bloodshot.secs(t) * 0.4)
+    for k in 0..3 {
+        let r = 14.0 + k.to_f32() * 14.0 + ripple * 8.0
+        let aa = (0.75 - k.to_f32() * 0.14) * (1.0 - ripple * 0.25)
+        let st = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(AMBER, aa * a), caps: 1u32 }
+        sk.arc(ui.canvas.Pt.new(530.0, 208.0), r, -0.7, 0.7, st)
+    }
+    sk.arc(ui.canvas.Pt.new(530.0, 208.0), 3.0, 0.0, 6.283185, ui.canvas.StrokeStyle { width: 3.0, ink: radio })
+    // Wi-Fi: emitter dot + arcs opening upward
+    if b > 0.01 {
+        for k in 0..3 {
+            let r = 10.0 + k.to_f32() * 12.0 + ripple * 6.0
+            let st = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(TEAL, 0.9 * b), caps: 1u32 }
+            sk.arc(ui.canvas.Pt.new(680.0, 224.0), r, -2.3, -0.84, st)
+        }
+        sk.arc(ui.canvas.Pt.new(680.0, 224.0), 3.0, 0.0, 6.283185, ui.canvas.StrokeStyle { width: 3.0, ink: bloodshot.with_alpha(TEAL, 0.95 * b) })
+        // Satellite: body + solar wings
+        let sat = bloodshot.with_alpha(VIOLET, 0.95 * b)
+        let sst = ui.canvas.StrokeStyle { width: 2.4, ink: sat, caps: 1u32 }
+        sk.arc(ui.canvas.Pt.new(838.0, 204.0), 8.0, 0.0, 6.283185, sst)
+        sk.line(ui.canvas.Pt.new(830.0, 204.0), ui.canvas.Pt.new(808.0, 204.0), sst)
+        sk.line(ui.canvas.Pt.new(846.0, 204.0), ui.canvas.Pt.new(868.0, 204.0), sst)
+        sk.line(ui.canvas.Pt.new(808.0, 198.0), ui.canvas.Pt.new(808.0, 210.0), sst)
+        sk.line(ui.canvas.Pt.new(868.0, 198.0), ui.canvas.Pt.new(868.0, 210.0), sst)
+    }
+    v.canvas("s4_unguided_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+priv fn draw_links(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let a = fade(t, T_MISMATCH + 420, 460)
+    if a <= 0.01 { return }
+    let sk = bloodshot.Sketch.new()
+    let st = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(MUTED, 0.7 * a), caps: 1u32 }
+    sk.line(ui.canvas.Pt.new(214.0, 432.0), ui.canvas.Pt.new(384.0, 432.0), st)
+    sk.arrow_head(ui.canvas.Pt.new(384.0, 432.0), 0.0, 6.0, 1.8, bloodshot.with_alpha(MUTED, 0.8 * a), a)
+    sk.line(ui.canvas.Pt.new(576.0, 432.0), ui.canvas.Pt.new(746.0, 432.0), st)
+    sk.arrow_head(ui.canvas.Pt.new(746.0, 432.0), 0.0, 6.0, 1.8, bloodshot.with_alpha(MUTED, 0.8 * a), a)
+    let cyc = (bloodshot.secs(t) * 0.45) - std.f32.floor(bloodshot.secs(t) * 0.45)
+    let p0 = ui.canvas.Pt.new(214.0, 432.0)
+    let pm = ui.canvas.Pt.new(299.0, 432.0)
+    let p1 = ui.canvas.Pt.new(384.0, 432.0)
+    sk.pulse(p0, pm, p1, if cyc > 0.2 { cyc - 0.2 } else { 0.0 }, cyc, 26.0,
+        ui.canvas.StrokeStyle { width: 2.8, ink: bloodshot.with_alpha(RED, 0.95 * a) })
+    v.canvas("s4_links", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct MediumRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for MediumRig {
+    fn draw(r: MediumRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 1", "SECTION 4 / 7",
+                "Medium and Protocol", 4u64, 7u64)
+
+            // Guided media card
+            let ug = ease(t, T_GUIDED, 560)
+            bloodshot.dc_kit.draw_card(mut v, "c_guided", 40.0, 122.0, 430.0, 170.0, ug, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "g_title", "GUIDED MEDIA",
+                58.0, 134.0, 16.0, ui.FACE_BOLD, CYAN, t, T_GUIDED + 80, 460, 10.0, 394.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "g_sub", "Signal confined to a physical path.",
+                58.0, 162.0, 11.5, ui.FACE_REGULAR, BODY, t, T_GUIDED + 200, 460, 8.0, 394.0)
+            let la = fade(t, T_GUIDED + 420, 420)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "g_l1", "copper wire",
+                70.0, 244.0, 10.0, ui.FACE_BOLD, bloodshot.with_alpha(AMBER, la), 120.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "g_l2", "twisted pair",
+                202.0, 244.0, 10.0, ui.FACE_BOLD, bloodshot.with_alpha(TEAL, la), 120.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "g_l3", "optical fibre",
+                340.0, 244.0, 10.0, ui.FACE_BOLD, bloodshot.with_alpha(CYAN, la), 120.0)
+
+            // Unguided media card
+            let uu = ease(t, T_UNGUIDED, 560)
+            bloodshot.dc_kit.draw_card(mut v, "c_unguided", 490.0, 122.0, 430.0, 170.0, uu, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "u_title", "UNGUIDED MEDIA",
+                508.0, 134.0, 16.0, ui.FACE_BOLD, AMBER, t, T_UNGUIDED + 80, 460, 10.0, 394.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "u_sub", "Radiates freely through space.",
+                508.0, 162.0, 11.5, ui.FACE_REGULAR, BODY, t, T_UNGUIDED + 200, 460, 8.0, 394.0)
+            let ua = fade(t, T_UNGUIDED + 420, 420)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "u_l1", "radio waves",
+                512.0, 244.0, 10.0, ui.FACE_BOLD, bloodshot.with_alpha(AMBER, ua), 130.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "u_l2", "Wi-Fi",
+                668.0, 244.0, 10.0, ui.FACE_BOLD, bloodshot.with_alpha(TEAL, ua), 110.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "u_l3", "satellite",
+                808.0, 244.0, 10.0, ui.FACE_BOLD, bloodshot.with_alpha(VIOLET, ua), 100.0)
+
+            draw_guided(mut v, t)
+            draw_unguided(mut v, t)
+
+            // Medium attributes card
+            let um = ease(t, T_MED, 560)
+            bloodshot.dc_kit.draw_card(mut v, "c_med", 40.0, 304.0, 430.0, 58.0, um, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "m_lbl", "THE MEDIUM SETS",
+                58.0, 316.0, 10.0, ui.FACE_BOLD, MUTED, t, T_MED + 100, 420, 6.0, 120.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "m_val", "DISTANCE  ·  SPEED  ·  COST",
+                58.0, 332.0, 14.0, ui.FACE_BOLD, INK, t, T_MED + 220, 460, 8.0, 394.0)
+
+            // Protocol card
+            let up = ease(t, T_PROTO, 560)
+            bloodshot.dc_kit.draw_card(mut v, "c_proto", 490.0, 304.0, 430.0, 58.0, up, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "p_lbl", "THE PROTOCOL",
+                508.0, 316.0, 10.0, ui.FACE_BOLD, MUTED, t, T_PROTO + 100, 420, 6.0, 120.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "p_val", "The agreed rules for the exchange",
+                508.0, 332.0, 14.0, ui.FACE_BOLD, INK, t, T_PROTO + 220, 460, 8.0, 394.0)
+
+            // Mismatch band
+            let uw = ease(t, T_MISMATCH, 560)
+            bloodshot.dc_kit.draw_card(mut v, "c_mis", 40.0, 372.0, 880.0, 106.0, uw, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "w_title", "NO SHARED PROTOCOL — SAME BITS, DIFFERENT MEANING",
+                60.0, 382.0, 11.0, ui.FACE_BOLD, RED, t, T_MISMATCH + 100, 440, 6.0, 700.0)
+            let wa = fade(t, T_MISMATCH + 280, 420)
+            let _ = bloodshot.draw_panel_spec(mut v, "d_a", ui.Rect.new(60.0, 406.0, 150.0, 52.0),
+                bloodshot.PanelSpec { radius: 10.0, fill: bloodshot.with_alpha(PANEL_SOFT, wa), border: bloodshot.with_alpha(TEAL, 0.45 * wa), border_w: 1.0 })
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "d_a_t", "DEVICE A",
+                76.0, 414.0, 10.0, ui.FACE_BOLD, bloodshot.with_alpha(MUTED, wa), 120.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "d_a_v", "reads:  H",
+                76.0, 430.0, 15.0, ui.FACE_BOLD, bloodshot.with_alpha(TEAL, wa), 120.0)
+
+            let _ = bloodshot.draw_panel_spec(mut v, "d_bits", ui.Rect.new(390.0, 406.0, 180.0, 52.0),
+                bloodshot.PanelSpec { radius: 10.0, fill: bloodshot.with_alpha(PANEL_SOFT, wa), border: bloodshot.with_alpha(INK, 0.28 * wa), border_w: 1.0 })
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "d_bits_v", "01001000",
+                430.0, 423.0, 16.0, ui.FACE_MONO, bloodshot.with_alpha(INK, wa), 120.0)
+
+            let _ = bloodshot.draw_panel_spec(mut v, "d_b", ui.Rect.new(750.0, 406.0, 150.0, 52.0),
+                bloodshot.PanelSpec { radius: 10.0, fill: bloodshot.with_alpha(PANEL_SOFT, wa), border: bloodshot.with_alpha(VIOLET, 0.45 * wa), border_w: 1.0 })
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "d_b_t", "DEVICE B",
+                766.0, 414.0, 10.0, ui.FACE_BOLD, bloodshot.with_alpha(MUTED, wa), 120.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "d_b_v", "reads:  72",
+                766.0, 430.0, 15.0, ui.FACE_BOLD, bloodshot.with_alpha(VIOLET, wa), 120.0)
+
+            draw_links(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<MediumRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Medium")
+    seq.seek(bloodshot.ms(T_MED))
+    let _ = seq.beat("Attributes")
+    seq.seek(bloodshot.ms(T_GUIDED))
+    let _ = seq.beat("Guided")
+    seq.seek(bloodshot.ms(T_UNGUIDED))
+    let _ = seq.beat("Unguided")
+    seq.seek(bloodshot.ms(T_PROTO))
+    let _ = seq.beat("Protocol")
+    seq.seek(bloodshot.ms(T_MISMATCH))
+    let _ = seq.beat("Mismatch")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<MediumRig> {
+        title: "DC Lecture 1 - S4 Medium and Protocol"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: MediumRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l1/s4_sfx.wav"
+                let voice = "/tmp/opencode/tts/l1/s4_medium_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L1 S4: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l1/s4_sfx.wav"
+            let voice = "/tmp/opencode/tts/l1/s4_medium_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L1 S4: ${e.detail}"); 1u8 }
+        }
+    }
+}

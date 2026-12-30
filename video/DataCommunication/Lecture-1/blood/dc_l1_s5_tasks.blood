@@ -1,0 +1,301 @@
+/// Data Communication - Lecture 1, Section 5: Six Communication Tasks.
+namespace bloodshot.dc_l1_s5_tasks
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const PANEL_SOFT: ui.Color = bloodshot.dc_kit.PANEL_SOFT
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 36400
+priv const VOICE_START_MS: u64 = 350
+priv const T_SIX: u64 = 2265
+priv const T1: u64 = 5171
+priv const T2: u64 = 9464
+priv const T3: u64 = 13691
+priv const T4: u64 = 18842
+priv const T5: u64 = 24192
+priv const T6: u64 = 30334
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn card_x(c: u64) -> f32 {
+    let xs: [f32; 3] = [40.0, 339.0, 638.0]
+    xs[c]
+}
+
+priv fn rect_lines(mut sk: bloodshot.Sketch, x: f32, y: f32, w: f32, h: f32, st: ui.canvas.StrokeStyle) {
+    sk.line(ui.canvas.Pt.new(x, y), ui.canvas.Pt.new(x + w, y), st)
+    sk.line(ui.canvas.Pt.new(x + w, y), ui.canvas.Pt.new(x + w, y + h), st)
+    sk.line(ui.canvas.Pt.new(x + w, y + h), ui.canvas.Pt.new(x, y + h), st)
+    sk.line(ui.canvas.Pt.new(x, y + h), ui.canvas.Pt.new(x, y), st)
+}
+
+priv fn draw_icons(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // 1. Interfacing: two connectors meeting across pins
+    let a1 = fade(t, T1 + 350, 460)
+    if a1 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(CYAN, 0.95 * a1), caps: 1u32 }
+        rect_lines(mut sk, 64.0, 202.0, 62.0, 28.0, st)
+        rect_lines(mut sk, 160.0, 202.0, 62.0, 28.0, st)
+        let pin = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(CYAN, 0.8 * a1), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(128.0, 209.0), ui.canvas.Pt.new(158.0, 209.0), pin)
+        sk.line(ui.canvas.Pt.new(128.0, 216.0), ui.canvas.Pt.new(158.0, 216.0), pin)
+        sk.line(ui.canvas.Pt.new(128.0, 223.0), ui.canvas.Pt.new(158.0, 223.0), pin)
+    }
+
+    // 2. Signal generation: generated sine wave
+    let a2 = fade(t, T2 + 350, 460)
+    if a2 > 0.01 {
+        let phase = bloodshot.secs(t) * 2.2
+        let st = ui.canvas.StrokeStyle { width: 2.4, ink: bloodshot.with_alpha(AMBER, 0.95 * a2), caps: 1u32 }
+        let n: u64 = 40
+        let nmax = (n.to_f32() * a2).to_u64()
+        for i in 0..nmax {
+            let u0 = i.to_f32() / n.to_f32()
+            let u1 = (i + 1).to_f32() / n.to_f32()
+            let x0 = 374.0 + u0 * 122.0
+            let x1 = 374.0 + u1 * 122.0
+            let y0 = 216.0 - std.f32.sin(u0 * 18.849556 - phase) * 15.0
+            let y1 = 216.0 - std.f32.sin(u1 * 18.849556 - phase) * 15.0
+            sk.line(ui.canvas.Pt.new(x0, y0), ui.canvas.Pt.new(x1, y1), st)
+        }
+    }
+
+    // 3. Synchronization: clock ticks aligned to data bits
+    let a3 = fade(t, T3 + 350, 460)
+    if a3 > 0.01 {
+        let tick = ui.canvas.StrokeStyle { width: 1.2, ink: bloodshot.with_alpha(MUTED, 0.35 * a3) }
+        let x0 = 668.0
+        for k in 0..8 {
+            let x = x0 + k.to_f32() * 27.0
+            sk.line(ui.canvas.Pt.new(x, 190.0), ui.canvas.Pt.new(x, 244.0), tick)
+        }
+        let clk = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(TEAL, 0.95 * a3), caps: 1u32 }
+        let bits: [f32; 8] = [1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.0, 1.0]
+        let bw: f32 = 27.0
+        for b in 0..8 {
+            let bx = x0 + b.to_f32() * bw
+            let hi: f32 = 196.0
+            let lo: f32 = 206.0
+            sk.line(ui.canvas.Pt.new(bx, hi), ui.canvas.Pt.new(bx + bw, hi), clk)
+            sk.line(ui.canvas.Pt.new(bx + bw, hi), ui.canvas.Pt.new(bx + bw, lo), clk)
+            sk.line(ui.canvas.Pt.new(bx + bw, lo), ui.canvas.Pt.new(bx, lo), clk)
+            sk.line(ui.canvas.Pt.new(bx, lo), ui.canvas.Pt.new(bx, hi), clk)
+        }
+        let dat = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(CYAN, 0.95 * a3), caps: 1u32 }
+        for b in 0..8 {
+            let bx = x0 + b.to_f32() * bw
+            let by: f32 = if bits[b] > 0.5 { 224.0 } else { 238.0 }
+            if b > 0 {
+                let py: f32 = if bits[b - 1] > 0.5 { 224.0 } else { 238.0 }
+                if py != by {
+                    sk.line(ui.canvas.Pt.new(bx, py), ui.canvas.Pt.new(bx, by), dat)
+                }
+            }
+            sk.line(ui.canvas.Pt.new(bx, by), ui.canvas.Pt.new(bx + bw, by), dat)
+        }
+    }
+
+    // 4. Exchange management: play, pause, stop
+    let a4 = fade(t, T4 + 350, 460)
+    if a4 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.4, ink: bloodshot.with_alpha(VIOLET, 0.95 * a4), caps: 1u32 }
+        // play triangle
+        sk.line(ui.canvas.Pt.new(82.0, 402.0), ui.canvas.Pt.new(82.0, 434.0), st)
+        sk.line(ui.canvas.Pt.new(82.0, 402.0), ui.canvas.Pt.new(110.0, 418.0), st)
+        sk.line(ui.canvas.Pt.new(110.0, 418.0), ui.canvas.Pt.new(82.0, 434.0), st)
+        // pause bars
+        rect_lines(mut sk, 152.0, 402.0, 9.0, 32.0, st)
+        rect_lines(mut sk, 169.0, 402.0, 9.0, 32.0, st)
+        // stop square
+        rect_lines(mut sk, 222.0, 404.0, 28.0, 28.0, st)
+        let dim = ui.canvas.StrokeStyle { width: 1.6, ink: bloodshot.with_alpha(MUTED, 0.55 * a4), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(124.0, 418.0), ui.canvas.Pt.new(140.0, 418.0), dim)
+        sk.line(ui.canvas.Pt.new(190.0, 418.0), ui.canvas.Pt.new(208.0, 418.0), dim)
+    }
+
+    // 5. Error correction: red 0 struck, arrow, teal 1
+    let a5 = fade(t, T5 + 350, 460)
+    if a5 > 0.01 {
+        let slash = ui.canvas.StrokeStyle { width: 2.6, ink: bloodshot.with_alpha(RED, 0.95 * a5), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(356.0, 404.0), ui.canvas.Pt.new(382.0, 436.0), slash)
+        let arr = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(MUTED, 0.8 * a5), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(402.0, 419.0), ui.canvas.Pt.new(428.0, 419.0), arr)
+        sk.arrow_head(ui.canvas.Pt.new(428.0, 419.0), 0.0, 6.0, 2.2, bloodshot.with_alpha(MUTED, 0.85 * a5), a5)
+    }
+
+    // 6. Flow control: fast sender, buffer chevrons, slow receiver
+    let a6 = fade(t, T6 + 350, 460)
+    if a6 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(CYAN, 0.9 * a6), caps: 1u32 }
+        let pulse = (bloodshot.secs(t) * 1.2) - std.f32.floor(bloodshot.secs(t) * 1.2)
+        for k in 0..3 {
+            let x = 706.0 + k.to_f32() * 34.0 + pulse * 6.0
+            let aa = 0.95 - k.to_f32() * 0.22 + 0.0
+            let cst = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(CYAN, aa * a6), caps: 1u32 }
+            sk.line(ui.canvas.Pt.new(x, 405.0), ui.canvas.Pt.new(x + 12.0, 419.0), cst)
+            sk.line(ui.canvas.Pt.new(x, 433.0), ui.canvas.Pt.new(x + 12.0, 419.0), cst)
+        }
+    }
+
+    v.canvas("s5_icons", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct TasksRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for TasksRig {
+    fn draw(r: TasksRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 1", "SECTION 5 / 7",
+                "Six Tasks Both Sides Must Agree On", 5u64, 7u64)
+
+            let tt: [u64; 6] = [T1, T2, T3, T4, T5, T6]
+            let nums: [str; 6] = ["01", "02", "03", "04", "05", "06"]
+            let titles: [str; 6] = [
+                "INTERFACING",
+                "SIGNAL GENERATION",
+                "SYNCHRONIZATION",
+                "EXCHANGE MGMT",
+                "ERROR DETECTION",
+                "FLOW CONTROL",
+            ]
+            let titles2: [str; 6] = ["", "", "", "", "& CORRECTION", ""]
+            let descs: [str; 6] = [
+                "Connect the device to the medium",
+                "Make a signal it can carry",
+                "Agree on bit timing",
+                "Start, pause and end the talk",
+                "Spot wrong bits — and fix them",
+                "Fast sender, slow receiver",
+            ]
+            let cols: [ui.Color; 6] = [CYAN, AMBER, TEAL, VIOLET, RED, CYAN]
+            let shell_u = ease(t, T_SIX, 620)
+
+            for i in 0..6 {
+                let col = i % 3
+                let row = i / 3
+                let x = card_x(col)
+                let y: f32 = if row == 0 { 124.0 } else { 304.0 }
+                bloodshot.dc_kit.draw_card(mut v, "c_$i", x, y, 282.0, 166.0, shell_u, cols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "n_$i", nums[i],
+                    x + 16.0, y + 12.0, 12.0, ui.FACE_BOLD, cols[i], t, tt[i] + 60, 420, 8.0, 250.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "t_$i", titles[i],
+                    x + 16.0, y + 30.0, 15.5, ui.FACE_BOLD, INK, t, tt[i] + 140, 440, 8.0, 250.0)
+                if i == 4 {
+                    bloodshot.dc_kit.rise_text(mut v, mut stage, "t2_$i", titles2[i],
+                        x + 16.0, y + 46.0, 15.5, ui.FACE_BOLD, INK, t, tt[i] + 200, 440, 8.0, 250.0)
+                }
+                let dy: f32 = if i == 4 { y + 68.0 } else { y + 58.0 }
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "d_$i", descs[i],
+                    x + 16.0, dy, 11.0, ui.FACE_REGULAR, BODY, t, tt[i] + 240, 440, 6.0, 250.0)
+            }
+
+            draw_icons(mut v, t)
+
+            // Task 5 big digits and task 6 endpoint boxes.
+            let a5 = fade(t, T5 + 350, 460)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "e0", "0",
+                352.0, 400.0, 26.0, ui.FACE_MONO, bloodshot.with_alpha(RED, a5), 40.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "e1", "1",
+                436.0, 400.0, 26.0, ui.FACE_MONO, bloodshot.with_alpha(TEAL, a5), 40.0)
+
+            let a6 = fade(t, T6 + 350, 460)
+            let _ = bloodshot.draw_panel_spec(mut v, "snd", ui.Rect.new(658.0, 402.0, 42.0, 32.0),
+                bloodshot.PanelSpec { radius: 8.0, fill: bloodshot.with_alpha(PANEL_SOFT, a6), border: bloodshot.with_alpha(CYAN, 0.5 * a6), border_w: 1.0 })
+            let _ = bloodshot.draw_panel_spec(mut v, "rcv", ui.Rect.new(858.0, 402.0, 42.0, 32.0),
+                bloodshot.PanelSpec { radius: 8.0, fill: bloodshot.with_alpha(PANEL_SOFT, a6), border: bloodshot.with_alpha(CYAN, 0.5 * a6), border_w: 1.0 })
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "snd_t", "S",
+                674.0, 410.0, 12.0, ui.FACE_BOLD, bloodshot.with_alpha(BODY, a6), 30.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "rcv_t", "R",
+                874.0, 410.0, 12.0, ui.FACE_BOLD, bloodshot.with_alpha(BODY, a6), 30.0)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<TasksRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Six tasks")
+    seq.seek(bloodshot.ms(T_SIX))
+    let _ = seq.beat("Shells")
+    let tt: [u64; 6] = [T1, T2, T3, T4, T5, T6]
+    let names: [str; 6] = ["Interfacing", "Signal", "Sync", "Exchange", "Errors", "Flow"]
+    for i in 0..6 {
+        seq.seek(bloodshot.ms(tt[i]))
+        let _ = seq.beat(names[i])
+    }
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<TasksRig> {
+        title: "DC Lecture 1 - S5 Six Tasks"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: TasksRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l1/s5_sfx.wav"
+                let voice = "/tmp/opencode/tts/l1/s5_tasks_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L1 S5: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l1/s5_sfx.wav"
+            let voice = "/tmp/opencode/tts/l1/s5_tasks_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L1 S5: ${e.detail}"); 1u8 }
+        }
+    }
+}

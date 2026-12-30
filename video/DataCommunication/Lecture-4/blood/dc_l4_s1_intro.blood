@@ -1,0 +1,202 @@
+/// Data Communication - Lecture 4, Section 1: Modulation and Encoding overview.
+namespace bloodshot.dc_l4_s1_intro
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 58600
+priv const VOICE_START_MS: u64 = 350
+priv const T0: u64 = 450
+priv const TRECAP: u64 = 5050
+priv const TTHREE: u64 = 13350
+priv const TTERMS: u64 = 28850
+priv const TMOD: u64 = 43400
+priv const TFINAL: u64 = 55100
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn draw_sine(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+    let a = fade(t, TFINAL + 240, 460)
+    if a > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(CYAN, 0.9 * a), caps: 1u32 }
+        let ax = ui.canvas.StrokeStyle { width: 1.0, ink: bloodshot.with_alpha(MUTED, 0.4 * a), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(808.0, 460.0), ui.canvas.Pt.new(908.0, 460.0), ax)
+        for k in 1..24 {
+            let px = 808.0 + (k - 1).to_f32() * 4.2
+            let py = 460.0 - std.f32.sin((k - 1).to_f32() * 0.5236) * 16.0
+            let x = 808.0 + k.to_f32() * 4.2
+            let y = 460.0 - std.f32.sin(k.to_f32() * 0.5236) * 16.0
+            sk.line(ui.canvas.Pt.new(px, py), ui.canvas.Pt.new(x, y), st)
+        }
+    }
+    v.canvas("l4_s1_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct Intro4Rig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for Intro4Rig {
+    fn draw(r: Intro4Rig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 1 / 13",
+                "Modulation and Signal Encoding", 1u64, 13u64)
+
+            // Recap strip
+            let ur = ease(t, T0, 560)
+            bloodshot.dc_kit.draw_card(mut v, "recap", 40.0, 112.0, 880.0, 46.0, ur, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "recap_1",
+                "LECTURE 3: how bytes are framed   ->   LECTURE 4: how each bit becomes a waveform, and how analog becomes bits",
+                58.0, 126.0, 9.5, ui.FACE_REGULAR, BODY, t, TRECAP, 460, 4.0, 840.0)
+
+            // Three task cards
+            let tt: [u64; 3] = [TTHREE, TTHREE + 1000, TTHREE + 2200]
+            let names: [str; 3] = ["DIGITAL DATA -> DIGITAL SIGNAL", "DIGITAL DATA -> ANALOG SIGNAL", "ANALOG DATA -> DIGITAL DATA"]
+            let conv: [str; 3] = ["LINE ENCODER", "MODEM", "CODEC"]
+            let q: [str; 3] = ["which voltage levels or transitions mean 0 and 1?", "which carrier state carries this symbol?", "how do we sample and code a continuous quantity?"]
+            let cols: [ui.Color; 3] = [CYAN, AMBER, VIOLET]
+            for i in 0..3 {
+                let x = 40.0 + i.to_f32() * 300.0
+                let u = ease(t, tt[i], 560)
+                bloodshot.dc_kit.draw_card(mut v, "tk_$i", x, 170.0, 280.0, 122.0, u, cols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "tkn_$i", names[i],
+                    x + 14.0, 178.0, 9.0, ui.FACE_BOLD, MUTED, t, tt[i] + 80, 420, 4.0, 252.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "tkc_$i", conv[i],
+                    x + 14.0, 208.0, 15.0, ui.FACE_BOLD, cols[i], t, tt[i] + 180, 440, 6.0, 252.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "tkq_$i", q[i],
+                    x + 14.0, 246.0, 10.0, ui.FACE_REGULAR, BODY, t, tt[i] + 380, 440, 4.0, 254.0)
+            }
+
+            // Four terms cards
+            let tn: [u64; 4] = [TTERMS, TTERMS + 600, TTERMS + 2000, TTERMS + 3400]
+            let terms: [str; 4] = ["DATA", "SIGNAL", "SIGNALING", "TRANSMISSION"]
+            let defs: [str; 4] = ["text, bits, speech", "electrical or EM form", "propagating a signal", "carrying data end to end"]
+            let tcols: [ui.Color; 4] = [TEAL, CYAN, AMBER, VIOLET]
+            for i in 0..4 {
+                let x = 40.0 + i.to_f32() * 220.0
+                let u = ease(t, tn[i], 560)
+                bloodshot.dc_kit.draw_card(mut v, "tm_$i", x, 300.0, 214.0, 84.0, u, tcols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "tmt_$i", terms[i],
+                    x + 12.0, 308.0, 11.0, ui.FACE_BOLD, tcols[i], t, tn[i] + 80, 420, 4.0, 190.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "tmd_$i", defs[i],
+                    x + 12.0, 336.0, 9.5, ui.FACE_REGULAR, BODY, t, tn[i] + 180, 420, 3.0, 192.0)
+            }
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "terms_note",
+                "the receiver must recover both timing and the intended data values — two different problems",
+                58.0, 386.0, 9.0, ui.FACE_BOLD, TEAL, t, TTERMS + 4200, 440, 3.0, 820.0)
+
+            // Modulator card
+            let um = ease(t, TMOD, 560)
+            bloodshot.dc_kit.draw_card(mut v, "mod_card", 40.0, 412.0, 430.0, 82.0, um, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "mod_t", "THE MODULATOR — THREE SIGNALS",
+                58.0, 420.0, 10.5, ui.FACE_BOLD, AMBER, t, TMOD + 80, 440, 4.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "mod_1",
+                "m(t) modulating signal  +  c(t) carrier",
+                58.0, 444.0, 10.0, ui.FACE_REGULAR, BODY, t, TMOD + 260, 420, 3.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "mod_2",
+                "->  s(t) transmitted signal, carrier parameters changed",
+                58.0, 464.0, 10.0, ui.FACE_REGULAR, BODY, t, TMOD + 900, 420, 3.0, 390.0)
+
+            // Sinusoid card
+            let us = ease(t, TMOD, 560)
+            bloodshot.dc_kit.draw_card(mut v, "sin_card", 490.0, 412.0, 430.0, 82.0, us, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sin_t", "s(t) = A · cos(2πft + φ)",
+                508.0, 420.0, 12.0, ui.FACE_BOLD, CYAN, t, TMOD + 700, 440, 5.0, 280.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sin_1",
+                "A amplitude (V) · f frequency (Hz) · φ phase (rad)",
+                508.0, 448.0, 9.0, ui.FACE_REGULAR, BODY, t, TMOD + 1500, 420, 3.0, 300.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sin_2",
+                "changing one parameter = a modulation method",
+                508.0, 468.0, 9.0, ui.FACE_BOLD, AMBER, t, TFINAL, 420, 3.0, 300.0)
+
+            draw_sine(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<Intro4Rig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Welcome")
+    seq.seek(bloodshot.ms(TRECAP))
+    let _ = seq.beat("Recap")
+    seq.seek(bloodshot.ms(TTHREE))
+    let _ = seq.beat("Three tasks")
+    seq.seek(bloodshot.ms(TTERMS))
+    let _ = seq.beat("Four terms")
+    seq.seek(bloodshot.ms(TMOD))
+    let _ = seq.beat("Modulator")
+    seq.seek(bloodshot.ms(TFINAL))
+    let _ = seq.beat("Parameters")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<Intro4Rig> {
+        title: "DC Lecture 4 - S1 Intro"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: Intro4Rig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l4/s1_sfx.wav"
+                let voice = "/tmp/opencode/tts/l4/s1_intro_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L4 S1: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l4/s1_sfx.wav"
+            let voice = "/tmp/opencode/tts/l4/s1_intro_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L4 S1: ${e.detail}"); 1u8 }
+        }
+    }
+}

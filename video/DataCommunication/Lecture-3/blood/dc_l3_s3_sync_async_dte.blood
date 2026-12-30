@@ -1,0 +1,237 @@
+/// Data Communication - Lecture 3, Section 3: Sync, Async, DTE and DCE.
+namespace bloodshot.dc_l3_s3_sync_async_dte
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 44000
+priv const VOICE_START_MS: u64 = 350
+priv const TQ: u64 = 450
+priv const TSYNC: u64 = 6950
+priv const TASYNC: u64 = 16950
+priv const TEXS: u64 = 30820
+priv const TEXA: u64 = 31420
+priv const TDTE: u64 = 30800
+priv const TDCE: u64 = 36650
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn draw_sketches(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // Sync: shared clock line above a block frame (preamble / data / postamble)
+    let a1 = fade(t, TSYNC + 420, 500)
+    if a1 > 0.01 {
+        let cst = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(CYAN, 0.85 * a1), caps: 1u32 }
+        let cells: u64 = 14
+        let cw: f32 = 27.5
+        for k in 0..cells {
+            let x0 = 60.0 + k.to_f32() * cw
+            let hi = k % 2 == 0
+            let y = if hi { 320.0 } else { 328.0 }
+            let yp = if k == 0 { y } else if (k - 1) % 2 == 0 { 320.0 } else { 328.0 }
+            if k > 0 && yp != y {
+                sk.line(ui.canvas.Pt.new(x0, yp), ui.canvas.Pt.new(x0, y), cst)
+            }
+            sk.line(ui.canvas.Pt.new(x0, y), ui.canvas.Pt.new(x0 + cw, y), cst)
+        }
+        // frame bar
+        let fst = ui.canvas.StrokeStyle { width: 1.6, ink: bloodshot.with_alpha(AMBER, 0.85 * a1), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(70.0, 350.0), ui.canvas.Pt.new(446.0, 350.0), fst)
+        // preamble / postamble blocks
+        let pst = ui.canvas.StrokeStyle { width: 6.0, ink: bloodshot.with_alpha(AMBER, 0.7 * a1), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(72.0, 350.0), ui.canvas.Pt.new(92.0, 350.0), pst)
+        sk.line(ui.canvas.Pt.new(424.0, 350.0), ui.canvas.Pt.new(444.0, 350.0), pst)
+        // travelling block highlight
+        let cyc = (bloodshot.secs(t) * 0.4) - std.f32.floor(bloodshot.secs(t) * 0.4)
+        sk.pulse(ui.canvas.Pt.new(100.0, 350.0), ui.canvas.Pt.new(258.0, 350.0), ui.canvas.Pt.new(416.0, 350.0),
+            if cyc > 0.2 { cyc - 0.2 } else { 0.0 }, cyc, 24.0,
+            ui.canvas.StrokeStyle { width: 2.4, ink: bloodshot.with_alpha(TEAL, 0.9 * a1) })
+    }
+
+    // Async: idle high, start bit low, 8 data bits, stop high (LSB first)
+    let a2 = fade(t, TASYNC + 420, 500)
+    if a2 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(AMBER, 0.9 * a2), caps: 1u32 }
+        let bits: [f32; 10] = [0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0, 1.0]
+        let cw: f32 = 39.0
+        for b in 0..10 {
+            let x0 = 510.0 + b.to_f32() * cw
+            let y: f32 = if bits[b] > 0.5 { 340.0 } else { 360.0 }
+            if b > 0 {
+                let py: f32 = if bits[b - 1] > 0.5 { 340.0 } else { 360.0 }
+                if py != y {
+                    sk.line(ui.canvas.Pt.new(x0, py), ui.canvas.Pt.new(x0, y), st)
+                }
+            }
+            sk.line(ui.canvas.Pt.new(x0, y), ui.canvas.Pt.new(x0 + cw, y), st)
+        }
+        // start-bit marker (RED) and stop-bit marker (TEAL)
+        let sst = ui.canvas.StrokeStyle { width: 5.0, ink: bloodshot.with_alpha(RED, 0.75 * a2), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(512.0, 366.0), ui.canvas.Pt.new(546.0, 366.0), sst)
+        let tst = ui.canvas.StrokeStyle { width: 5.0, ink: bloodshot.with_alpha(TEAL, 0.75 * a2), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(863.0, 332.0), ui.canvas.Pt.new(897.0, 332.0), tst)
+    }
+
+    v.canvas("l3_s3_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct SyncAsyncRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for SyncAsyncRig {
+    fn draw(r: SyncAsyncRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 3 / 10",
+                "Synchronous, Asynchronous, DTE & DCE", 3u64, 10u64)
+
+            // Question banner
+            let uq = ease(t, TQ, 560)
+            bloodshot.dc_kit.draw_card(mut v, "q_card", 40.0, 116.0, 880.0, 64.0, uq, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "q_t", "THE PROBLEM BOTH SOLVE",
+                58.0, 124.0, 11.0, ui.FACE_BOLD, CYAN, t, TQ + 80, 440, 5.0, 280.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "q_1",
+                "how does the receiver know when each bit period begins and ends?",
+                58.0, 148.0, 11.5, ui.FACE_REGULAR, BODY, t, TQ + 180, 460, 4.0, 840.0)
+
+            // Sync card
+            let us = ease(t, TSYNC, 560)
+            bloodshot.dc_kit.draw_card(mut v, "sync_card", 40.0, 190.0, 430.0, 190.0, us, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sync_t", "SYNCHRONOUS",
+                58.0, 200.0, 13.0, ui.FACE_BOLD, CYAN, t, TSYNC + 80, 440, 6.0, 220.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sync_1", "shares a clock line",
+                58.0, 228.0, 10.5, ui.FACE_REGULAR, BODY, t, TSYNC + 180, 440, 4.0, 300.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sync_2", "preamble + postamble per block",
+                58.0, 246.0, 10.5, ui.FACE_REGULAR, BODY, t, TSYNC + 1200, 440, 4.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sync_3", "under 5% overhead",
+                58.0, 264.0, 10.5, ui.FACE_BOLD, TEAL, t, TSYNC + 3200, 440, 4.0, 300.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sync_4", "faster — but costs more",
+                58.0, 284.0, 10.5, ui.FACE_BOLD, AMBER, t, TSYNC + 5600, 440, 4.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sync_5", "in this course: SPI",
+                58.0, 304.0, 10.0, ui.FACE_BOLD, CYAN, t, TEXS, 440, 4.0, 280.0)
+
+            // Async card
+            let ua = ease(t, TASYNC, 560)
+            bloodshot.dc_kit.draw_card(mut v, "async_card", 490.0, 190.0, 430.0, 190.0, ua, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "async_t", "ASYNCHRONOUS",
+                508.0, 200.0, 13.0, ui.FACE_BOLD, AMBER, t, TASYNC + 80, 440, 6.0, 240.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "async_1", "re-syncs on every character",
+                508.0, 228.0, 10.5, ui.FACE_REGULAR, BODY, t, TASYNC + 180, 440, 4.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "async_2", "start bit + stop bits per character",
+                508.0, 246.0, 10.5, ui.FACE_REGULAR, BODY, t, TASYNC + 1600, 440, 4.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "async_3", "wastes 20–30% of bandwidth",
+                508.0, 264.0, 10.5, ui.FACE_BOLD, RED, t, TASYNC + 3800, 440, 4.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "async_4", "simple and cheap",
+                508.0, 284.0, 10.5, ui.FACE_BOLD, TEAL, t, TASYNC + 5400, 440, 4.0, 300.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "async_5", "in this course: SCI · UART",
+                508.0, 304.0, 10.0, ui.FACE_BOLD, AMBER, t, TEXA, 440, 4.0, 300.0)
+
+            // Roles row
+            let ud = ease(t, TDTE, 560)
+            bloodshot.dc_kit.draw_card(mut v, "dte_card", 40.0, 392.0, 430.0, 96.0, ud, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dte_t", "DTE — DATA TERMINAL EQUIPMENT",
+                58.0, 400.0, 10.5, ui.FACE_BOLD, TEAL, t, TDTE + 80, 440, 5.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dte_1", "generates or uses the data",
+                58.0, 424.0, 10.5, ui.FACE_REGULAR, BODY, t, TDTE + 180, 440, 4.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dte_2", "PC · microcontroller",
+                58.0, 446.0, 10.0, ui.FACE_REGULAR, MUTED, t, TDTE + 600, 440, 4.0, 300.0)
+
+            let uc = ease(t, TDCE, 560)
+            bloodshot.dc_kit.draw_card(mut v, "dce_card", 490.0, 392.0, 430.0, 96.0, uc, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dce_t", "DCE — DATA COMMUNICATION EQUIPMENT",
+                508.0, 400.0, 10.5, ui.FACE_BOLD, VIOLET, t, TDCE + 80, 440, 5.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dce_1", "provides the link between DTEs",
+                508.0, 424.0, 10.5, ui.FACE_REGULAR, BODY, t, TDCE + 180, 440, 4.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dce_2", "modem · USB-to-serial converter",
+                508.0, 446.0, 10.0, ui.FACE_REGULAR, MUTED, t, TDCE + 600, 440, 4.0, 380.0)
+
+            draw_sketches(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<SyncAsyncRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("One problem")
+    seq.seek(bloodshot.ms(TSYNC))
+    let _ = seq.beat("Synchronous")
+    seq.seek(bloodshot.ms(TASYNC))
+    let _ = seq.beat("Asynchronous")
+    seq.seek(bloodshot.ms(TDTE))
+    let _ = seq.beat("DTE")
+    seq.seek(bloodshot.ms(TDCE))
+    let _ = seq.beat("DCE")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<SyncAsyncRig> {
+        title: "DC Lecture 3 - S3 Sync, Async, DTE and DCE"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: SyncAsyncRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l3/s3_sfx.wav"
+                let voice = "/tmp/opencode/tts/l3/s3_sync_async_dte_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L3 S3: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l3/s3_sfx.wav"
+            let voice = "/tmp/opencode/tts/l3/s3_sync_async_dte_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L3 S3: ${e.detail}"); 1u8 }
+        }
+    }
+}

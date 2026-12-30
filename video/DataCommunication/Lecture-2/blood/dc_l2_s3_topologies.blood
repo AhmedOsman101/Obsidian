@@ -1,0 +1,249 @@
+/// Data Communication - Lecture 2, Section 3: Physical Topologies.
+namespace bloodshot.dc_l2_s3_topologies
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+priv const FREG: u8 = bloodshot.dc_kit.FACE_REG
+priv const FBOLD: u8 = bloodshot.dc_kit.FACE_BOLD
+
+// Exact l2_v2 sentence starts: [350, 8598, 19672, 35450, 40498]
+priv const DUR_MS: u64 = 52000
+priv const VOICE_START_MS: u64 = 350
+priv const TBUS: u64 = 8598
+priv const TRING: u64 = 19672
+priv const TSTAR: u64 = 35450
+priv const TSTAR2: u64 = 40498
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn card_x(c: u64) -> f32 {
+    let xs: [f32; 3] = [40.0, 339.0, 638.0]
+    xs[c]
+}
+
+priv fn circle_pts(cx: f32, cy: f32, r: f32, a: f32) -> ui.canvas.Pt {
+    ui.canvas.Pt.new(cx + std.f32.cos(a) * r, cy + std.f32.sin(a) * r)
+}
+
+priv fn draw_diagrams(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // BUS — centered vertically cleanly below subtitle (y=238..289)
+    let ab = fade(t, TBUS + 320, 460)
+    if ab > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(CYAN, 0.92 * ab), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(66.0, 282.0), ui.canvas.Pt.new(296.0, 282.0), st)
+        sk.line(ui.canvas.Pt.new(66.0, 275.0), ui.canvas.Pt.new(66.0, 289.0), st)
+        sk.line(ui.canvas.Pt.new(296.0, 275.0), ui.canvas.Pt.new(296.0, 289.0), st)
+        let xs: [f32; 4] = [88.0, 150.0, 212.0, 274.0]
+        for k in 0..4 {
+            sk.line(ui.canvas.Pt.new(xs[k], 282.0), ui.canvas.Pt.new(xs[k], 254.0), st)
+            sk.arc(ui.canvas.Pt.new(xs[k], 246.0), 8.0, 0.0, 6.283185, st)
+        }
+        let cyc = (bloodshot.secs(t) * 0.42) - std.f32.floor(bloodshot.secs(t) * 0.42)
+        let pst = ui.canvas.StrokeStyle { width: 3.0, ink: bloodshot.with_alpha(CYAN, 0.95 * ab) }
+        sk.pulse(ui.canvas.Pt.new(66.0, 282.0), ui.canvas.Pt.new(181.0, 282.0), ui.canvas.Pt.new(296.0, 282.0),
+            if cyc > 0.16 { cyc - 0.16 } else { 0.0 }, cyc, 22.0, pst)
+    }
+
+    // RING — centered at (480, 268), r=48 -> top=213 (27pt below subtitle!), bottom=323
+    let ar = fade(t, TRING + 320, 460)
+    if ar > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(AMBER, 0.9 * ar), caps: 1u32 }
+        let cx: f32 = 480.0
+        let cy: f32 = 268.0
+        let rr: f32 = 48.0
+        for seg in 0..4 {
+            let a0 = -1.5707963 + seg.to_f32() * 1.5707963
+            let a1 = a0 + 1.5707963
+            for i in 0..10 {
+                let u0 = i.to_f32() / 10.0
+                let u1 = (i + 1).to_f32() / 10.0
+                let p0 = circle_pts(cx, cy, rr, a0 + u0 * (a1 - a0))
+                let p1 = circle_pts(cx, cy, rr, a0 + u1 * (a1 - a0))
+                sk.line(p0, p1, st)
+            }
+        }
+        for k in 0..4 {
+            let a = -0.7853982 + k.to_f32() * 1.5707963
+            let p = circle_pts(cx, cy, rr, a)
+            sk.arc(p, 7.0, 0.0, 6.283185, st)
+        }
+        let ta = bloodshot.secs(t) * 1.7
+        let tp = circle_pts(cx, cy, rr, ta)
+        sk.arc(tp, 4.2, 0.0, 6.283185,
+            ui.canvas.StrokeStyle { width: 3.4, ink: bloodshot.with_alpha(TEAL, 0.95 * ar) })
+    }
+
+    // STAR — hub at (779, 268), leaves at y=228..308 (35pt below subtitle!)
+    let ast = fade(t, TSTAR + 320, 460)
+    if ast > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(TEAL, 0.88 * ast), caps: 1u32 }
+        let hx: f32 = 779.0
+        let hy: f32 = 268.0
+        let lx: [f32; 4] = [704.0, 704.0, 854.0, 854.0]
+        let ly: [f32; 4] = [228.0, 308.0, 228.0, 308.0]
+        let cyc = (bloodshot.secs(t) * 0.8) - std.f32.floor(bloodshot.secs(t) * 0.8)
+        let raw = (cyc * 4.0).to_u64()
+        let active = if raw > 3u64 { 3u64 } else { raw }
+        for k in 0..4 {
+            let line_st = if k == active {
+                ui.canvas.StrokeStyle { width: 2.6, ink: bloodshot.with_alpha(TEAL, 0.98 * ast), caps: 1u32 }
+            } else {
+                st
+            }
+            sk.line(ui.canvas.Pt.new(hx, hy), ui.canvas.Pt.new(lx[k], ly[k]), line_st)
+            sk.arc(ui.canvas.Pt.new(lx[k], ly[k]), 7.5, 0.0, 6.283185, st)
+        }
+        sk.arc(ui.canvas.Pt.new(hx, hy), 13.0, 0.0, 6.283185,
+            ui.canvas.StrokeStyle { width: 2.6, ink: bloodshot.with_alpha(CYAN, 0.95 * ast) })
+        sk.arc(ui.canvas.Pt.new(hx, hy), 5.0, 0.0, 6.283185,
+            ui.canvas.StrokeStyle { width: 2.4, ink: bloodshot.with_alpha(CYAN, 0.95 * ast) })
+    }
+
+    v.canvas("l2_s3_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct TopoRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for TopoRig {
+    fn draw(r: TopoRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 2", "SECTION 3 / 10",
+                "Physical Topologies", 3u64, 10u64)
+
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "intro",
+                "The layout of nodes — it sets the network type, cabling and media",
+                40.0, 112.0, 10.8, FREG, MUTED, t, 420, 520, 6.0, 860.0)
+
+            let xt: [u64; 3] = [TBUS, TRING, TSTAR]
+            let names: [str; 3] = ["BUS", "RING", "STAR"]
+            let subs: [str; 3] = [
+                "every node on one cable",
+                "each node to two neighbours",
+                "every node to a central hub",
+            ]
+            let cols: [ui.Color; 3] = [CYAN, AMBER, TEAL]
+            let bullets: [[str; 3]; 3] = [
+                ["+ cheap, easy to extend", "− congestion grows with traffic", "− backbone: single point of failure"],
+                ["· token passing grants transmit", "+ handles volume, isolates faults", "− more cable & equipment"],
+                ["+ most popular, easy to scale", "+ cable fault hits ≤ 2 nodes", "− the hub: single point of failure"],
+            ]
+            let bcols: [[ui.Color; 3]; 3] = [
+                [TEAL, RED, RED],
+                [BODY, TEAL, RED],
+                [TEAL, TEAL, RED],
+            ]
+
+            for i in 0..3 {
+                let x = card_x(i)
+                let u = ease(t, xt[i], 560)
+                bloodshot.dc_kit.draw_card(mut v, "tc_$i", x, 134.0, 282.0, 354.0, u, cols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "tn_$i", names[i],
+                    x + 18.0, 148.0, 17.0, FBOLD, cols[i], t, xt[i] + 80, 440, 8.0, 150.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "tsub_$i", subs[i],
+                    x + 18.0, 174.0, 10.2, FREG, MUTED, t, xt[i] + 160, 440, 5.0, 250.0)
+
+                let da = fade(t, xt[i] + 260, 420)
+                if da > 0.01 {
+                    let _ = bloodshot.draw_panel_spec(mut v, "dv_$i", ui.Rect.new(x + 18.0, 344.0, 246.0, 1.0),
+                        bloodshot.PanelSpec { radius: 0.5, fill: bloodshot.with_alpha(cols[i], 0.22 * da) })
+                }
+
+                let bt: u64 = if i == 2 { TSTAR2 } else { xt[i] + 300 }
+                for k in 0..3 {
+                    bloodshot.dc_kit.rise_text(mut v, mut stage, "tb_${i}_$k", bullets[i][k],
+                        x + 18.0, 366.0 + k.to_f32() * 32.0, 10.5, FREG, bcols[i][k],
+                        t, bt + k * 260, 440, 6.0, 248.0)
+                }
+            }
+            draw_diagrams(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<TopoRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Topology")
+    seq.seek(bloodshot.ms(TBUS))
+    let _ = seq.beat("Bus")
+    seq.seek(bloodshot.ms(TRING))
+    let _ = seq.beat("Ring")
+    seq.seek(bloodshot.ms(TSTAR))
+    let _ = seq.beat("Star")
+    seq.seek(bloodshot.ms(TSTAR2))
+    let _ = seq.beat("Star pros")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<TopoRig> {
+        title: "DC Lecture 2 - S3 Topologies"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: TopoRig { pad: 0.0 }
+        auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l2_v2/s3_sfx.wav"
+                let voice = "/tmp/opencode/tts/l2_v2/s3_topologies_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L2 S3: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l2_v2/s3_sfx.wav"
+            let voice = "/tmp/opencode/tts/l2_v2/s3_topologies_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L2 S3: ${e.detail}"); 1u8 }
+        }
+    }
+}

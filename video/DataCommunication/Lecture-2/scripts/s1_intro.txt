@@ -1,0 +1,1 @@
+Welcome to Data Communication, Lecture Two. In this lesson we look at where the field is heading, network types and physical topologies, why a signal exists, analog versus digital signals, transmission terminology, periodic signals and the frequency domain, impairments, and channel capacity.

@@ -1,0 +1,309 @@
+/// Data Communication - Lecture 2, Section 5: Analog vs Digital Signals.
+namespace bloodshot.dc_l2_s5_analog_digital
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 62400
+priv const VOICE_START_MS: u64 = 350
+priv const T_ANALOG: u64 = 450
+priv const T_DIG: u64 = 17035
+priv const T_NOTFREE: u64 = 26413
+priv const T_REG: u64 = 34472
+priv const T_ADE: u64 = 37920
+priv const T_DDE: u64 = 46453
+priv const T_WHY: u64 = 55642
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn draw_top_sketches(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // Analog continuous sine (card 1)
+    let aa = fade(t, T_ANALOG + 420, 500)
+    if aa > 0.01 {
+        let ax = ui.canvas.StrokeStyle { width: 1.0, ink: bloodshot.with_alpha(MUTED, 0.3 * aa) }
+        sk.line(ui.canvas.Pt.new(58.0, 196.0), ui.canvas.Pt.new(452.0, 196.0), ax)
+        let phase = bloodshot.secs(t) * 2.0
+        let st = ui.canvas.StrokeStyle { width: 2.6, ink: bloodshot.with_alpha(CYAN, 0.95 * aa), caps: 1u32 }
+        let n: u64 = 48
+        for i in 0..n {
+            let u0 = i.to_f32() / n.to_f32()
+            let u1 = (i + 1).to_f32() / n.to_f32()
+            let x0 = 58.0 + u0 * 394.0
+            let x1 = 58.0 + u1 * 394.0
+            let y0 = 196.0 - std.f32.sin(u0 * 15.0 - phase) * 11.0
+            let y1 = 196.0 - std.f32.sin(u1 * 15.0 - phase) * 11.0
+            sk.line(ui.canvas.Pt.new(x0, y0), ui.canvas.Pt.new(x1, y1), st)
+        }
+    }
+
+    // Digital square wave (card 2)
+    let ad = fade(t, T_DIG + 420, 500)
+    if ad > 0.01 {
+        let ax = ui.canvas.StrokeStyle { width: 1.0, ink: bloodshot.with_alpha(MUTED, 0.3 * ad) }
+        sk.line(ui.canvas.Pt.new(508.0, 196.0), ui.canvas.Pt.new(902.0, 196.0), ax)
+        let bits: [f32; 8] = [1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0]
+        let bw: f32 = 384.0 / 8.0
+        let st = ui.canvas.StrokeStyle { width: 2.6, ink: bloodshot.with_alpha(AMBER, 0.95 * ad), caps: 1u32 }
+        for b in 0..8 {
+            let bx = 520.0 + b.to_f32() * bw
+            let by: f32 = if bits[b] > 0.5 { 187.0 } else { 205.0 }
+            if b > 0 {
+                let py: f32 = if bits[b - 1] > 0.5 { 187.0 } else { 205.0 }
+                if py != by {
+                    sk.line(ui.canvas.Pt.new(bx, py), ui.canvas.Pt.new(bx, by), st)
+                }
+            }
+            sk.line(ui.canvas.Pt.new(bx, by), ui.canvas.Pt.new(bx + bw, by), st)
+        }
+    }
+
+    v.canvas("l2_s5_top", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+priv fn draw_chain_sketches(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // Analog chain: clean wave -> amp -> noisy wave
+    let ac = fade(t, T_REG + 320, 500)
+    if ac > 0.01 {
+        let phase = bloodshot.secs(t) * 2.0
+        let st = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(CYAN, 0.92 * ac), caps: 1u32 }
+        let n: u64 = 24
+        for i in 0..n {
+            let u0 = i.to_f32() / n.to_f32()
+            let u1 = (i + 1).to_f32() / n.to_f32()
+            let x0 = 520.0 + u0 * 74.0
+            let x1 = 520.0 + u1 * 74.0
+            let y0 = 352.0 - std.f32.sin(u0 * 12.0 - phase) * 10.0
+            let y1 = 352.0 - std.f32.sin(u1 * 12.0 - phase) * 10.0
+            sk.line(ui.canvas.Pt.new(x0, y0), ui.canvas.Pt.new(x1, y1), st)
+        }
+        // amplifier triangle
+        let tri = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(MUTED, 0.85 * ac), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(608.0, 338.0), ui.canvas.Pt.new(608.0, 366.0), tri)
+        sk.line(ui.canvas.Pt.new(608.0, 338.0), ui.canvas.Pt.new(640.0, 352.0), tri)
+        sk.line(ui.canvas.Pt.new(640.0, 352.0), ui.canvas.Pt.new(608.0, 366.0), tri)
+        // noisy wave (signal + noise)
+        let ns = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(RED, 0.9 * ac), caps: 1u32 }
+        for i in 0..n {
+            let u0 = i.to_f32() / n.to_f32()
+            let u1 = (i + 1).to_f32() / n.to_f32()
+            let x0 = 652.0 + u0 * 140.0
+            let x1 = 652.0 + u1 * 140.0
+            let j0 = std.f32.sin(u0 * 96.0) * 2.2 + std.f32.sin(u0 * 57.0) * 1.6
+            let j1 = std.f32.sin(u1 * 96.0) * 2.2 + std.f32.sin(u1 * 57.0) * 1.6
+            let y0 = 352.0 - std.f32.sin(u0 * 12.0 - phase) * 8.0 + j0
+            let y1 = 352.0 - std.f32.sin(u1 * 12.0 - phase) * 8.0 + j1
+            sk.line(ui.canvas.Pt.new(x0, y0), ui.canvas.Pt.new(x1, y1), ns)
+        }
+        let ar = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(MUTED, 0.75 * ac), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(800.0, 352.0), ui.canvas.Pt.new(846.0, 352.0), ar)
+        sk.arrow_head(ui.canvas.Pt.new(846.0, 352.0), 0.0, 6.0, 1.8, bloodshot.with_alpha(MUTED, 0.85 * ac), ac)
+    }
+
+    // Digital chain: noisy wave -> regen box -> clean square
+    let dd = fade(t, T_REG + 620, 500)
+    if dd > 0.01 {
+        let ns = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(RED, 0.88 * dd), caps: 1u32 }
+        let bits: [f32; 6] = [1.0, 0.0, 1.0, 1.0, 0.0, 1.0]
+        let bw: f32 = 74.0 / 6.0
+        for b in 0..6 {
+            let bx = 520.0 + b.to_f32() * bw
+            let by: f32 = if bits[b] > 0.5 { 438.0 } else { 456.0 }
+            if b > 0 {
+                let py: f32 = if bits[b - 1] > 0.5 { 438.0 } else { 456.0 }
+                if py != by {
+                    sk.line(ui.canvas.Pt.new(bx, py), ui.canvas.Pt.new(bx, by), ns)
+                }
+            }
+            sk.line(ui.canvas.Pt.new(bx, by), ui.canvas.Pt.new(bx + bw, by), ns)
+        }
+        // regen box
+        let bx0: f32 = 610.0
+        let bx1: f32 = 656.0
+        let rs = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(TEAL, 0.92 * dd), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(bx0, 434.0), ui.canvas.Pt.new(bx1, 434.0), rs)
+        sk.line(ui.canvas.Pt.new(bx1, 434.0), ui.canvas.Pt.new(bx1, 460.0), rs)
+        sk.line(ui.canvas.Pt.new(bx1, 460.0), ui.canvas.Pt.new(bx0, 460.0), rs)
+        sk.line(ui.canvas.Pt.new(bx0, 460.0), ui.canvas.Pt.new(bx0, 434.0), rs)
+        // clean square after regen
+        let cs = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(TEAL, 0.95 * dd), caps: 1u32 }
+        for b in 0..6 {
+            let bx = 670.0 + b.to_f32() * 20.0
+            let by: f32 = if bits[b] > 0.5 { 438.0 } else { 456.0 }
+            if b > 0 {
+                let py: f32 = if bits[b - 1] > 0.5 { 438.0 } else { 456.0 }
+                if py != by {
+                    sk.line(ui.canvas.Pt.new(bx, py), ui.canvas.Pt.new(bx, by), cs)
+                }
+            }
+            sk.line(ui.canvas.Pt.new(bx, by), ui.canvas.Pt.new(bx + 20.0, by), cs)
+        }
+        let ar = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(MUTED, 0.75 * dd), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(800.0, 447.0), ui.canvas.Pt.new(846.0, 447.0), ar)
+        sk.arrow_head(ui.canvas.Pt.new(846.0, 447.0), 0.0, 6.0, 1.8, bloodshot.with_alpha(MUTED, 0.85 * dd), dd)
+    }
+
+    v.canvas("l2_s5_chain", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct AnalogDigitalRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for AnalogDigitalRig {
+    fn draw(r: AnalogDigitalRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 2", "SECTION 5 / 10",
+                "Analog vs Digital Signals", 5u64, 10u64)
+
+            // Analog card
+            let ua = ease(t, T_ANALOG, 560)
+            bloodshot.dc_kit.draw_card(mut v, "an_card", 40.0, 122.0, 430.0, 118.0, ua, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "an_t", "ANALOG",
+                58.0, 132.0, 17.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T_ANALOG + 80, 440, 8.0, 200.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "an_s1", "varies continuously and smoothly",
+                58.0, 154.0, 10.5, bloodshot.dc_kit.FACE_REG, BODY, t, T_ANALOG + 180, 440, 5.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "an_s2", "any value in a range — never jumps",
+                58.0, 170.0, 10.0, bloodshot.dc_kit.FACE_REG, MUTED, t, T_ANALOG + 260, 440, 5.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "an_c", "sound · temperature · light are naturally continuous",
+                58.0, 220.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, 8787, 440, 4.0, 400.0)
+
+            // Digital card
+            let ud = ease(t, T_DIG, 560)
+            bloodshot.dc_kit.draw_card(mut v, "dg_card", 490.0, 122.0, 430.0, 118.0, ud, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dg_t", "DIGITAL",
+                508.0, 132.0, 17.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T_DIG + 80, 440, 8.0, 200.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dg_s1", "a limited set of discrete values",
+                508.0, 154.0, 10.5, bloodshot.dc_kit.FACE_REG, BODY, t, T_DIG + 180, 440, 5.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dg_s2", "high = 1, low = 0 — switches abruptly",
+                508.0, 170.0, 10.0, bloodshot.dc_kit.FACE_REG, MUTED, t, T_DIG + 260, 440, 5.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dg_c", "clean levels, abrupt edges",
+                508.0, 220.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, 20538, 440, 4.0, 300.0)
+
+            // Banner: not error-free + why digital won
+            let ub = ease(t, T_NOTFREE, 560)
+            bloodshot.dc_kit.draw_card(mut v, "nf_card", 40.0, 250.0, 880.0, 50.0, ub, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "nf_l1",
+                "DIGITAL IS NOT ERROR-FREE — but errors are far easier to detect and correct",
+                58.0, 258.0, 10.5, bloodshot.dc_kit.FACE_BOLD, RED, t, T_NOTFREE + 100, 440, 4.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "nf_l2",
+                "So telephony, broadcasting and new systems moved to digital",
+                58.0, 276.0, 10.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T_WHY, 440, 4.0, 840.0)
+
+            // Analog link card
+            let uc = ease(t, T_REG, 560)
+            bloodshot.dc_kit.draw_card(mut v, "alink", 40.0, 310.0, 880.0, 84.0, uc, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "al_t", "ANALOG LINK",
+                58.0, 320.0, 12.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T_REG + 80, 420, 5.0, 200.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "al_1", "repeater amplifies signal and noise together",
+                58.0, 340.0, 10.5, bloodshot.dc_kit.FACE_REG, BODY, t, T_ADE + 100, 440, 4.0, 420.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "al_2", "quality only worsens",
+                58.0, 358.0, 10.0, bloodshot.dc_kit.FACE_BOLD, RED, t, T_ADE + 500, 440, 4.0, 300.0)
+
+            // Digital link card
+            let ud2 = ease(t, T_REG + 200, 560)
+            bloodshot.dc_kit.draw_card(mut v, "dlink", 40.0, 402.0, 880.0, 84.0, ud2, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl_t", "DIGITAL LINK",
+                58.0, 412.0, 12.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T_REG + 280, 420, 5.0, 200.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl_1", "repeater decides 1 or 0, regenerates a clean copy",
+                58.0, 432.0, 10.5, bloodshot.dc_kit.FACE_REG, BODY, t, T_DDE + 100, 440, 4.0, 420.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl_2", "noise does not accumulate",
+                58.0, 450.0, 10.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T_DDE + 520, 440, 4.0, 300.0)
+
+            draw_top_sketches(mut v, t)
+            draw_chain_sketches(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<AnalogDigitalRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Analog")
+    seq.seek(bloodshot.ms(T_DIG))
+    let _ = seq.beat("Digital")
+    seq.seek(bloodshot.ms(T_NOTFREE))
+    let _ = seq.beat("Not free")
+    seq.seek(bloodshot.ms(T_REG))
+    let _ = seq.beat("Regeneration")
+    seq.seek(bloodshot.ms(T_ADE))
+    let _ = seq.beat("Analog link")
+    seq.seek(bloodshot.ms(T_DDE))
+    let _ = seq.beat("Digital link")
+    seq.seek(bloodshot.ms(T_WHY))
+    let _ = seq.beat("Why digital")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<AnalogDigitalRig> {
+        title: "DC Lecture 2 - S5 Analog vs Digital"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: AnalogDigitalRig { pad: 0.0 }
+        auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l2_v2/s5_sfx.wav"
+                let voice = "/tmp/opencode/tts/l2_v2/s5_analog_digital_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L2 S5: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l2_v2/s5_sfx.wav"
+            let voice = "/tmp/opencode/tts/l2_v2/s5_analog_digital_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L2 S5: ${e.detail}"); 1u8 }
+        }
+    }
+}

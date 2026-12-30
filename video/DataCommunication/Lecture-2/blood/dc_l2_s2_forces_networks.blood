@@ -1,0 +1,291 @@
+/// Data Communication - Lecture 2, Section 2: Forces, Networks & the Internet.
+namespace bloodshot.dc_l2_s2_forces_networks
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const FREG: u8 = bloodshot.dc_kit.FACE_REG
+priv const FBOLD: u8 = bloodshot.dc_kit.FACE_BOLD
+priv const FMONO: u8 = bloodshot.dc_kit.FACE_MONO_BOLD
+
+// Exact l2_v2 sentence starts: [350, 4083, 14872, 24061, 32309, 41876, 53609]
+priv const DUR_MS: u64 = 59900
+priv const VOICE_START_MS: u64 = 350
+priv const TF1: u64 = 4083
+priv const TF2: u64 = 14872
+priv const TF3: u64 = 24061
+priv const TFEED: u64 = 32309
+priv const TSCOPES: u64 = 41876
+priv const TINET: u64 = 53609
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn card_x(c: u64) -> f32 {
+    let xs: [f32; 3] = [40.0, 339.0, 638.0]
+    xs[c]
+}
+
+priv fn draw_sketches(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // Card 2: low-latency animated pulse bar beside video glyph
+    let a2 = fade(t, TF2 + 320, 460)
+    if a2 > 0.01 {
+        let cyc = (bloodshot.secs(t) * 0.7) - std.f32.floor(bloodshot.secs(t) * 0.7)
+        let bg = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(MUTED, 0.25 * a2), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(430.0, 224.0), ui.canvas.Pt.new(576.0, 224.0), bg)
+        let pulse = ui.canvas.StrokeStyle { width: 2.8, ink: bloodshot.with_alpha(AMBER, 0.92 * a2), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(430.0, 224.0), ui.canvas.Pt.new(430.0 + 146.0 * (0.25 + 0.7 * cyc), 224.0), pulse)
+    }
+
+    // Card 3: fibre optical pulse + stepped encoding bars (fixed x stepping)
+    let a3 = fade(t, TF3 + 320, 460)
+    if a3 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(VIOLET, 0.55 * a3), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(664.0, 220.0), ui.canvas.Pt.new(782.0, 220.0), st)
+        let cyc = (bloodshot.secs(t) * 0.55) - std.f32.floor(bloodshot.secs(t) * 0.55)
+        let pst = ui.canvas.StrokeStyle { width: 3.0, ink: bloodshot.with_alpha(VIOLET, 0.95 * a3) }
+        sk.pulse(ui.canvas.Pt.new(664.0, 220.0), ui.canvas.Pt.new(723.0, 220.0), ui.canvas.Pt.new(782.0, 220.0),
+            if cyc > 0.18 { cyc - 0.18 } else { 0.0 }, cyc, 28.0, pst)
+        let bs = ui.canvas.StrokeStyle { width: 2.4, ink: bloodshot.with_alpha(AMBER, 0.9 * a3), caps: 1u32 }
+        for k in 0..4 {
+            let bh = 7.0 + k.to_f32() * 5.0
+            let bx = 860.0 + k.to_f32() * 7.5
+            sk.line(ui.canvas.Pt.new(bx, 230.0), ui.canvas.Pt.new(bx, 230.0 - bh), bs)
+        }
+    }
+
+    // Feedback strip arrows: pills at x=60, 238, 416 (w=146, y=268..292)
+    let af = fade(t, TFEED + 360, 460)
+    if af > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(MUTED, 0.78 * af), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(208.0, 280.0), ui.canvas.Pt.new(234.0, 280.0), st)
+        sk.arrow_head(ui.canvas.Pt.new(234.0, 280.0), 0.0, 5.5, 1.8, bloodshot.with_alpha(MUTED, 0.88 * af), af)
+        sk.line(ui.canvas.Pt.new(386.0, 280.0), ui.canvas.Pt.new(412.0, 280.0), st)
+        sk.arrow_head(ui.canvas.Pt.new(412.0, 280.0), 0.0, 5.5, 1.8, bloodshot.with_alpha(MUTED, 0.88 * af), af)
+        // Return loop strictly inside strip (y=293..305) from TRAFFIC center to TECHNOLOGY center
+        let back_u = fade(t, TFEED + 850, 460)
+        if back_u > 0.01 {
+            let bst = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(CYAN, 0.85 * back_u), caps: 1u32 }
+            sk.line(ui.canvas.Pt.new(489.0, 293.0), ui.canvas.Pt.new(489.0, 304.0), bst)
+            sk.line(ui.canvas.Pt.new(489.0, 304.0), ui.canvas.Pt.new(133.0, 304.0), bst)
+            sk.line(ui.canvas.Pt.new(133.0, 304.0), ui.canvas.Pt.new(133.0, 296.0), bst)
+            sk.arrow_head(ui.canvas.Pt.new(133.0, 293.0), -1.5707963, 5.5, 1.8, bloodshot.with_alpha(CYAN, 0.92 * back_u), back_u)
+        }
+    }
+
+    // Internet arrow
+    let ai = fade(t, TINET + 420, 460)
+    if ai > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(MUTED, 0.8 * ai), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(190.0, 462.0), ui.canvas.Pt.new(242.0, 462.0), st)
+        sk.arrow_head(ui.canvas.Pt.new(242.0, 462.0), 0.0, 7.0, 2.2, bloodshot.with_alpha(MUTED, 0.88 * ai), ai)
+    }
+
+    v.canvas("l2_s2_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct ForcesRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for ForcesRig {
+    fn draw(r: ForcesRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 2", "SECTION 2 / 10",
+                "What Drives Data Communication", 2u64, 10u64)
+
+            // Row 1: three forces
+            let ft: [u64; 3] = [TF1, TF2, TF3]
+            let flabels: [str; 3] = ["TRAFFIC GROWTH", "NEW SERVICES", "ADVANCES IN TECH"]
+            let fd1: [str; 3] = [
+                "More people, more devices online",
+                "HD video calling: more bits, low latency",
+                "Fibre optics, 5G and better encoding",
+            ]
+            let fd2: [str; 3] = [
+                "phone  ·  laptop  ·  smart TV  ·  IoT",
+                "Far more data per second than voice",
+                "These make carrying the traffic possible",
+            ]
+            let fcols: [ui.Color; 3] = [CYAN, AMBER, VIOLET]
+
+            for i in 0..3 {
+                let x = card_x(i)
+                let u = ease(t, ft[i], 560)
+                bloodshot.dc_kit.draw_card(mut v, "fc_$i", x, 118.0, 282.0, 134.0, u, fcols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "fl_$i", flabels[i],
+                    x + 16.0, 130.0, 12.0, FBOLD, fcols[i], t, ft[i] + 80, 440, 8.0, 250.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "fd1_$i", fd1[i],
+                    x + 16.0, 152.0, 10.5, FREG, BODY, t, ft[i] + 180, 440, 6.0, 250.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "fd2_$i", fd2[i],
+                    x + 16.0, 169.0, 9.8, FREG, MUTED, t, ft[i] + 240, 440, 6.0, 250.0)
+            }
+
+            // Nerd Font device & tech glyphs (Inter Nerd Font Propo PUA)
+            bloodshot.dc_kit.rise_glyph(mut v, mut stage, "g_ph", "󰄜", 86.0, 220.0, 26.0, CYAN, t, TF1 + 320, 440)
+            bloodshot.dc_kit.rise_glyph(mut v, mut stage, "g_lp", "󰌢", 146.0, 220.0, 28.0, CYAN, t, TF1 + 380, 440)
+            bloodshot.dc_kit.rise_glyph(mut v, mut stage, "g_tv", "󰔂", 212.0, 220.0, 28.0, CYAN, t, TF1 + 440, 440)
+            bloodshot.dc_kit.rise_glyph(mut v, mut stage, "g_io", "󰀃", 274.0, 220.0, 27.0, TEAL, t, TF1 + 500, 440)
+
+            bloodshot.dc_kit.rise_glyph(mut v, mut stage, "g_vd", "󰯜", 386.0, 220.0, 30.0, AMBER, t, TF2 + 320, 440)
+            bloodshot.dc_kit.rise_glyph(mut v, mut stage, "g_5g", "󰩯", 822.0, 220.0, 28.0, TEAL, t, TF3 + 380, 440)
+
+            // Feedback strip: pills on left, caption cleanly on right (zero overlap!)
+            let uf = ease(t, TFEED, 560)
+            bloodshot.dc_kit.draw_card(mut v, "feed", 40.0, 262.0, 880.0, 50.0, uf, TEAL)
+            let pills: [str; 3] = ["TECHNOLOGY", "SERVICES", "TRAFFIC"]
+            let px: [f32; 3] = [60.0, 238.0, 416.0]
+            let pa = fade(t, TFEED + 180, 440)
+            for i in 0..3 {
+                if pa > 0.01 {
+                    let _ = bloodshot.draw_panel_spec(mut v, "fp_$i", ui.Rect.new(px[i], 268.0, 146.0, 24.0),
+                        bloodshot.PanelSpec {
+                            radius: 7.0
+                            fill: bloodshot.with_alpha(TEAL, 0.16 * pa)
+                            border: bloodshot.with_alpha(TEAL, 0.52 * pa)
+                            border_w: 1.0
+                        })
+                }
+                let tw = bloodshot.text_w(pills[i], 10.0, FBOLD)
+                bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "fp_t_$i", pills[i],
+                    px[i] + (146.0 - tw) * 0.5, 273.0, 10.0, FBOLD, bloodshot.with_alpha(TEAL, pa), tw + 4.0)
+            }
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "feed_cap", "Each force feeds the next — and loops back",
+                596.0, 278.0, 10.2, FREG, BODY, t, TFEED + 480, 420, 4.0, 306.0)
+
+            // Row 3: three scopes — Nerd Font icons strictly inside each card!
+            let us = TSCOPES
+            let slabs: [str; 3] = ["LAN", "WAN", "WIRELESS"]
+            let sd: [str; 3] = ["covers a single building", "city to city, country to country", "uses radio propagation"]
+            let scols: [ui.Color; 3] = [CYAN, AMBER, VIOLET]
+            let sglyphs: [str; 3] = ["󰦑", "󰖈", "󰖩"]
+            for i in 0..3 {
+                let x = card_x(i)
+                let t0 = us + i * 1600
+                let u = ease(t, t0, 560)
+                bloodshot.dc_kit.draw_card(mut v, "sc_$i", x, 322.0, 282.0, 96.0, u, scols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "sl_$i", slabs[i],
+                    x + 16.0, 336.0, 14.5, FBOLD, scols[i], t, t0 + 80, 440, 8.0, 170.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "sd_$i", sd[i],
+                    x + 16.0, 364.0, 10.2, FREG, BODY, t, t0 + 180, 440, 6.0, 184.0)
+                bloodshot.dc_kit.rise_glyph(mut v, mut stage, "sg_$i", sglyphs[i],
+                    x + 240.0, 370.0, 34.0, scols[i], t, t0 + 280, 460)
+            }
+
+            // Internet banner
+            let ui_ = ease(t, TINET, 560)
+            bloodshot.dc_kit.draw_card(mut v, "inet", 40.0, 430.0, 880.0, 58.0, ui_, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "in_lbl", "EVOLVED FROM",
+                58.0, 438.0, 9.2, FBOLD, MUTED, t, TINET + 80, 420, 4.0, 120.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "in_arpa", "ARPANET",
+                60.0, 454.0, 17.5, FBOLD, INK, t, TINET + 160, 460, 8.0, 130.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "in_net", "Internet",
+                258.0, 454.0, 17.5, FBOLD, INK, t, TINET + 280, 460, 8.0, 120.0)
+            let pa2 = fade(t, TINET + 380, 440)
+            if pa2 > 0.01 {
+                let _ = bloodshot.draw_panel_spec(mut v, "in_tcp_pill", ui.Rect.new(444.0, 444.0, 260.0, 30.0),
+                    bloodshot.PanelSpec {
+                        radius: 9.0
+                        fill: bloodshot.with_alpha(TEAL, 0.16 * pa2)
+                        border: bloodshot.with_alpha(TEAL, 0.5 * pa2)
+                        border_w: 1.0
+                    })
+            }
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "in_tcp", "FOUNDATION: TCP/IP",
+                474.0, 452.0, 11.0, FMONO, bloodshot.with_alpha(TEAL, pa2), 210.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "in_tcp2", "protocol suite of the Internet",
+                724.0, 453.0, 10.0, FREG, MUTED, t, TINET + 460, 440, 4.0, 180.0)
+
+            draw_sketches(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<ForcesRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Forces")
+    seq.seek(bloodshot.ms(TF1))
+    let _ = seq.beat("Traffic")
+    seq.seek(bloodshot.ms(TF2))
+    let _ = seq.beat("Services")
+    seq.seek(bloodshot.ms(TF3))
+    let _ = seq.beat("Technology")
+    seq.seek(bloodshot.ms(TFEED))
+    let _ = seq.beat("Feedback")
+    seq.seek(bloodshot.ms(TSCOPES))
+    let _ = seq.beat("Scopes")
+    seq.seek(bloodshot.ms(TINET))
+    let _ = seq.beat("Internet")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<ForcesRig> {
+        title: "DC Lecture 2 - S2 Forces & Networks"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: ForcesRig { pad: 0.0 }
+        auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l2_v2/s2_sfx.wav"
+                let voice = "/tmp/opencode/tts/l2_v2/s2_forces_networks_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L2 S2: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l2_v2/s2_sfx.wav"
+            let voice = "/tmp/opencode/tts/l2_v2/s2_forces_networks_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L2 S2: ${e.detail}"); 1u8 }
+        }
+    }
+}

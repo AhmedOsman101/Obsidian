@@ -1,0 +1,154 @@
+/// Data Communication - Lecture 7, Section 5: Packet Switching (Datagram and Virtual Circuit).
+namespace bloodshot.dc_l7_s5_packet
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 49600
+priv const VOICE_START_MS: u64 = 350
+priv const T0: u64 = 450
+priv const T1: u64 = 5250
+priv const T2: u64 = 12150
+priv const T3: u64 = 18950
+priv const T4: u64 = 25350
+priv const T5: u64 = 33350
+priv const T6: u64 = 40900
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+@derive(Copy)
+pub struct L7S5Rig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for L7S5Rig {
+    fn draw(r: L7S5Rig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 5 / 9",
+                "Packet Switching: Datagram and Virtual Circuit", 5u64, 9u64)
+
+            // Packet structure & store-and-forward banner
+            let u0 = ease(t, T0, 560)
+            bloodshot.dc_kit.draw_card(mut v, "pk", 40.0, 112.0, 880.0, 96.0, u0, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "pkt", "PACKET SWITCHING — DESIGNED FOR DATA (NOT VOICE)",
+                58.0, 122.0, 10.5, ui.FACE_BOLD, CYAN, t, T0 + 80, 400, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "pk1", "long message split into packets: [ HEADER: addr / routing  |  USER DATA ]",
+                58.0, 148.0, 9.5, ui.FACE_BOLD, AMBER, t, T1, 400, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "pk2", "STORE-AND-FORWARD: node receives WHOLE packet → buffers → forwards (never partial)",
+                58.0, 174.0, 9.5, ui.FACE_REGULAR, BODY, t, T2, 400, 3.0, 840.0)
+
+            // Pros / Cons cards
+            let u3 = ease(t, T3, 560)
+            bloodshot.dc_kit.draw_card(mut v, "pro", 40.0, 220.0, 430.0, 122.0, u3, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "prt", "ADVANTAGES", 58.0, 232.0, 10.5, ui.FACE_BOLD, TEAL, t, T3 + 80, 400, 3.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "pr1", "• line shared by many → better efficiency", 58.0, 260.0, 9.5, ui.FACE_REGULAR, BODY, t, T3 + 300, 380, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "pr2", "• data rates adjusted per device", 58.0, 282.0, 9.5, ui.FACE_REGULAR, BODY, t, T3 + 900, 380, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "pr3", "• prioritization of high-priority packets", 58.0, 304.0, 9.5, ui.FACE_REGULAR, BODY, t, T3 + 1500, 380, 2.0, 390.0)
+
+            let u4 = ease(t, T4, 560)
+            bloodshot.dc_kit.draw_card(mut v, "con", 490.0, 220.0, 430.0, 122.0, u4, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cnt", "DISADVANTAGES", 508.0, 232.0, 10.5, ui.FACE_BOLD, RED, t, T4 + 80, 400, 3.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cn1", "• transmission delay in buffers & processing", 508.0, 260.0, 9.5, ui.FACE_REGULAR, BODY, t, T4 + 300, 380, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cn2", "• variable delay → jitter", 508.0, 282.0, 9.5, ui.FACE_REGULAR, BODY, t, T4 + 900, 380, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cn3", "• overhead for address & status headers", 508.0, 304.0, 9.5, ui.FACE_REGULAR, BODY, t, T4 + 1500, 380, 2.0, 390.0)
+
+            // Two techniques: Datagram vs Virtual Circuit
+            let u5 = ease(t, T5, 560)
+            bloodshot.dc_kit.draw_card(mut v, "dg", 40.0, 356.0, 430.0, 134.0, u5, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dgt", "DATAGRAM", 58.0, 368.0, 11.5, ui.FACE_BOLD, AMBER, t, T5 + 80, 400, 3.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dg1", "every packet routed INDEPENDENTLY", 58.0, 396.0, 9.5, ui.FACE_BOLD, BODY, t, T5 + 300, 380, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dg2", "no setup phase required", 58.0, 418.0, 9.5, ui.FACE_REGULAR, MUTED, t, T5 + 900, 380, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dg3", "packets may arrive OUT OF ORDER", 58.0, 442.0, 9.5, ui.FACE_BOLD, RED, t, T5 + 1500, 380, 2.0, 390.0)
+
+            let u6 = ease(t, T6, 560)
+            bloodshot.dc_kit.draw_card(mut v, "vc", 490.0, 356.0, 430.0, 134.0, u6, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "vct", "VIRTUAL CIRCUIT", 508.0, 368.0, 11.5, ui.FACE_BOLD, VIOLET, t, T6 + 80, 400, 3.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "vc1", "ONE preplanned route before sending", 508.0, 396.0, 9.5, ui.FACE_BOLD, BODY, t, T6 + 300, 380, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "vc2", "every packet follows the same path", 508.0, 418.0, 9.5, ui.FACE_REGULAR, MUTED, t, T6 + 900, 380, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "vc3", "arrives IN ORDER (costs a setup phase)", 508.0, 442.0, 9.5, ui.FACE_BOLD, TEAL, t, T6 + 1500, 380, 2.0, 390.0)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L7S5Rig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Packet switching")
+    seq.seek(bloodshot.ms(T1))
+    let _ = seq.beat("Header")
+    seq.seek(bloodshot.ms(T2))
+    let _ = seq.beat("Store and forward")
+    seq.seek(bloodshot.ms(T3))
+    let _ = seq.beat("Advantages")
+    seq.seek(bloodshot.ms(T4))
+    let _ = seq.beat("Disadvantages")
+    seq.seek(bloodshot.ms(T5))
+    let _ = seq.beat("Datagram")
+    seq.seek(bloodshot.ms(T6))
+    let _ = seq.beat("Virtual circuit")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<L7S5Rig> {
+        title: "DC Lecture 7 - S5 Packet Switching"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: L7S5Rig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l7/s5_sfx.wav"
+                let voice = "/tmp/opencode/tts/l7/s5_packet_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L7 S5: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l7/s5_sfx.wav"
+            let voice = "/tmp/opencode/tts/l7/s5_packet_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L7 S5: ${e.detail}"); 1u8 }
+        }
+    }
+}

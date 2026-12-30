@@ -1,0 +1,1 @@
+Welcome to Data Communication, Lecture Three: Serial Communication Interfaces. Lectures one and two gave the abstract model: five elements, bandwidth, impairments, capacity. Now we see how real devices talk: SPI, SCI and UART, RS-232, and RS-485, each one answer to the same question, trading off speed, distance, wiring cost, and device count.

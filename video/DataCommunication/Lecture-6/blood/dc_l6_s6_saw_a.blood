@@ -1,0 +1,177 @@
+/// Data Communication - Lecture 6, Section 6: Stop-and-wait, link bit length, and utilization.
+namespace bloodshot.dc_l6_s6_saw_a
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 105300
+priv const VOICE_START_MS: u64 = 350
+priv const T0: u64 = 450
+priv const T1: u64 = 4100
+priv const T2: u64 = 17350
+priv const T3: u64 = 22800
+priv const T4: u64 = 32800
+priv const T5: u64 = 51750
+priv const T6: u64 = 66550
+priv const T7: u64 = 69450
+priv const T8: u64 = 90050
+priv const T9: u64 = 98200
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+@derive(Copy)
+pub struct L6S6Rig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for L6S6Rig {
+    fn draw(r: L6S6Rig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 6 / 10",
+                "Stop-and-Wait, Parameter a, and Utilization", 6u64, 10u64)
+
+            // Stop-and-wait rule
+            let u0 = ease(t, T0, 560)
+            bloodshot.dc_kit.draw_card(mut v, "sw", 40.0, 112.0, 880.0, 54.0, u0, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "swt",
+                "STOP-AND-WAIT: send 1 frame -> wait for ACK -> then send next frame (withhold ACK to stop flow)",
+                58.0, 122.0, 9.5, ui.FACE_BOLD, CYAN, t, T1, 420, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "swb",
+                "Only ONE frame ever in transit — wastes capacity when propagation time >> transmission time.",
+                58.0, 142.0, 9.5, ui.FACE_REGULAR, BODY, t, T1 + 800, 420, 3.0, 840.0)
+
+            // Three core formulas
+            let ft: [u64; 3] = [T2, T4, T6]
+            let fnm: [str; 3] = ["LINK BIT LENGTH", "NORMALIZED DELAY", "UTILIZATION"]
+            let ff: [str; 3] = ["B = R × (d / v)", "a = B / L = t_prop / t_frame", "U = 1 / (1 + 2a)"]
+            let fd: [str; 3] = ["bits in flight at any instant", "a < 1: fine · a > 1: link idle", "fraction of link actually used"]
+            let fc: [ui.Color; 3] = [TEAL, AMBER, RED]
+            for i in 0..3 {
+                let x = 40.0 + i.to_f32() * 300.0
+                let u = ease(t, ft[i], 540)
+                bloodshot.dc_kit.draw_card(mut v, "fm_$i", x, 176.0, 280.0, 92.0, u, fc[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "fn_$i", fnm[i],
+                    x + 14.0, 186.0, 10.0, ui.FACE_BOLD, fc[i], t, ft[i] + 80, 400, 3.0, 252.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "ff_$i", ff[i],
+                    x + 14.0, 212.0, 11.5, ui.FACE_BOLD, BODY, t, ft[i] + 220, 400, 3.0, 252.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "fd_$i", fd[i],
+                    x + 14.0, 244.0, 9.0, ui.FACE_REGULAR, MUTED, t, ft[i] + 380, 400, 3.0, 252.0)
+            }
+
+            // Worked examples table
+            let u4 = ease(t, T3, 560)
+            bloodshot.dc_kit.draw_card(mut v, "ex", 40.0, 278.0, 880.0, 162.0, u4, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "eh0", "LINK EXAMPLE (STALLINGS)", 58.0, 288.0, 9.0, ui.FACE_BOLD, MUTED, t, T3 + 80, 380, 2.0, 290.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "eh1", "B (bits)", 360.0, 288.0, 9.0, ui.FACE_BOLD, TEAL, t, T3 + 80, 380, 2.0, 120.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "eh2", "a", 495.0, 288.0, 9.0, ui.FACE_BOLD, AMBER, t, T3 + 80, 380, 2.0, 110.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "eh3", "U = 1/(1+2a)", 620.0, 288.0, 9.0, ui.FACE_BOLD, RED, t, T3 + 80, 380, 2.0, 270.0)
+
+            let et: [u64; 4] = [T3 + 240, T5, T7, T8]
+            let el: [str; 4] = ["200 m fiber, 1 Gbps, L=8000 b",
+                                "Satellite, 1 Mbps, 36 000 km, L=8000 b",
+                                "ATM WAN, 155.52 Mbps, 1000 km, L=424 b",
+                                "Modem, 56 kbps, 5000 km, L=1000 b"]
+            let eb: [str; 4] = ["1 000", "240 000", "—", "1 400"]
+            let ea: [str; 4] = ["0.125", "30", "~1 850", "1.4"]
+            let eu: [str; 4] = ["≈ 80% (fine)", "≈ 1.6% (idle ~30×)", "0.00027  (0.027%!)", "≈ 0.26  (26%)"]
+            let ec: [ui.Color; 4] = [TEAL, AMBER, RED, CYAN]
+            for i in 0..4 {
+                let y = 318.0 + i.to_f32() * 29.0
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "el_$i", el[i], 58.0, y, 9.5, ui.FACE_BOLD, BODY, t, et[i], 400, 3.0, 292.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "eb_$i", eb[i], 360.0, y, 9.5, ui.FACE_REGULAR, TEAL, t, et[i] + 180, 400, 3.0, 125.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "ea_$i", ea[i], 495.0, y, 9.5, ui.FACE_BOLD, AMBER, t, et[i] + 280, 400, 3.0, 115.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "eu_$i", eu[i], 620.0, y, 9.5, ui.FACE_BOLD, ec[i], t, et[i] + 380, 400, 3.0, 280.0)
+            }
+
+            // Note strip
+            let u9 = ease(t, T9, 560)
+            bloodshot.dc_kit.draw_card(mut v, "nt", 40.0, 450.0, 880.0, 42.0, u9, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "nt1",
+                "DISTANCE DRIVES INEFFICIENCY, NOT JUST SPEED — 56 kbps over 1000 m gives a = 2.8×10⁻⁴ and U ≈ 1.0",
+                58.0, 464.0, 9.5, ui.FACE_BOLD, TEAL, t, T9 + 100, 420, 3.0, 840.0)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L6S6Rig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Stop-and-wait")
+    seq.seek(bloodshot.ms(T2))
+    let _ = seq.beat("Bit length")
+    seq.seek(bloodshot.ms(T4))
+    let _ = seq.beat("Parameter a")
+    seq.seek(bloodshot.ms(T5))
+    let _ = seq.beat("Satellite")
+    seq.seek(bloodshot.ms(T6))
+    let _ = seq.beat("Utilization")
+    seq.seek(bloodshot.ms(T7))
+    let _ = seq.beat("ATM example")
+    seq.seek(bloodshot.ms(T8))
+    let _ = seq.beat("Modem example")
+    seq.seek(bloodshot.ms(T9))
+    let _ = seq.beat("Distance note")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+    bloodshot.Scene<L6S6Rig> {
+        title: "DC Lecture 6 - S6 Stop-and-Wait and a"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: L6S6Rig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l6/s6_sfx.wav"
+                let voice = "/tmp/opencode/tts/l6/s6_saw_a_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L6 S6: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l6/s6_sfx.wav"
+            let voice = "/tmp/opencode/tts/l6/s6_saw_a_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L6 S6: ${e.detail}"); 1u8 }
+        }
+    }
+}

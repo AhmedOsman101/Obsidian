@@ -1,0 +1,209 @@
+/// Data Communication - Lecture 5, Section 3: Two-dimensional parity check.
+namespace bloodshot.dc_l5_s3_2d
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 32500
+priv const VOICE_START_MS: u64 = 350
+priv const T0: u64 = 450
+priv const TARR: u64 = 2100
+priv const TCOST: u64 = 12050
+priv const TFIX: u64 = 15100
+priv const TRECT: u64 = 25400
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn draw_grid(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+    let a = fade(t, TARR + 500, 460)
+    if a > 0.01 {
+        let box_st = ui.canvas.StrokeStyle { width: 1.4, ink: bloodshot.with_alpha(CYAN, 0.55 * a) }
+        let p_st = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(AMBER, 0.85 * a) }
+        // 4x4 grid of data cells + parity row/col
+        for r in 0..5 {
+            for c in 0..5 {
+                let x = 70.0 + c.to_f32() * 52.0
+                let y = 166.0 + r.to_f32() * 44.0
+                let is_p = r == 4 || c == 4
+                let st = if is_p { p_st } else { box_st }
+                sk.line(ui.canvas.Pt.new(x, y), ui.canvas.Pt.new(x + 44.0, y), st)
+                sk.line(ui.canvas.Pt.new(x, y + 36.0), ui.canvas.Pt.new(x + 44.0, y + 36.0), st)
+                sk.line(ui.canvas.Pt.new(x, y), ui.canvas.Pt.new(x, y + 36.0), st)
+                sk.line(ui.canvas.Pt.new(x + 44.0, y), ui.canvas.Pt.new(x + 44.0, y + 36.0), st)
+            }
+        }
+    }
+    // highlight single bit error at (1, 2)
+    let af = fade(t, TFIX + 400, 460)
+    if af > 0.01 {
+        let hi = ui.canvas.StrokeStyle { width: 2.6, ink: bloodshot.with_alpha(RED, 0.95 * af) }
+        let bx = 70.0 + 2.0 * 52.0
+        let by = 166.0 + 1.0 * 44.0
+        sk.line(ui.canvas.Pt.new(bx, by), ui.canvas.Pt.new(bx + 44.0, by), hi)
+        sk.line(ui.canvas.Pt.new(bx, by + 36.0), ui.canvas.Pt.new(bx + 44.0, by + 36.0), hi)
+        sk.line(ui.canvas.Pt.new(bx, by), ui.canvas.Pt.new(bx, by + 36.0), hi)
+        sk.line(ui.canvas.Pt.new(bx + 44.0, by), ui.canvas.Pt.new(bx + 44.0, by + 36.0), hi)
+        // failing row/col parity markers
+        sk.arc(ui.canvas.Pt.new(70.0 + 4.0 * 52.0 + 22.0, by + 18.0), 16.0, 0.0, 6.283185, hi)
+        sk.arc(ui.canvas.Pt.new(bx + 22.0, 166.0 + 4.0 * 44.0 + 18.0), 16.0, 0.0, 6.283185, hi)
+    }
+    v.canvas("l5_s3_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct Parity2dRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for Parity2dRig {
+    fn draw(r: Parity2dRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 5", "SECTION 3 / 10",
+                "Two-Dimensional Parity Check", 3u64, 10u64)
+
+            // Left: matrix card
+            let ua = ease(t, T0, 560)
+            bloodshot.dc_kit.draw_card(mut v, "mat", 40.0, 112.0, 340.0, 310.0, ua, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "mt", "i × j ARRAY + ROW / COL PARITY",
+                58.0, 122.0, 10.5, ui.FACE_BOLD, CYAN, t, T0 + 80, 420, 4.0, 300.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ml", "cyan: data bits   ·   amber: r_i, c_j, overall",
+                58.0, 142.0, 8.5, ui.FACE_REGULAR, MUTED, t, TARR + 200, 420, 2.0, 300.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "merr", "X",
+                188.0, 218.0, 14.0, ui.FACE_BOLD, RED, t, TFIX + 400, 420, 2.0, 30.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "mr", "r",
+                292.0, 219.0, 11.0, ui.FACE_BOLD, AMBER, t, TARR + 600, 420, 2.0, 30.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "mc", "c",
+                189.0, 351.0, 11.0, ui.FACE_BOLD, AMBER, t, TARR + 600, 420, 2.0, 30.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "mall", "P",
+                293.0, 351.0, 11.0, ui.FACE_BOLD, VIOLET, t, TARR + 800, 420, 2.0, 30.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "mcap",
+                "1 failing row + 1 failing col -> intersection",
+                58.0, 394.0, 9.0, ui.FACE_BOLD, RED, t, TFIX + 800, 420, 2.0, 304.0)
+
+            // Right: formula + properties
+            let uc = ease(t, TCOST, 560)
+            bloodshot.dc_kit.draw_card(mut v, "cost", 400.0, 112.0, 520.0, 92.0, uc, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ct", "PARITY BIT COUNT",
+                418.0, 122.0, 11.0, ui.FACE_BOLD, AMBER, t, TCOST + 80, 420, 4.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c1", "i + j + 1   parity bits",
+                418.0, 148.0, 14.0, ui.FACE_BOLD, CYAN, t, TCOST + 260, 440, 5.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c2", "even parity on each row r_i, each col c_j, plus overall bit",
+                418.0, 178.0, 9.5, ui.FACE_REGULAR, BODY, t, TCOST + 600, 420, 3.0, 480.0)
+
+            let uf = ease(t, TFIX, 560)
+            bloodshot.dc_kit.draw_card(mut v, "fix", 400.0, 216.0, 520.0, 102.0, uf, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ft", "SINGLE-BIT ERROR: DETECTS AND CORRECTS",
+                418.0, 226.0, 11.0, ui.FACE_BOLD, TEAL, t, TFIX + 80, 420, 4.0, 480.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "f1",
+                "exactly one row check and one column check fail",
+                418.0, 254.0, 10.0, ui.FACE_REGULAR, BODY, t, TFIX + 260, 420, 3.0, 480.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "f2",
+                "their intersection uniquely identifies the bad bit -> flip it back",
+                418.0, 278.0, 10.0, ui.FACE_BOLD, TEAL, t, TFIX + 1200, 420, 3.0, 480.0)
+
+            let ur = ease(t, TRECT, 560)
+            bloodshot.dc_kit.draw_card(mut v, "rc", 400.0, 330.0, 520.0, 92.0, ur, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rt", "UNDETECTED PATTERN",
+                418.0, 340.0, 11.0, ui.FACE_BOLD, RED, t, TRECT + 80, 420, 4.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "r1",
+                "patterns that leave every row and column even slip through",
+                418.0, 366.0, 9.5, ui.FACE_REGULAR, BODY, t, TRECT + 280, 420, 3.0, 480.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "r2",
+                "example: four flipped bits at the corners of a rectangle",
+                418.0, 388.0, 9.5, ui.FACE_BOLD, AMBER, t, TRECT + 900, 420, 3.0, 480.0)
+
+            // Bottom strip
+            let ub = ease(t, TRECT + 800, 560)
+            bloodshot.dc_kit.draw_card(mut v, "bt", 40.0, 436.0, 880.0, 56.0, ub, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "b1",
+                "2D parity is the only detection code in this lecture that corrects an error — and only a single bit",
+                58.0, 456.0, 10.5, ui.FACE_BOLD, VIOLET, t, TRECT + 900, 440, 4.0, 840.0)
+
+            draw_grid(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<Parity2dRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("2D Parity")
+    seq.seek(bloodshot.ms(TARR))
+    let _ = seq.beat("Matrix")
+    seq.seek(bloodshot.ms(TCOST))
+    let _ = seq.beat("Cost")
+    seq.seek(bloodshot.ms(TFIX))
+    let _ = seq.beat("Correct")
+    seq.seek(bloodshot.ms(TRECT))
+    let _ = seq.beat("Rectangle")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<Parity2dRig> {
+        title: "DC Lecture 5 - S3 2D Parity"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: Parity2dRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l5/s3_sfx.wav"
+                let voice = "/tmp/opencode/tts/l5/s3_2d_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L5 S3: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l5/s3_sfx.wav"
+            let voice = "/tmp/opencode/tts/l5/s3_2d_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L5 S3: ${e.detail}"); 1u8 }
+        }
+    }
+}

@@ -1,0 +1,259 @@
+/// Data Communication - Lecture 3, Section 4: SPI.
+namespace bloodshot.dc_l3_s4_spi
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 50400
+priv const VOICE_START_MS: u64 = 350
+priv const TINTRO: u64 = 450
+priv const T1: u64 = 8250
+priv const T2: u64 = 10600
+priv const T3: u64 = 13600
+priv const T4: u64 = 17100
+priv const TFULL: u64 = 20250
+priv const TTAG: u64 = 24150
+priv const TSS2: u64 = 37150
+priv const TNO: u64 = 40150
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn hline(mut sk: bloodshot.Sketch, x0: f32, x1: f32, y: f32, st: ui.canvas.StrokeStyle) {
+    sk.line(ui.canvas.Pt.new(x0, y), ui.canvas.Pt.new(x1, y), st)
+}
+
+priv fn vline(mut sk: bloodshot.Sketch, x: f32, y0: f32, y1: f32, st: ui.canvas.StrokeStyle) {
+    sk.line(ui.canvas.Pt.new(x, y0), ui.canvas.Pt.new(x, y1), st)
+}
+
+priv fn draw_trace(mut sk: bloodshot.Sketch, bits: [f32; 8], x0: f32, cell: f32, yhi: f32, ylo: f32, st: ui.canvas.StrokeStyle) {
+    for b in 0..8 {
+        let x = x0 + b.to_f32() * cell
+        let y: f32 = if bits[b] > 0.5 { yhi } else { ylo }
+        if b > 0 {
+            let py: f32 = if bits[b - 1] > 0.5 { yhi } else { ylo }
+            if py != y {
+                vline(mut sk, x, py, y, st)
+            }
+        }
+        hline(mut sk, x, x + cell, y, st)
+    }
+    let last: f32 = if bits[7] > 0.5 { yhi } else { ylo }
+    hline(mut sk, x0 + 8.0 * cell, x0 + 8.0 * cell + 40.0, last, st)
+}
+
+priv fn draw_diagram(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+    let a = fade(t, TFULL + 380, 500)
+    if a > 0.01 {
+        let x0: f32 = 200.0
+        let cell: f32 = 80.0
+        let x1: f32 = 900.0
+
+        // SS: idle high, drops low for the transfer
+        let sst = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(AMBER, 0.92 * a), caps: 1u32 }
+        hline(mut sk, 140.0, 184.0, 344.0, sst)
+        vline(mut sk, 184.0, 344.0, 356.0, sst)
+        hline(mut sk, 184.0, 856.0, 356.0, sst)
+        vline(mut sk, 856.0, 356.0, 344.0, sst)
+        hline(mut sk, 856.0, x1, 344.0, sst)
+
+        // SCLK: 8 pulses
+        let cst = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(CYAN, 0.92 * a), caps: 1u32 }
+        hline(mut sk, 140.0, x0, 378.0, cst)
+        for b in 0..8 {
+            let px = x0 + b.to_f32() * cell
+            vline(mut sk, px, 378.0, 366.0, cst)
+            hline(mut sk, px, px + 34.0, 366.0, cst)
+            vline(mut sk, px + 34.0, 366.0, 378.0, cst)
+            hline(mut sk, px + 34.0, px + cell, 378.0, cst)
+        }
+        hline(mut sk, x0 + 8.0 * cell, x1, 378.0, cst)
+
+        // MOSI and MISO bit streams
+        let mosi: [f32; 8] = [1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0]
+        let miso: [f32; 8] = [0.0, 1.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0]
+        let ost = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(TEAL, 0.9 * a), caps: 1u32 }
+        draw_trace(mut sk, mosi, x0, cell, 388.0, 400.0, ost)
+        let ist = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(VIOLET, 0.9 * a), caps: 1u32 }
+        draw_trace(mut sk, miso, x0, cell, 408.0, 420.0, ist)
+
+        // moving cursor showing one bit out and one bit back on the same clock
+        let cyc = (bloodshot.secs(t) * 0.28) - std.f32.floor(bloodshot.secs(t) * 0.28)
+        let cx = x0 + cyc * (8.0 * cell)
+        let cur = ui.canvas.StrokeStyle { width: 1.6, ink: bloodshot.with_alpha(INK, 0.55 * a), caps: 1u32 }
+        vline(mut sk, cx, 336.0, 426.0, cur)
+        let dot = ui.canvas.StrokeStyle { width: 4.0, ink: bloodshot.with_alpha(TEAL, 0.95 * a), caps: 1u32 }
+        let bi = (cyc * 8.0).to_u64()
+        let bidx: u64 = if bi > 7u64 { 7u64 } else { bi }
+        let bcell = x0 + bidx.to_f32() * cell + 40.0
+        if mosi[bidx] > 0.5 {
+            hline(mut sk, bcell - 8.0, bcell + 8.0, 388.0, dot)
+        } else {
+            hline(mut sk, bcell - 8.0, bcell + 8.0, 400.0, dot)
+        }
+        if miso[bidx] > 0.5 {
+            hline(mut sk, bcell - 8.0, bcell + 8.0, 408.0, dot)
+        } else {
+            hline(mut sk, bcell - 8.0, bcell + 8.0, 420.0, dot)
+        }
+    }
+
+    v.canvas("l3_s4_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct SpiRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for SpiRig {
+    fn draw(r: SpiRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 4 / 10",
+                "SPI — Four Lines, Full Duplex", 4u64, 10u64)
+
+            // Intro banner
+            let ua = ease(t, TINTRO, 560)
+            bloodshot.dc_kit.draw_card(mut v, "spi_card", 40.0, 116.0, 880.0, 60.0, ua, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "spi_t", "SPI — SYNCHRONOUS PROTOCOL",
+                58.0, 124.0, 11.0, ui.FACE_BOLD, CYAN, t, TINTRO + 80, 440, 5.0, 340.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "spi_1",
+                "a master (usually a microcontroller) exchanges data with one or more slaves",
+                58.0, 146.0, 10.5, ui.FACE_REGULAR, BODY, t, TINTRO + 180, 460, 4.0, 840.0)
+
+            // Four line cards
+            let tt: [u64; 4] = [T1, T2, T3, T4]
+            let names: [str; 4] = ["SCLK", "MOSI", "MISO", "SS"]
+            let s1: [str; 4] = ["serial clock", "master out, slave in", "master in, slave out", "slave select"]
+            let s2: [str; 4] = ["driven by the master", "master -> slave", "slave -> master", "enables one slave"]
+            let cols: [ui.Color; 4] = [CYAN, TEAL, VIOLET, AMBER]
+            for i in 0..4 {
+                let x = 40.0 + i.to_f32() * 220.0
+                let u = ease(t, tt[i], 560)
+                bloodshot.dc_kit.draw_card(mut v, "ln_$i", x, 186.0, 210.0, 98.0, u, cols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "lnn_$i", names[i],
+                    x + 14.0, 194.0, 12.0, ui.FACE_BOLD, cols[i], t, tt[i] + 80, 440, 5.0, 120.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "ln1_$i", s1[i],
+                    x + 14.0, 220.0, 10.0, ui.FACE_REGULAR, BODY, t, tt[i] + 160, 440, 4.0, 186.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "ln2_$i", s2[i],
+                    x + 14.0, 238.0, 9.5, ui.FACE_REGULAR, MUTED, t, tt[i] + 240, 440, 4.0, 186.0)
+            }
+            // Tags
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tag_sclk", "one pulse per bit",
+                54.0, 260.0, 9.5, ui.FACE_BOLD, CYAN, t, TTAG, 440, 4.0, 180.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tag_mosi", "1 bit out per clock",
+                274.0, 260.0, 9.5, ui.FACE_BOLD, TEAL, t, TTAG, 440, 4.0, 180.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tag_miso", "1 bit in per clock",
+                494.0, 260.0, 9.5, ui.FACE_BOLD, VIOLET, t, TTAG, 440, 4.0, 180.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tag_ss", "one line per slave",
+                714.0, 260.0, 9.5, ui.FACE_BOLD, AMBER, t, TSS2, 440, 4.0, 180.0)
+
+            // Timing card
+            let ut = ease(t, TFULL, 560)
+            bloodshot.dc_kit.draw_card(mut v, "tm_card", 40.0, 292.0, 880.0, 138.0, ut, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tm_t", "THE TRANSFER — FULL DUPLEX",
+                58.0, 300.0, 11.0, ui.FACE_BOLD, TEAL, t, TFULL + 80, 440, 5.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tm_1",
+                "SS low · SCLK pulses · one bit out on MOSI and one bit back on MISO at the same time",
+                58.0, 320.0, 10.0, ui.FACE_REGULAR, BODY, t, TFULL + 180, 460, 4.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb_ss", "SS", 62.0, 336.0, 9.5, ui.FACE_BOLD, AMBER, t, TFULL + 500, 400, 3.0, 40.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb_sclk", "SCLK", 62.0, 360.0, 9.5, ui.FACE_BOLD, CYAN, t, TFULL + 500, 400, 3.0, 56.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb_mosi", "MOSI", 62.0, 382.0, 9.5, ui.FACE_BOLD, TEAL, t, TFULL + 500, 400, 3.0, 60.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb_miso", "MISO", 62.0, 404.0, 9.5, ui.FACE_BOLD, VIOLET, t, TFULL + 500, 400, 3.0, 60.0)
+
+            // No error handling strip
+            let un = ease(t, TNO, 560)
+            bloodshot.dc_kit.draw_card(mut v, "no_card", 40.0, 440.0, 880.0, 54.0, un, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "no_1",
+                "NO parity · NO acknowledgement · NO retry — fine only for short, clean, on-board links at high speed",
+                58.0, 458.0, 10.5, ui.FACE_REGULAR, BODY, t, TNO + 100, 460, 4.0, 840.0)
+
+            draw_diagram(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<SpiRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("SPI")
+    seq.seek(bloodshot.ms(T1))
+    let _ = seq.beat("SCLK")
+    seq.seek(bloodshot.ms(TFULL))
+    let _ = seq.beat("Full duplex transfer")
+    seq.seek(bloodshot.ms(TSS2))
+    let _ = seq.beat("One SS each")
+    seq.seek(bloodshot.ms(TNO))
+    let _ = seq.beat("No error handling")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<SpiRig> {
+        title: "DC Lecture 3 - S4 SPI"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: SpiRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l3/s4_sfx.wav"
+                let voice = "/tmp/opencode/tts/l3/s4_spi_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L3 S4: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l3/s4_sfx.wav"
+            let voice = "/tmp/opencode/tts/l3/s4_spi_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L3 S4: ${e.detail}"); 1u8 }
+        }
+    }
+}

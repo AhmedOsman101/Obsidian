@@ -1,0 +1,236 @@
+/// Data Communication - Lecture 4, Section 4: Level-based codes, NRZ-I and polar RZ.
+namespace bloodshot.dc_l4_s4_nrz
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+
+priv const DUR_MS: u64 = 45300
+priv const VOICE_START_MS: u64 = 350
+priv const T1: u64 = 450
+priv const T2: u64 = 10050
+priv const T3: u64 = 21000
+priv const T4: u64 = 29550
+priv const TSK1: u64 = 5200
+priv const TSK2: u64 = 12500
+priv const TSK3: u64 = 24000
+priv const TSK4: u64 = 33000
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn hline(mut sk: bloodshot.Sketch, x0: f32, x1: f32, y: f32, st: ui.canvas.StrokeStyle) {
+    sk.line(ui.canvas.Pt.new(x0, y), ui.canvas.Pt.new(x1, y), st)
+}
+
+priv fn vline(mut sk: bloodshot.Sketch, x: f32, y0: f32, y1: f32, st: ui.canvas.StrokeStyle) {
+    sk.line(ui.canvas.Pt.new(x, y0), ui.canvas.Pt.new(x, y1), st)
+}
+
+priv fn nrz_trace(mut sk: bloodshot.Sketch, high: [f32; 8], x0: f32, cell: f32, yhi: f32, ylo: f32, st: ui.canvas.StrokeStyle) {
+    for b in 0..8 {
+        let x = x0 + b.to_f32() * cell
+        let y: f32 = if high[b] > 0.5 { yhi } else { ylo }
+        if b > 0 {
+            let py: f32 = if high[b - 1] > 0.5 { yhi } else { ylo }
+            if py != y {
+                vline(mut sk, x, py, y, st)
+            }
+        }
+        hline(mut sk, x, x + cell, y, st)
+    }
+}
+
+priv fn rz_trace(mut sk: bloodshot.Sketch, lv: [f32; 16], x0: f32, cell: f32, yhi: f32, ymid: f32, ylo: f32, st: ui.canvas.StrokeStyle) {
+    for h in 0..16 {
+        let x = x0 + h.to_f32() * cell
+        let y: f32 = if lv[h] > 0.5 { yhi } else if lv[h] < -0.5 { ylo } else { ymid }
+        if h > 0 {
+            let py: f32 = if lv[h - 1] > 0.5 { yhi } else if lv[h - 1] < -0.5 { ylo } else { ymid }
+            if py != y {
+                vline(mut sk, x, py, y, st)
+            }
+        }
+        hline(mut sk, x, x + cell, y, st)
+    }
+}
+
+priv fn draw_waves(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // Unipolar NRZ: 1 0 1 1 0 0 1 0
+    let a1 = fade(t, TSK1, 460)
+    if a1 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(CYAN, 0.9 * a1), caps: 1u32 }
+        let hi: [f32; 8] = [1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0]
+        nrz_trace(mut sk, hi, 62.0, 48.0, 214.0, 248.0, st)
+    }
+
+    // NRZ-L 01001110 with 0=+V, 1=-V
+    let a2 = fade(t, TSK2, 460)
+    if a2 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(AMBER, 0.9 * a2), caps: 1u32 }
+        let hi: [f32; 8] = [1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+        nrz_trace(mut sk, hi, 512.0, 48.0, 214.0, 248.0, st)
+    }
+
+    // NRZ-I 01001110 start +V
+    let a3 = fade(t, TSK3, 460)
+    if a3 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(TEAL, 0.9 * a3), caps: 1u32 }
+        let hi: [f32; 8] = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0]
+        nrz_trace(mut sk, hi, 62.0, 48.0, 398.0, 432.0, st)
+    }
+
+    // Polar RZ 01001110
+    let a4 = fade(t, TSK4, 460)
+    if a4 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(VIOLET, 0.9 * a4), caps: 1u32 }
+        let lv: [f32; 16] = [-1.0, 0.0, 1.0, 0.0, -1.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0]
+        rz_trace(mut sk, lv, 512.0, 24.0, 398.0, 416.0, 434.0, st)
+    }
+
+    v.canvas("l4_s4_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct NrzRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for NrzRig {
+    fn draw(r: NrzRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 4 / 13",
+                "Unipolar NRZ, NRZ-L, NRZ-I, Polar RZ", 4u64, 13u64)
+
+            // Card 1: unipolar NRZ
+            let u1 = ease(t, T1, 560)
+            bloodshot.dc_kit.draw_card(mut v, "c1", 40.0, 112.0, 430.0, 176.0, u1, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c1t", "UNIPOLAR NRZ",
+                58.0, 120.0, 12.0, ui.FACE_BOLD, CYAN, t, T1 + 80, 420, 5.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c1a", "1 = +V   ·   0 = 0 V — held for the whole bit",
+                58.0, 146.0, 10.0, ui.FACE_REGULAR, BODY, t, T1 + 180, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c1b", "simple — but a large DC component",
+                58.0, 168.0, 9.5, ui.FACE_REGULAR, MUTED, t, 3600, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c1c", "zeros sit at zero volts · long runs give no edges",
+                58.0, 188.0, 9.5, ui.FACE_REGULAR, MUTED, t, TSK1 - 800, 420, 3.0, 392.0)
+
+            // Card 2: NRZ-L
+            let u2 = ease(t, T2, 560)
+            bloodshot.dc_kit.draw_card(mut v, "c2", 490.0, 112.0, 430.0, 176.0, u2, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c2t", "NRZ-L — READ THE ABSOLUTE LEVEL",
+                508.0, 120.0, 12.0, ui.FACE_BOLD, AMBER, t, T2 + 80, 420, 5.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c2a", "0 = +V   ·   1 = -V (this course, Stallings)",
+                508.0, 146.0, 10.0, ui.FACE_REGULAR, BODY, t, T2 + 180, 420, 3.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c2b", "01001110 starts high, the ones go negative",
+                508.0, 168.0, 9.5, ui.FACE_REGULAR, MUTED, t, T2 + 2200, 420, 3.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c2c", "trap: many texts use 1 = +V — always state it",
+                508.0, 188.0, 9.5, ui.FACE_BOLD, AMBER, t, T2 + 5200, 420, 3.0, 400.0)
+
+            // Card 3: NRZ-I
+            let u3 = ease(t, T3, 560)
+            bloodshot.dc_kit.draw_card(mut v, "c3", 40.0, 296.0, 430.0, 176.0, u3, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c3t", "NRZ-I — READ A CHANGE",
+                58.0, 304.0, 12.0, ui.FACE_BOLD, TEAL, t, T3 + 80, 420, 5.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c3a", "1: invert at the start of the bit   ·   0: hold",
+                58.0, 330.0, 10.0, ui.FACE_REGULAR, BODY, t, T3 + 180, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c3b", "initial preceding level: +V",
+                58.0, 352.0, 9.5, ui.FACE_REGULAR, MUTED, t, T3 + 900, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c3c", "decoding compares each level with the one before",
+                58.0, 372.0, 9.5, ui.FACE_REGULAR, MUTED, t, TSK3 - 800, 420, 3.0, 392.0)
+
+            // Card 4: polar RZ
+            let u4 = ease(t, T4, 560)
+            bloodshot.dc_kit.draw_card(mut v, "c4", 490.0, 296.0, 430.0, 176.0, u4, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c4t", "POLAR RZ — RETURN WITHIN EACH BIT",
+                508.0, 304.0, 12.0, ui.FACE_BOLD, VIOLET, t, T4 + 80, 420, 5.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c4a", "1: +V then 0   ·   0: -V then 0",
+                508.0, 330.0, 10.0, ui.FACE_REGULAR, BODY, t, T4 + 180, 420, 3.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c4b", "each half lasts Tb / 2",
+                508.0, 352.0, 9.5, ui.FACE_REGULAR, MUTED, t, T4 + 800, 420, 3.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c4c", "mid-bit edge helps clock recovery — doubles element rate",
+                508.0, 372.0, 9.5, ui.FACE_REGULAR, MUTED, t, T4 + 1800, 420, 3.0, 400.0)
+
+            draw_waves(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<NrzRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Unipolar")
+    seq.seek(bloodshot.ms(T2))
+    let _ = seq.beat("NRZ-L")
+    seq.seek(bloodshot.ms(T3))
+    let _ = seq.beat("NRZ-I")
+    seq.seek(bloodshot.ms(T4))
+    let _ = seq.beat("RZ")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<NrzRig> {
+        title: "DC Lecture 4 - S4 NRZ and RZ"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: NrzRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l4/s4_sfx.wav"
+                let voice = "/tmp/opencode/tts/l4/s4_nrz_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L4 S4: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l4/s4_sfx.wav"
+            let voice = "/tmp/opencode/tts/l4/s4_nrz_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L4 S4: ${e.detail}"); 1u8 }
+        }
+    }
+}

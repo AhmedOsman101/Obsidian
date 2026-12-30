@@ -1,0 +1,234 @@
+/// Data Communication - Lecture 3, Section 8: RS-232.
+namespace bloodshot.dc_l3_s8_rs232
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 73900
+priv const VOICE_START_MS: u64 = 350
+priv const TBAN: u64 = 450
+priv const TPT: u64 = 6050
+priv const TLS: u64 = 15050
+priv const TSEQ: u64 = 24850
+priv const TDB: u64 = 32550
+priv const TUNB: u64 = 37950
+priv const TINV: u64 = 42250
+priv const TMAX: u64 = 54750
+priv const TLIM: u64 = 61350
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn rect_lines(mut sk: bloodshot.Sketch, x: f32, y: f32, w: f32, h: f32, st: ui.canvas.StrokeStyle) {
+    sk.line(ui.canvas.Pt.new(x, y), ui.canvas.Pt.new(x + w, y), st)
+    sk.line(ui.canvas.Pt.new(x + w, y), ui.canvas.Pt.new(x + w, y + h), st)
+    sk.line(ui.canvas.Pt.new(x + w, y + h), ui.canvas.Pt.new(x, y + h), st)
+    sk.line(ui.canvas.Pt.new(x, y + h), ui.canvas.Pt.new(x, y), st)
+}
+
+priv fn draw_db9(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+    let a = fade(t, TDB + 320, 460)
+    if a > 0.01 {
+        let frame = ui.canvas.StrokeStyle { width: 1.6, ink: bloodshot.with_alpha(MUTED, 0.55 * a), caps: 1u32 }
+        rect_lines(mut sk, 786.0, 204.0, 114.0, 80.0, frame)
+
+        // top row pins 1..5
+        let top_cols: [ui.Color; 5] = [MUTED, AMBER, TEAL, MUTED, RED]
+        for k in 0..5 {
+            let x = 800.0 + k.to_f32() * 21.0
+            let y: f32 = 224.0
+            let hot = k == 1 || k == 2 || k == 4
+            let st = ui.canvas.StrokeStyle {
+                width: if hot { 2.2 } else { 1.4 }
+                ink: bloodshot.with_alpha(top_cols[k], (if hot { 0.95 } else { 0.6 }) * a)
+            }
+            sk.arc(ui.canvas.Pt.new(x, y), if hot { 8.0 } else { 6.0 }, 0.0, 6.283185, st)
+            if hot {
+                let dot = ui.canvas.StrokeStyle { width: 3.2, ink: bloodshot.with_alpha(top_cols[k], 0.95 * a) }
+                sk.arc(ui.canvas.Pt.new(x, y), 2.2, 0.0, 6.283185, dot)
+            }
+        }
+        // bottom row pins 6..9
+        let bot = ui.canvas.StrokeStyle { width: 1.4, ink: bloodshot.with_alpha(MUTED, 0.6 * a) }
+        for k in 0..4 {
+            let x = 810.5 + k.to_f32() * 21.0
+            sk.arc(ui.canvas.Pt.new(x, 258.0), 6.0, 0.0, 6.283185, bot)
+        }
+    }
+    v.canvas("l3_s8_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct Rs232Rig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for Rs232Rig {
+    fn draw(r: Rs232Rig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 8 / 10",
+                "RS-232 — DTE to DCE", 8u64, 10u64)
+
+            // Banner
+            let ub = ease(t, TBAN, 560)
+            bloodshot.dc_kit.draw_card(mut v, "ban_card", 40.0, 112.0, 880.0, 56.0, ub, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ban_t", "RS-232 — THE CLASSIC PC COM PORT STANDARD",
+                58.0, 120.0, 11.0, ui.FACE_BOLD, CYAN, t, TBAN + 80, 440, 5.0, 520.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ban_1",
+                "point-to-point: exactly two devices · full duplex, independent channel per direction · control signals beside the data",
+                58.0, 142.0, 9.5, ui.FACE_REGULAR, BODY, t, TPT, 460, 4.0, 840.0)
+
+            // Handshake card
+            let ul = ease(t, TLS, 560)
+            bloodshot.dc_kit.draw_card(mut v, "hs_card", 40.0, 176.0, 500.0, 196.0, ul, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "hs_t", "HANDSHAKE — SIX CONTROL LINES",
+                58.0, 184.0, 11.0, ui.FACE_BOLD, AMBER, t, TLS + 80, 440, 5.0, 380.0)
+            let hnames: [str; 6] = ["RTS", "CTS", "DSR", "DTR", "DCD", "RI"]
+            let hdesc: [str; 6] = ["request to send", "clear to send", "data set ready", "data terminal ready", "data carrier detect", "ring indicator"]
+            let ht: [u64; 6] = [TLS + 400, TLS + 900, TLS + 1400, TLS + 2100, TLS + 2900, TLS + 3700]
+            for i in 0..6 {
+                let cx = if i < 3 { 58.0 } else { 300.0 }
+                let cy = 210.0 + (i % 3).to_f32() * 26.0
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "hn_$i", hnames[i],
+                    cx, cy, 10.5, ui.FACE_BOLD, AMBER, t, ht[i], 400, 4.0, 44.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "hd_$i", hdesc[i],
+                    cx + 48.0, cy, 10.0, ui.FACE_REGULAR, BODY, t, ht[i] + 120, 400, 4.0, 190.0)
+            }
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "hs_o", "ORDER BEFORE DATA FLOWS",
+                58.0, 292.0, 9.5, ui.FACE_BOLD, TEAL, t, TSEQ, 420, 3.0, 240.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "hs_s1", "DTR + DSR  ->  both sides are powered",
+                58.0, 312.0, 10.0, ui.FACE_REGULAR, BODY, t, TSEQ + 180, 420, 4.0, 420.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "hs_s2", "RTS + CTS  ->  the receiver buffer is free",
+                58.0, 332.0, 10.0, ui.FACE_REGULAR, BODY, t, TSEQ + 1100, 420, 4.0, 420.0)
+
+            // DB-9 card
+            let ud = ease(t, TDB, 560)
+            bloodshot.dc_kit.draw_card(mut v, "db_card", 556.0, 176.0, 364.0, 196.0, ud, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "db_t", "DB-9 CONNECTOR",
+                574.0, 184.0, 11.0, ui.FACE_BOLD, VIOLET, t, TDB + 80, 440, 5.0, 220.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "db_2", "pin 2   RXD   receive data",
+                574.0, 218.0, 10.5, ui.FACE_BOLD, AMBER, t, TDB + 260, 420, 4.0, 220.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "db_3", "pin 3   TXD   transmit data",
+                574.0, 242.0, 10.5, ui.FACE_BOLD, TEAL, t, TDB + 700, 420, 4.0, 220.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "db_5", "pin 5   GND   ground",
+                574.0, 266.0, 10.5, ui.FACE_BOLD, RED, t, TDB + 1100, 420, 4.0, 220.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "db_n", "data + control on one connector",
+                574.0, 344.0, 9.5, ui.FACE_REGULAR, MUTED, t, TDB + 1600, 420, 3.0, 300.0)
+
+            // Electrical card
+            let ue = ease(t, TUNB, 560)
+            bloodshot.dc_kit.draw_card(mut v, "el_card", 40.0, 384.0, 880.0, 62.0, ue, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "el_t", "UNBALANCED · INVERTED SIGNALLING",
+                58.0, 392.0, 10.5, ui.FACE_BOLD, TEAL, t, TUNB + 80, 440, 4.0, 420.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "el_1", "single wire measured against a shared ground",
+                58.0, 412.0, 9.5, ui.FACE_REGULAR, MUTED, t, TUNB + 300, 420, 3.0, 480.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "el_2",
+                "-3 V or below reads MARK (1) · +3 V or above reads SPACE (0) · rails up to 15 V",
+                58.0, 430.0, 10.0, ui.FACE_BOLD, AMBER, t, TINV, 440, 3.0, 840.0)
+
+            // Driver + limits strip
+            let ux = ease(t, TMAX, 560)
+            bloodshot.dc_kit.draw_card(mut v, "lim_card", 40.0, 456.0, 880.0, 40.0, ux, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lim_1",
+                "TTL swings 0-5 V — an RS-232 transceiver (MAX232 / MAX233) is mandatory",
+                58.0, 462.0, 9.5, ui.FACE_REGULAR, BODY, t, TMAX + 100, 420, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lim_2",
+                "standard limit 20 kbit/s over 15 m · modern equipment 115 200 baud · length and speed trade directly",
+                58.0, 479.0, 9.5, ui.FACE_REGULAR, MUTED, t, TLIM, 420, 3.0, 840.0)
+
+            draw_db9(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<Rs232Rig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("RS-232")
+    seq.seek(bloodshot.ms(TPT))
+    let _ = seq.beat("Point to point")
+    seq.seek(bloodshot.ms(TLS))
+    let _ = seq.beat("Handshake lines")
+    seq.seek(bloodshot.ms(TSEQ))
+    let _ = seq.beat("Order")
+    seq.seek(bloodshot.ms(TDB))
+    let _ = seq.beat("DB-9")
+    seq.seek(bloodshot.ms(TUNB))
+    let _ = seq.beat("Unbalanced")
+    seq.seek(bloodshot.ms(TINV))
+    let _ = seq.beat("Inverted levels")
+    seq.seek(bloodshot.ms(TMAX))
+    let _ = seq.beat("MAX232")
+    seq.seek(bloodshot.ms(TLIM))
+    let _ = seq.beat("Limits")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<Rs232Rig> {
+        title: "DC Lecture 3 - S8 RS-232"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: Rs232Rig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l3/s8_sfx.wav"
+                let voice = "/tmp/opencode/tts/l3/s8_rs232_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L3 S8: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l3/s8_sfx.wav"
+            let voice = "/tmp/opencode/tts/l3/s8_rs232_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L3 S8: ${e.detail}"); 1u8 }
+        }
+    }
+}

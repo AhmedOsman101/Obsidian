@@ -1,0 +1,1 @@
+Welcome to Data Communication, Lecture One. In this lesson, we cover core vocabulary, the five-element communication model, media and protocols, the six communication tasks, everyday examples, and the course roadmap.

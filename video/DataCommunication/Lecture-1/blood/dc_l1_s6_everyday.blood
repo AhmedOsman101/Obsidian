@@ -1,0 +1,272 @@
+/// Data Communication - Lecture 1, Section 6: Everyday Data Communication.
+namespace bloodshot.dc_l1_s6_everyday
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const PANEL_SOFT: ui.Color = bloodshot.dc_kit.PANEL_SOFT
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+
+priv const DUR_MS: u64 = 26500
+priv const VOICE_START_MS: u64 = 350
+priv const T1: u64 = 2599
+priv const T2: u64 = 8730
+priv const T3: u64 = 15030
+priv const T4: u64 = 20655
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn wave_sk(
+    mut sk: bloodshot.Sketch, x0: f32, x1: f32, yc: f32, amp: f32, phase: f32, a: f32, ink: ui.Color,
+) {
+    let n: u64 = 26
+    let st = ui.canvas.StrokeStyle { width: 2.4, ink: bloodshot.with_alpha(ink, 0.95 * a), caps: 1u32 }
+    for i in 0..n {
+        let u0 = i.to_f32() / n.to_f32()
+        let u1 = (i + 1).to_f32() / n.to_f32()
+        let px0 = x0 + u0 * (x1 - x0)
+        let px1 = x0 + u1 * (x1 - x0)
+        let py0 = yc - std.f32.sin(u0 * 12.566371 - phase) * amp
+        let py1 = yc - std.f32.sin(u1 * 12.566371 - phase) * amp
+        sk.line(ui.canvas.Pt.new(px0, py0), ui.canvas.Pt.new(px1, py1), st)
+    }
+}
+
+priv fn arrow_h(mut sk: bloodshot.Sketch, x0: f32, x1: f32, y: f32, a: f32, ink: ui.Color) {
+    let st = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(ink, 0.8 * a), caps: 1u32 }
+    sk.line(ui.canvas.Pt.new(x0, y), ui.canvas.Pt.new(x1, y), st)
+    let dir: f32 = if x1 >= x0 { 0.0 } else { 3.14159265 }
+    sk.arrow_head(ui.canvas.Pt.new(x1, y), dir, 6.0, 1.8, bloodshot.with_alpha(ink, 0.9 * a), a)
+}
+
+priv fn draw_icons(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+    let phase = bloodshot.secs(t) * 2.2
+
+    // Card 1: voice note wave -> phone -> wave
+    let a1 = fade(t, T1 + 320, 460)
+    if a1 > 0.01 {
+        wave_sk(mut sk, 62.0, 134.0, 233.0, 12.0, phase, a1, CYAN)
+        arrow_h(mut sk, 142.0, 154.0, 233.0, a1, MUTED)
+        arrow_h(mut sk, 244.0, 258.0, 233.0, a1, MUTED)
+        wave_sk(mut sk, 266.0, 338.0, 233.0, 12.0, phase + 1.0, a1, CYAN)
+    }
+
+    // Card 2: filmstrip play triangles and a buffered progress bar
+    let a2 = fade(t, T2 + 320, 460)
+    if a2 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(AMBER, 0.95 * a2), caps: 1u32 }
+        for k in 0..3 {
+            let fx = 524.0 + k.to_f32() * 54.0
+            let fy = 214.0
+            sk.line(ui.canvas.Pt.new(fx, fy + 5.0), ui.canvas.Pt.new(fx, fy + 29.0), st)
+            sk.line(ui.canvas.Pt.new(fx, fy + 5.0), ui.canvas.Pt.new(fx + 14.0, fy + 17.0), st)
+            sk.line(ui.canvas.Pt.new(fx + 14.0, fy + 17.0), ui.canvas.Pt.new(fx, fy + 29.0), st)
+        }
+        let cyc = (bloodshot.secs(t) * 0.25) - std.f32.floor(bloodshot.secs(t) * 0.25)
+        let bar_w = 394.0 * (0.72 + 0.18 * cyc)
+        let fill = ui.canvas.StrokeStyle { width: 4.0, ink: bloodshot.with_alpha(AMBER, 0.9 * a2), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(508.0, 262.0), ui.canvas.Pt.new(508.0 + bar_w, 262.0), fill)
+    }
+
+    // Card 3: request and reply arrows
+    let a3 = fade(t, T3 + 320, 460)
+    if a3 > 0.01 {
+        arrow_h(mut sk, 122.0, 374.0, 398.0, a3, TEAL)
+        arrow_h(mut sk, 376.0, 126.0, 418.0, a3, CYAN)
+        let cyc = (bloodshot.secs(t) * 0.45) - std.f32.floor(bloodshot.secs(t) * 0.45)
+        let pst = ui.canvas.StrokeStyle { width: 3.0, ink: bloodshot.with_alpha(CYAN, 0.95 * a3) }
+        sk.pulse(ui.canvas.Pt.new(376.0, 418.0), ui.canvas.Pt.new(250.0, 418.0), ui.canvas.Pt.new(126.0, 418.0),
+            if cyc > 0.18 { cyc - 0.18 } else { 0.0 }, cyc, 30.0, pst)
+    }
+
+    // Card 4: RS-485 link between sensor and control room
+    let a4 = fade(t, T4 + 320, 460)
+    if a4 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(VIOLET, 0.6 * a4), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(606.0, 406.0), ui.canvas.Pt.new(806.0, 406.0), st)
+        let cyc = (bloodshot.secs(t) * 0.5) - std.f32.floor(bloodshot.secs(t) * 0.5)
+        let pst = ui.canvas.StrokeStyle { width: 2.8, ink: bloodshot.with_alpha(VIOLET, 0.95 * a4) }
+        sk.pulse(ui.canvas.Pt.new(606.0, 406.0), ui.canvas.Pt.new(706.0, 406.0), ui.canvas.Pt.new(806.0, 406.0),
+            if cyc > 0.2 { cyc - 0.2 } else { 0.0 }, cyc, 28.0, pst)
+    }
+
+    v.canvas("s6_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+priv fn box_and_text(
+    mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, text: str, x: f32, y: f32, w: f32, h: f32, tx: f32, ty: f32,
+    size_pt: f32, face: u8, ink: ui.Color, border: ui.Color, a: f32,
+) {
+    if a <= 0.01 { return }
+    let _ = bloodshot.draw_panel_spec(mut v, key, ui.Rect.new(x, y, w, h),
+        bloodshot.PanelSpec {
+            radius: 8.0
+            fill: bloodshot.with_alpha(PANEL_SOFT, a)
+            border: bloodshot.with_alpha(border, 0.5 * a)
+            border_w: 1.0
+        })
+    bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "${key}_t", text, tx, ty, size_pt, face,
+        bloodshot.with_alpha(ink, a), w)
+}
+
+@derive(Copy)
+pub struct EverydayRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for EverydayRig {
+    fn draw(r: EverydayRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 1", "SECTION 6 / 7",
+                "Everyday Data Communication", 6u64, 7u64)
+
+            // Card 1: voice note
+            let u1 = ease(t, T1, 560)
+            bloodshot.dc_kit.draw_card(mut v, "c1", 40.0, 124.0, 430.0, 158.0, u1, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c1_t", "VOICE NOTE",
+                58.0, 136.0, 15.0, ui.FACE_BOLD, CYAN, t, T1 + 80, 460, 8.0, 394.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c1_d", "Speech becomes data, crosses a mobile network, returns as sound.",
+                58.0, 162.0, 11.0, ui.FACE_REGULAR, BODY, t, T1 + 200, 460, 6.0, 394.0)
+            let a1 = fade(t, T1 + 320, 460)
+            box_and_text(mut v, mut stage, "ph1", "PHONE", 158.0, 213.0, 78.0, 40.0, 172.0, 224.0,
+                11.0, ui.FACE_BOLD, BODY, CYAN, a1)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "delay", "no noticeable delay",
+                350.0, 227.0, 9.0, ui.FACE_REGULAR, bloodshot.with_alpha(MUTED, a1), 112.0)
+
+            // Card 2: video streaming
+            let u2 = ease(t, T2, 560)
+            bloodshot.dc_kit.draw_card(mut v, "c2", 490.0, 124.0, 430.0, 158.0, u2, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_t", "VIDEO STREAMING",
+                508.0, 136.0, 15.0, ui.FACE_BOLD, AMBER, t, T2 + 80, 460, 8.0, 394.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_d", "Huge volume must arrive fast and in order — or it freezes.",
+                508.0, 162.0, 11.0, ui.FACE_REGULAR, BODY, t, T2 + 200, 460, 6.0, 394.0)
+            let a2 = fade(t, T2 + 320, 460)
+            for k in 0..3 {
+                let fx = 508.0 + k.to_f32() * 54.0
+                let _ = bloodshot.draw_panel_spec(mut v, "fr_$k", ui.Rect.new(fx, 214.0, 46.0, 36.0),
+                    bloodshot.PanelSpec { radius: 7.0, fill: bloodshot.with_alpha(PANEL_SOFT, a2), border: bloodshot.with_alpha(AMBER, 0.45 * a2), border_w: 1.0 })
+            }
+            let _ = bloodshot.draw_panel_spec(mut v, "bar_bg", ui.Rect.new(508.0, 260.0, 394.0, 4.0),
+                bloodshot.PanelSpec { radius: 2.0, fill: bloodshot.with_alpha(MUTED, 0.22 * a2) })
+
+            // Card 3: web browsing
+            let u3 = ease(t, T3, 560)
+            bloodshot.dc_kit.draw_card(mut v, "c3", 40.0, 296.0, 430.0, 158.0, u3, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c3_t", "WEB BROWSING",
+                58.0, 308.0, 15.0, ui.FACE_BOLD, TEAL, t, T3 + 80, 460, 8.0, 394.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c3_d", "A request crosses the world; the reply returns in under 1 s.",
+                58.0, 334.0, 11.0, ui.FACE_REGULAR, BODY, t, T3 + 200, 460, 6.0, 394.0)
+            let a3 = fade(t, T3 + 320, 460)
+            box_and_text(mut v, mut stage, "you", "YOU", 58.0, 390.0, 62.0, 30.0, 74.0, 398.0,
+                10.0, ui.FACE_BOLD, BODY, TEAL, a3)
+            box_and_text(mut v, mut stage, "srv", "SERVER", 378.0, 390.0, 74.0, 30.0, 387.0, 398.0,
+                10.0, ui.FACE_BOLD, BODY, TEAL, a3)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "rtt", "round trip < 1 s",
+                196.0, 430.0, 10.0, ui.FACE_BOLD, bloodshot.with_alpha(MUTED, a3), 160.0)
+
+            // Card 4: factory sensor
+            let u4 = ease(t, T4, 560)
+            bloodshot.dc_kit.draw_card(mut v, "c4", 490.0, 296.0, 430.0, 158.0, u4, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c4_t", "FACTORY SENSOR",
+                508.0, 308.0, 15.0, ui.FACE_BOLD, VIOLET, t, T4 + 80, 460, 8.0, 394.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c4_d", "A temperature reading goes over RS-485 to the control room.",
+                508.0, 334.0, 11.0, ui.FACE_REGULAR, BODY, t, T4 + 200, 460, 6.0, 394.0)
+            let a4 = fade(t, T4 + 320, 460)
+            box_and_text(mut v, mut stage, "sens", "23.5 °C", 508.0, 386.0, 96.0, 40.0, 520.0, 397.0,
+                14.0, ui.FACE_BOLD, INK, VIOLET, a4)
+            box_and_text(mut v, mut stage, "ctrl", "CONTROL", 808.0, 386.0, 94.0, 40.0, 817.0, 398.0,
+                11.0, ui.FACE_BOLD, BODY, VIOLET, a4)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "sens_l", "factory sensor",
+                508.0, 430.0, 9.5, ui.FACE_REGULAR, bloodshot.with_alpha(MUTED, a4), 120.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "ctrl_l", "control room",
+                808.0, 430.0, 9.5, ui.FACE_REGULAR, bloodshot.with_alpha(MUTED, a4), 100.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "rs485", "RS-485",
+                682.0, 382.0, 9.5, ui.FACE_BOLD, bloodshot.with_alpha(VIOLET, a4), 60.0)
+
+            draw_icons(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<EverydayRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Examples")
+    seq.seek(bloodshot.ms(T1))
+    let _ = seq.beat("Voice note")
+    seq.seek(bloodshot.ms(T2))
+    let _ = seq.beat("Streaming")
+    seq.seek(bloodshot.ms(T3))
+    let _ = seq.beat("Web")
+    seq.seek(bloodshot.ms(T4))
+    let _ = seq.beat("Sensor")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<EverydayRig> {
+        title: "DC Lecture 1 - S6 Everyday"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: EverydayRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l1/s6_sfx.wav"
+                let voice = "/tmp/opencode/tts/l1/s6_everyday_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L1 S6: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l1/s6_sfx.wav"
+            let voice = "/tmp/opencode/tts/l1/s6_everyday_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L1 S6: ${e.detail}"); 1u8 }
+        }
+    }
+}

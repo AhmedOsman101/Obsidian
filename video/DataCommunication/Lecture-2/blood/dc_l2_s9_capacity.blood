@@ -1,0 +1,222 @@
+/// Data Communication - Lecture 2, Section 9: Channel Capacity.
+namespace bloodshot.dc_l2_s9_capacity
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+priv const FREG: u8 = bloodshot.dc_kit.FACE_REG
+priv const FBOLD: u8 = bloodshot.dc_kit.FACE_BOLD
+
+// Exact l2_v2 sentence starts: [350, 6998, 20987, 26035, 38990, 44509]
+priv const DUR_MS: u64 = 53600
+priv const VOICE_START_MS: u64 = 350
+priv const TCAP: u64 = 450
+priv const TNYQ: u64 = 6998
+priv const TNYQ_F: u64 = 10400
+priv const TLVL: u64 = 20987
+priv const TSHAN: u64 = 26035
+priv const TSNR: u64 = 28200
+priv const TSHF: u64 = 32400
+priv const TREAL: u64 = 38990
+priv const TBOTH: u64 = 44509
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn draw_sketches(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // Nyquist: M signal levels as discrete lines + staircase signal
+    let a1 = fade(t, TNYQ + 420, 500)
+    if a1 > 0.01 {
+        let lv = ui.canvas.StrokeStyle { width: 1.4, ink: bloodshot.with_alpha(MUTED, 0.45 * a1), caps: 1u32 }
+        for k in 0..4 {
+            let ly = 286.0 + k.to_f32() * 25.0
+            sk.line(ui.canvas.Pt.new(324.0, ly), ui.canvas.Pt.new(452.0, ly), lv)
+        }
+        let st = ui.canvas.StrokeStyle { width: 2.4, ink: bloodshot.with_alpha(CYAN, 0.95 * a1), caps: 1u32 }
+        let lvls: [f32; 6] = [0.0, 2.0, 1.0, 3.0, 2.0, 1.0]
+        let step: f32 = 20.5
+        for k in 0..6 {
+            let y = 361.0 - lvls[k] * 25.0
+            let x0 = 326.0 + k.to_f32() * step
+            sk.line(ui.canvas.Pt.new(x0, y), ui.canvas.Pt.new(x0 + step, y), st)
+            if k > 0 {
+                let py = 361.0 - lvls[k - 1] * 25.0
+                if py != y {
+                    sk.line(ui.canvas.Pt.new(x0, py), ui.canvas.Pt.new(x0, y), st)
+                }
+            }
+        }
+    }
+
+    // Shannon: signal and noise bars (SNR)
+    let a2 = fade(t, TSHF + 380, 500)
+    if a2 > 0.01 {
+        let base: f32 = 368.0
+        let sig = ui.canvas.StrokeStyle { width: 14.0, ink: bloodshot.with_alpha(CYAN, 0.92 * a2), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(804.0, base), ui.canvas.Pt.new(804.0, base - 58.0), sig)
+        let noi = ui.canvas.StrokeStyle { width: 14.0, ink: bloodshot.with_alpha(RED, 0.88 * a2), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(854.0, base), ui.canvas.Pt.new(854.0, base - 16.0), noi)
+        let ax = ui.canvas.StrokeStyle { width: 1.2, ink: bloodshot.with_alpha(MUTED, 0.5 * a2), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(778.0, base + 2.0), ui.canvas.Pt.new(884.0, base + 2.0), ax)
+    }
+
+    v.canvas("l2_s9_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct CapacityRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for CapacityRig {
+    fn draw(r: CapacityRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 2", "SECTION 9 / 10",
+                "Channel Capacity: Nyquist & Shannon", 9u64, 10u64)
+
+            // Definition banner
+            let ua = ease(t, TCAP, 560)
+            bloodshot.dc_kit.draw_card(mut v, "cap_card", 40.0, 116.0, 880.0, 64.0, ua, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cap_t", "CHANNEL CAPACITY",
+                58.0, 126.0, 11.5, FBOLD, CYAN, t, TCAP + 80, 440, 5.0, 240.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cap_1",
+                "the maximum rate at which data can be transmitted under given conditions",
+                58.0, 149.0, 10.5, FREG, BODY, t, TCAP + 180, 460, 4.0, 840.0)
+
+            // Nyquist card — DejaVu Math TeX Gyre with real lowered subscript!
+            let ub = ease(t, TNYQ, 560)
+            bloodshot.dc_kit.draw_card(mut v, "nyq_card", 40.0, 192.0, 430.0, 200.0, ub, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "nyq_t", "NYQUIST · NOISE-FREE CHANNEL",
+                58.0, 202.0, 11.0, FBOLD, CYAN, t, TNYQ + 80, 440, 5.0, 330.0)
+            bloodshot.dc_kit.rise_math(mut v, mut stage, "nyq_1", "highest signalling rate  =  2𝐵",
+                58.0, 228.0, 11.0, BODY, t, TNYQ + 180, 440, 4.0, 260.0)
+            bloodshot.dc_kit.rise_math_sub(mut v, mut stage, "nyq_f",
+                "𝐶  =  2𝐵 ⋅ log", "2", "(𝑀) bit/s",
+                58.0, 254.0, 16.5, INK, t, TNYQ_F, 460, 7.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "nyq_2", "B = bandwidth   ·   M = signal levels",
+                58.0, 294.0, 9.6, FREG, MUTED, t, TNYQ_F + 900, 440, 4.0, 256.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "nyq_3", "more levels raise the rate —",
+                58.0, 326.0, 10.2, FREG, BODY, t, TLVL, 440, 4.0, 250.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "nyq_4", "but burden the receiver",
+                58.0, 346.0, 10.2, FREG, AMBER, t, TLVL + 700, 440, 4.0, 250.0)
+
+            // Shannon card — DejaVu Math TeX Gyre with real lowered subscripts!
+            let uc = ease(t, TSHAN, 560)
+            bloodshot.dc_kit.draw_card(mut v, "shn_card", 490.0, 192.0, 430.0, 200.0, uc, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "shn_t", "SHANNON · CHANNEL WITH NOISE",
+                508.0, 202.0, 11.0, FBOLD, VIOLET, t, TSHAN + 80, 440, 5.0, 340.0)
+            bloodshot.dc_kit.rise_math_sub(mut v, mut stage, "shn_1",
+                "SNR(dB) = 10 ⋅ log", "10", "(𝑆 / 𝑁)",
+                508.0, 228.0, 13.0, AMBER, t, TSNR, 460, 5.0)
+            bloodshot.dc_kit.rise_math_sub(mut v, mut stage, "shn_f",
+                "𝐶  =  𝐵 ⋅ log", "2", "(1 + SNR)",
+                508.0, 258.0, 16.5, INK, t, TSHF, 460, 7.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "shn_2", "the theoretical maximum",
+                508.0, 302.0, 10.5, FREG, BODY, t, TREAL, 440, 4.0, 250.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "shn_3", "real systems achieve much lower",
+                508.0, 322.0, 10.5, FREG, RED, t, TREAL + 700, 440, 4.0, 250.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "shn_sl", "S",
+                800.0, 373.0, 8.5, FBOLD, CYAN, t, TSHF + 460, 420, 2.0, 18.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "shn_nl", "N",
+                850.0, 373.0, 8.5, FBOLD, RED, t, TSHF + 460, 420, 2.0, 18.0)
+
+            // Bottom summary strip
+            let ud = ease(t, TBOTH, 560)
+            bloodshot.dc_kit.draw_card(mut v, "both_card", 40.0, 404.0, 880.0, 64.0, ud, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "both_1",
+                "NYQUIST ignores noise — ideal rate from bandwidth and levels",
+                58.0, 414.0, 10.5, FREG, BODY, t, TBOTH + 100, 460, 4.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "both_2",
+                "SHANNON lowers the ceiling to what the noise floor allows",
+                58.0, 436.0, 10.5, FREG, BODY, t, TBOTH + 900, 460, 4.0, 840.0)
+
+            draw_sketches(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<CapacityRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Capacity")
+    seq.seek(bloodshot.ms(TNYQ))
+    let _ = seq.beat("Nyquist")
+    seq.seek(bloodshot.ms(TLVL))
+    let _ = seq.beat("Levels")
+    seq.seek(bloodshot.ms(TSHAN))
+    let _ = seq.beat("Shannon")
+    seq.seek(bloodshot.ms(TREAL))
+    let _ = seq.beat("Real systems")
+    seq.seek(bloodshot.ms(TBOTH))
+    let _ = seq.beat("Two angles")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<CapacityRig> {
+        title: "DC Lecture 2 - S9 Channel Capacity"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: CapacityRig { pad: 0.0 }
+        auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l2_v2/s9_sfx.wav"
+                let voice = "/tmp/opencode/tts/l2_v2/s9_capacity_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L2 S9: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l2_v2/s9_sfx.wav"
+            let voice = "/tmp/opencode/tts/l2_v2/s9_capacity_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L2 S9: ${e.detail}"); 1u8 }
+        }
+    }
+}

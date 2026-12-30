@@ -1,0 +1,176 @@
+/// Data Communication - Lecture 5, Section 4: The Internet checksum.
+namespace bloodshot.dc_l5_s4_checksum
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 68000
+priv const VOICE_START_MS: u64 = 350
+priv const T0: u64 = 450
+priv const TTX: u64 = 8950
+priv const TRX: u64 = 21250
+priv const TEX: u64 = 28250
+priv const TPROP: u64 = 47050
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+@derive(Copy)
+pub struct ChecksumRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for ChecksumRig {
+    fn draw(r: ChecksumRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 5", "SECTION 4 / 10",
+                "The Internet Checksum", 4u64, 10u64)
+
+            // Banner
+            let u0 = ease(t, T0, 560)
+            bloodshot.dc_kit.draw_card(mut v, "ban", 40.0, 112.0, 880.0, 42.0, u0, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "b1",
+                "ONES-COMPLEMENT ADDITION   ·   used in Internet standards:  IP, TCP, UDP",
+                58.0, 125.0, 10.5, ui.FACE_BOLD, CYAN, t, T0 + 100, 420, 4.0, 840.0)
+
+            // Sender / Receiver cards
+            let ut = ease(t, TTX, 560)
+            bloodshot.dc_kit.draw_card(mut v, "tx", 40.0, 164.0, 430.0, 96.0, ut, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "txt", "SENDER",
+                58.0, 174.0, 11.5, ui.FACE_BOLD, TEAL, t, TTX + 80, 420, 4.0, 300.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tx1", "1. sum data in 16-bit words",
+                58.0, 198.0, 9.5, ui.FACE_REGULAR, BODY, t, TTX + 240, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tx2", "2. fold every carry back into low 16 bits",
+                58.0, 218.0, 9.5, ui.FACE_REGULAR, BODY, t, TTX + 900, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tx3", "3. take ones complement -> checksum field",
+                58.0, 238.0, 9.5, ui.FACE_BOLD, TEAL, t, TTX + 1800, 420, 3.0, 392.0)
+
+            let ur = ease(t, TRX, 560)
+            bloodshot.dc_kit.draw_card(mut v, "rx", 490.0, 164.0, 430.0, 96.0, ur, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rxt", "RECEIVER",
+                508.0, 174.0, 11.5, ui.FACE_BOLD, AMBER, t, TRX + 80, 420, 4.0, 300.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rx1", "sum the same 16-bit words PLUS checksum",
+                508.0, 200.0, 9.5, ui.FACE_REGULAR, BODY, t, TRX + 240, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rx2", "folded result = FFFF  ->  no error detected",
+                508.0, 226.0, 10.5, ui.FACE_BOLD, AMBER, t, TRX + 1200, 420, 3.0, 392.0)
+
+            // Worked example (Stallings Ex. 6.2)
+            let ue = ease(t, TEX, 560)
+            bloodshot.dc_kit.draw_card(mut v, "ex", 40.0, 272.0, 880.0, 112.0, ue, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ext", "WORKED EXAMPLE  (STALLINGS EX. 6.2)",
+                58.0, 282.0, 11.0, ui.FACE_BOLD, VIOLET, t, TEX + 80, 420, 4.0, 600.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ex1", "10-octet header:  00 01  F2 03  F4 F5  F6 F7  00 00",
+                58.0, 308.0, 10.0, ui.FACE_REGULAR, BODY, t, TEX + 300, 420, 3.0, 820.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ex2", "partial sums:     0001  ->  F204  ->  E6FA  ->  DDF2",
+                58.0, 332.0, 10.5, ui.FACE_BOLD, CYAN, t, TEX + 1800, 420, 3.0, 820.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ex3", "ones complement:  220D   ·   DDF2 + 220D = FFFF  (OK)",
+                58.0, 356.0, 11.0, ui.FACE_BOLD, TEAL, t, TEX + 4200, 420, 3.0, 820.0)
+
+            // Four property cards
+            let pt: [u64; 4] = [TPROP, TPROP + 1500, TPROP + 3000, TPROP + 4800]
+            let pnames: [str; 4] = ["STRONGER THAN PARITY", "WEAKER THAN CRC", "CHOSEN FOR EFFICIENCY", "END-TO-END ROLE"]
+            let pdesc1: [str; 4] = [
+                "catches many multi-bit",
+                "far less effective than",
+                "simple add & compare",
+                "extra end-to-end check"
+            ]
+            let pdesc2: [str; 4] = [
+                "patterns parity misses",
+                "cyclic redundancy check",
+                "very low overhead",
+                "above link-layer CRC"
+            ]
+            let pcols: [ui.Color; 4] = [TEAL, RED, AMBER, CYAN]
+            for i in 0..4 {
+                let x = 40.0 + i.to_f32() * 222.0
+                let u = ease(t, pt[i], 560)
+                bloodshot.dc_kit.draw_card(mut v, "pr_$i", x, 396.0, 214.0, 96.0, u, pcols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "prn_$i", pnames[i],
+                    x + 12.0, 408.0, 9.0, ui.FACE_BOLD, pcols[i], t, pt[i] + 80, 420, 3.0, 190.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "prd1_$i", pdesc1[i],
+                    x + 12.0, 434.0, 9.0, ui.FACE_REGULAR, BODY, t, pt[i] + 220, 420, 3.0, 190.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "prd2_$i", pdesc2[i],
+                    x + 12.0, 454.0, 9.0, ui.FACE_REGULAR, BODY, t, pt[i] + 320, 420, 3.0, 190.0)
+            }
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<ChecksumRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Checksum")
+    seq.seek(bloodshot.ms(TTX))
+    let _ = seq.beat("Sender")
+    seq.seek(bloodshot.ms(TRX))
+    let _ = seq.beat("Receiver")
+    seq.seek(bloodshot.ms(TEX))
+    let _ = seq.beat("Example")
+    seq.seek(bloodshot.ms(TPROP))
+    let _ = seq.beat("Properties")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<ChecksumRig> {
+        title: "DC Lecture 5 - S4 Checksum"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: ChecksumRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l5/s4_sfx.wav"
+                let voice = "/tmp/opencode/tts/l5/s4_checksum_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L5 S4: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l5/s4_sfx.wav"
+            let voice = "/tmp/opencode/tts/l5/s4_checksum_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L5 S4: ${e.detail}"); 1u8 }
+        }
+    }
+}

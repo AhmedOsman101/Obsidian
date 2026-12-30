@@ -1,0 +1,144 @@
+/// Data Communication - Lecture 7, Section 6: Circuit vs Datagram vs Virtual Circuit comparison.
+namespace bloodshot.dc_l7_s6_switch_cmp
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+
+priv const DUR_MS: u64 = 56200
+priv const VOICE_START_MS: u64 = 350
+priv const T0: u64 = 450
+priv const T1: u64 = 3750
+priv const T2: u64 = 12600
+priv const T3: u64 = 21650
+priv const T4: u64 = 30700
+priv const T5: u64 = 34900
+priv const T6: u64 = 41700
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+@derive(Copy)
+pub struct L7S6Rig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for L7S6Rig {
+    fn draw(r: L7S6Rig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 6 / 9",
+                "Circuit vs. Datagram vs. Virtual Circuit", 6u64, 9u64)
+
+            // Comparison table card
+            let u0 = ease(t, T0, 560)
+            bloodshot.dc_kit.draw_card(mut v, "tb", 40.0, 112.0, 880.0, 290.0, u0, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th0", "ASPECT", 56.0, 124.0, 9.0, ui.FACE_BOLD, MUTED, t, T0 + 100, 380, 2.0, 160.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th1", "CIRCUIT SWITCHING", 222.0, 124.0, 9.0, ui.FACE_BOLD, CYAN, t, T0 + 100, 380, 2.0, 220.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th2", "DATAGRAM", 460.0, 124.0, 9.0, ui.FACE_BOLD, AMBER, t, T0 + 100, 380, 2.0, 210.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th3", "VIRTUAL CIRCUIT", 686.0, 124.0, 9.0, ui.FACE_BOLD, VIOLET, t, T0 + 100, 380, 2.0, 220.0)
+
+            let rh: [str; 8] = ["Path", "Transmission", "Setup delay", "Overload", "Loss protection", "Speed/code conv.", "Bandwidth", "Overhead"]
+            let c1: [str; 8] = ["dedicated end-to-end", "continuous", "yes; then negligible", "may block call setup", "user responsible", "usually none", "fixed", "none after setup"]
+            let c2: [str; 8] = ["chosen per packet", "packets (stored)", "none", "increases delay", "network: per packet", "provided", "dynamic", "bits in every packet"]
+            let c3: [str; 8] = ["fixed per session", "packets (stored)", "yes + packet delay", "block setup + delay", "network: sequences", "provided", "dynamic", "bits in every packet"]
+            let rt: [u64; 8] = [T1, T1 + 800, T2, T3, T3 + 1200, T3 + 2200, T4, T5]
+            for i in 0..8 {
+                let y = 152.0 + i.to_f32() * 30.0
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "rh_$i", rh[i], 56.0, y, 9.2, ui.FACE_BOLD, BODY, t, rt[i], 360, 2.0, 160.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "c1_$i", c1[i], 222.0, y, 9.2, ui.FACE_REGULAR, CYAN, t, rt[i] + 150, 360, 2.0, 226.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_$i", c2[i], 460.0, y, 9.2, ui.FACE_REGULAR, AMBER, t, rt[i] + 300, 360, 2.0, 214.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "c3_$i", c3[i], 686.0, y, 9.2, ui.FACE_BOLD, VIOLET, t, rt[i] + 450, 360, 2.0, 220.0)
+            }
+
+            // Worked example strip
+            let u6 = ease(t, T6, 560)
+            bloodshot.dc_kit.draw_card(mut v, "ex", 40.0, 414.0, 880.0, 78.0, u6, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ext", "WORKED EXAMPLE — SHORT BURSTS WITH MINUTES OF IDLE BETWEEN THEM",
+                58.0, 424.0, 10.0, ui.FACE_BOLD, TEAL, t, T6 + 80, 400, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ex1", "USE PACKET SWITCHING — consumes capacity only during each burst",
+                58.0, 448.0, 10.0, ui.FACE_BOLD, AMBER, t, T6 + 600, 400, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ex2", "circuit switching would reserve and waste the dedicated path through every idle period",
+                58.0, 470.0, 9.2, ui.FACE_REGULAR, BODY, t, T6 + 1400, 400, 2.0, 840.0)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L7S6Rig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Table")
+    seq.seek(bloodshot.ms(T1))
+    let _ = seq.beat("Path")
+    seq.seek(bloodshot.ms(T2))
+    let _ = seq.beat("Setup delay")
+    seq.seek(bloodshot.ms(T3))
+    let _ = seq.beat("Overload")
+    seq.seek(bloodshot.ms(T4))
+    let _ = seq.beat("Bandwidth")
+    seq.seek(bloodshot.ms(T5))
+    let _ = seq.beat("Overhead")
+    seq.seek(bloodshot.ms(T6))
+    let _ = seq.beat("Worked example")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<L7S6Rig> {
+        title: "DC Lecture 7 - S6 Switching Comparison"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: L7S6Rig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l7/s6_sfx.wav"
+                let voice = "/tmp/opencode/tts/l7/s6_switch_cmp_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L7 S6: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l7/s6_sfx.wav"
+            let voice = "/tmp/opencode/tts/l7/s6_switch_cmp_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L7 S6: ${e.detail}"); 1u8 }
+        }
+    }
+}

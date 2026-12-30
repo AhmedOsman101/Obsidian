@@ -1,0 +1,270 @@
+/// Data Communication - Lecture 2, Section 4: Why a Signal Exists.
+namespace bloodshot.dc_l2_s4_signals
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const PANEL_SOFT: ui.Color = bloodshot.dc_kit.PANEL_SOFT
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+
+priv const DUR_MS: u64 = 64600
+priv const VOICE_START_MS: u64 = 350
+priv const TA: u64 = 3235
+priv const TALONE: u64 = 14872
+priv const TENC: u64 = 19731
+priv const TMIC: u64 = 29957
+priv const TTERMS: u64 = 35572
+priv const TCODE: u64 = 54550
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn draw_chain(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // Signal travelling from transmitter to receiver over the medium
+    let aw = fade(t, TA + 350, 500)
+    if aw > 0.01 {
+        let ax = ui.canvas.StrokeStyle { width: 1.6, ink: bloodshot.with_alpha(MUTED, 0.45 * aw) }
+        sk.line(ui.canvas.Pt.new(228.0, 190.0), ui.canvas.Pt.new(732.0, 190.0), ax)
+        let phase = bloodshot.secs(t) * 2.4
+        let n: u64 = 56
+        let st = ui.canvas.StrokeStyle { width: 2.4, ink: bloodshot.with_alpha(CYAN, 0.95 * aw), caps: 1u32 }
+        for i in 0..n {
+            let u0 = i.to_f32() / n.to_f32()
+            let u1 = (i + 1).to_f32() / n.to_f32()
+            let x0 = 240.0 + u0 * 480.0
+            let x1 = 240.0 + u1 * 480.0
+            let y0 = 190.0 - std.f32.sin(u0 * 14.0 - phase) * 14.0
+            let y1 = 190.0 - std.f32.sin(u1 * 14.0 - phase) * 14.0
+            sk.line(ui.canvas.Pt.new(x0, y0), ui.canvas.Pt.new(x1, y1), st)
+        }
+        let cyc = (bloodshot.secs(t) * 0.5) - std.f32.floor(bloodshot.secs(t) * 0.5)
+        let pst = ui.canvas.StrokeStyle { width: 3.4, ink: bloodshot.with_alpha(AMBER, 0.95 * aw) }
+        sk.pulse(ui.canvas.Pt.new(240.0, 190.0), ui.canvas.Pt.new(480.0, 190.0), ui.canvas.Pt.new(720.0, 190.0),
+            if cyc > 0.14 { cyc - 0.14 } else { 0.0 }, cyc, 30.0, pst)
+    }
+
+    // Text coding bits and pixel grid
+    let ac = fade(t, TCODE + 320, 460)
+    if ac > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(CYAN, 0.85 * ac), caps: 1u32 }
+        let bits: [f32; 8] = [1.0, 0.0, 1.0, 1.1, 0.0, 0.0, 1.0, 0.0]
+        for k in 0..8 {
+            let bx = 322.0 + k.to_f32() * 17.0
+            let by: f32 = if bits[k] > 0.5 { 404.0 } else { 416.0 }
+            if k > 0 {
+                let py: f32 = if bits[k - 1] > 0.5 { 404.0 } else { 416.0 }
+                if py != by {
+                    sk.line(ui.canvas.Pt.new(bx, py), ui.canvas.Pt.new(bx, by), st)
+                }
+            }
+            sk.line(ui.canvas.Pt.new(bx, by), ui.canvas.Pt.new(bx + 17.0, by), st)
+        }
+        // Pixel grid 4x4 for images
+        let gs = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(AMBER, 0.85 * ac), caps: 1u32 }
+        for r in 0..4 {
+            for c in 0..4 {
+                let px = 772.0 + c.to_f32() * 15.0
+                let py = 398.0 + r.to_f32() * 15.0
+                let on = (r + c) % 2 == 0
+                if on {
+                    let st2 = ui.canvas.StrokeStyle { width: 13.0, ink: bloodshot.with_alpha(AMBER, 0.55 * ac) }
+                    sk.line(ui.canvas.Pt.new(px + 7.0, py + 7.0), ui.canvas.Pt.new(px + 7.5, py + 7.0), st2)
+                }
+            }
+        }
+        let box = ui.canvas.StrokeStyle { width: 1.6, ink: bloodshot.with_alpha(AMBER, 0.7 * ac), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(772.0, 398.0), ui.canvas.Pt.new(832.0, 398.0), box)
+        sk.line(ui.canvas.Pt.new(832.0, 398.0), ui.canvas.Pt.new(832.0, 458.0), box)
+        sk.line(ui.canvas.Pt.new(832.0, 458.0), ui.canvas.Pt.new(772.0, 458.0), box)
+        sk.line(ui.canvas.Pt.new(772.0, 458.0), ui.canvas.Pt.new(772.0, 398.0), box)
+    }
+
+    v.canvas("l2_s4_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct SignalsRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for SignalsRig {
+    fn draw(r: SignalsRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 2", "SECTION 4 / 10",
+                "Why a Signal Exists", 4u64, 10u64)
+
+            // Card A: the physical signal
+            let ua = ease(t, TA, 560)
+            bloodshot.dc_kit.draw_card(mut v, "sig_card", 40.0, 122.0, 880.0, 132.0, ua, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sig_ttl",
+                "A SIGNAL IS THE PHYSICAL QUANTITY THAT CARRIES DATA",
+                58.0, 132.0, 11.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TA + 80, 420, 6.0, 460.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sig_sub",
+                "voltage  ·  current  ·  electromagnetic wave",
+                58.0, 148.0, 10.0, bloodshot.dc_kit.FACE_REG, MUTED, t, TA + 180, 420, 5.0, 460.0)
+
+            // TX / RX boxes
+            let ue = ease(t, TENC, 560)
+            if ue > 0.01 {
+                let a = ui.clamp01(ue * 1.6)
+                let _ = bloodshot.draw_panel_spec(mut v, "tx_box", ui.Rect.new(58.0, 168.0, 166.0, 50.0),
+                    bloodshot.PanelSpec {
+                        radius: 10.0
+                        fill: bloodshot.with_alpha(PANEL_SOFT, a)
+                        border: bloodshot.with_alpha(CYAN, 0.55 * a)
+                        border_w: 1.0
+                    })
+                let _ = bloodshot.draw_panel_spec(mut v, "rx_box", ui.Rect.new(736.0, 168.0, 166.0, 50.0),
+                    bloodshot.PanelSpec {
+                        radius: 10.0
+                        fill: bloodshot.with_alpha(PANEL_SOFT, a)
+                        border: bloodshot.with_alpha(TEAL, 0.55 * a)
+                        border_w: 1.0
+                    })
+            }
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tx_t", "TRANSMITTER",
+                70.0, 175.0, 10.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TENC + 140, 420, 5.0, 140.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tx_e", "encoder maps data",
+                70.0, 190.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TENC + 220, 420, 4.0, 146.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tx_e2", "onto levels or light",
+                70.0, 202.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, TENC + 260, 420, 4.0, 146.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rx_t", "RECEIVER",
+                748.0, 175.0, 10.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TENC + 300, 420, 5.0, 140.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rx_e", "decoder reverses",
+                748.0, 190.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TENC + 380, 420, 4.0, 146.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rx_e2", "the mapping back",
+                748.0, 202.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, TENC + 420, 420, 4.0, 146.0)
+
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "alone_cap",
+                "data alone cannot travel — the signal carries it across",
+                320.0, 220.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TALONE, 440, 4.0, 340.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "mic_cap",
+                "microphone: voice  ->  varying voltage",
+                320.0, 234.0, 9.5, bloodshot.dc_kit.FACE_BOLD, MUTED, t, TMIC, 440, 4.0, 340.0)
+
+            // Row B: four terms
+            let tt: [u64; 4] = [TTERMS, TTERMS + 900, TTERMS + 1900, TTERMS + 3200]
+            let labels: [str; 4] = ["DATA", "SIGNAL", "SIGNALING", "TRANSMISSION"]
+            let lines: [[str; 3]; 4] = [
+                ["conveys", "information", ""],
+                ["electric or", "electromagnetic", "representation"],
+                ["propagation along", "a medium", ""],
+                ["communication by", "propagation and", "processing of signals"],
+            ]
+            let cols: [ui.Color; 4] = [CYAN, AMBER, TEAL, VIOLET]
+            for i in 0..4 {
+                let x = 40.0 + i.to_f32() * 219.0
+                let u = ease(t, tt[i], 560)
+                bloodshot.dc_kit.draw_card(mut v, "tm_$i", x, 264.0, 203.0, 112.0, u, cols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "tml_$i", labels[i],
+                    x + 14.0, 276.0, 13.0, bloodshot.dc_kit.FACE_BOLD, cols[i], t, tt[i] + 80, 440, 8.0, 120.0)
+                for k in 0..3 {
+                    bloodshot.dc_kit.rise_text(mut v, mut stage, "tmd_${i}_$k", lines[i][k],
+                        x + 14.0, 298.0 + k.to_f32() * 15.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY,
+                        t, tt[i] + 180 + k * 140, 420, 4.0, 175.0)
+                }
+            }
+
+            // Row C: coding
+            let uc = ease(t, TCODE, 560)
+            bloodshot.dc_kit.draw_card(mut v, "txt_card", 40.0, 388.0, 430.0, 84.0, uc, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "txt_l", "TEXT — IRA / ASCII",
+                58.0, 398.0, 12.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TCODE + 80, 440, 6.0, 240.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "txt_s", "7-bit code with a parity bit",
+                58.0, 418.0, 10.5, bloodshot.dc_kit.FACE_REG, BODY, t, TCODE + 200, 420, 4.0, 240.0)
+
+            bloodshot.dc_kit.draw_card(mut v, "img_card", 490.0, 388.0, 430.0, 84.0, uc, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "img_l", "IMAGES — PIXELS",
+                508.0, 398.0, 12.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TCODE + 500, 440, 6.0, 240.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "img_s", "each pixel = bits per pixel",
+                508.0, 418.0, 10.5, bloodshot.dc_kit.FACE_REG, BODY, t, TCODE + 620, 420, 4.0, 240.0)
+
+            draw_chain(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<SignalsRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Signal")
+    seq.seek(bloodshot.ms(TALONE))
+    let _ = seq.beat("Alone")
+    seq.seek(bloodshot.ms(TENC))
+    let _ = seq.beat("Encode")
+    seq.seek(bloodshot.ms(TMIC))
+    let _ = seq.beat("Microphone")
+    seq.seek(bloodshot.ms(TTERMS))
+    let _ = seq.beat("Terms")
+    seq.seek(bloodshot.ms(TCODE))
+    let _ = seq.beat("Coding")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<SignalsRig> {
+        title: "DC Lecture 2 - S4 Signals"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: SignalsRig { pad: 0.0 }
+        auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l2_v2/s4_sfx.wav"
+                let voice = "/tmp/opencode/tts/l2_v2/s4_signals_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L2 S4: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l2_v2/s4_sfx.wav"
+            let voice = "/tmp/opencode/tts/l2_v2/s4_signals_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L2 S4: ${e.detail}"); 1u8 }
+        }
+    }
+}

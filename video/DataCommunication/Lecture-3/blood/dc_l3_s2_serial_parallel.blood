@@ -1,0 +1,227 @@
+/// Data Communication - Lecture 3, Section 2: Serial vs Parallel.
+namespace bloodshot.dc_l3_s2_serial_parallel
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 35500
+priv const VOICE_START_MS: u64 = 350
+priv const TSER: u64 = 450
+priv const TPAR: u64 = 5000
+priv const TSLOW: u64 = 8850
+priv const TFAST: u64 = 10400
+priv const TWHY: u64 = 14780
+priv const TFAIL: u64 = 19400
+priv const TEX: u64 = 28360
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn draw_sketches(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // Serial: one bit stream over time
+    let a1 = fade(t, TSER + 420, 500)
+    if a1 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(CYAN, 0.92 * a1), caps: 1u32 }
+        let bits: [f32; 8] = [1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0]
+        let bw: f32 = 23.0
+        for b in 0..8 {
+            let bx = 270.0 + b.to_f32() * bw
+            let by: f32 = if bits[b] > 0.5 { 206.0 } else { 228.0 }
+            if b > 0 {
+                let py: f32 = if bits[b - 1] > 0.5 { 206.0 } else { 228.0 }
+                if py != by {
+                    sk.line(ui.canvas.Pt.new(bx, py), ui.canvas.Pt.new(bx, by), st)
+                }
+            }
+            sk.line(ui.canvas.Pt.new(bx, by), ui.canvas.Pt.new(bx + bw, by), st)
+        }
+        let ax = ui.canvas.StrokeStyle { width: 1.0, ink: bloodshot.with_alpha(MUTED, 0.4 * a1), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(268.0, 238.0), ui.canvas.Pt.new(454.0, 238.0), ax)
+        let cyc = (bloodshot.secs(t) * 0.5) - std.f32.floor(bloodshot.secs(t) * 0.5)
+        sk.pulse(ui.canvas.Pt.new(268.0, 250.0), ui.canvas.Pt.new(360.0, 250.0), ui.canvas.Pt.new(454.0, 250.0),
+            if cyc > 0.16 { cyc - 0.16 } else { 0.0 }, cyc, 18.0,
+            ui.canvas.StrokeStyle { width: 2.2, ink: bloodshot.with_alpha(CYAN, 0.9 * a1) })
+    }
+
+    // Parallel: eight lines, a whole byte column travelling together
+    let a2 = fade(t, TPAR + 420, 500)
+    if a2 > 0.01 {
+        let ln = ui.canvas.StrokeStyle { width: 1.2, ink: bloodshot.with_alpha(MUTED, 0.4 * a2), caps: 1u32 }
+        let bits: [f32; 8] = [1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0]
+        for k in 0..8 {
+            let y = 154.0 + k.to_f32() * 13.0
+            sk.line(ui.canvas.Pt.new(716.0, y), ui.canvas.Pt.new(902.0, y), ln)
+        }
+        let cyc = (bloodshot.secs(t) * 0.45) - std.f32.floor(bloodshot.secs(t) * 0.45)
+        let cx = 720.0 + cyc * 178.0
+        for k in 0..8 {
+            let y = 154.0 + k.to_f32() * 13.0
+            let ink = if bits[k] > 0.5 { bloodshot.with_alpha(AMBER, 0.95 * a2) } else { bloodshot.with_alpha(MUTED, 0.7 * a2) }
+            let pst = ui.canvas.StrokeStyle { width: 4.0, ink: ink, caps: 1u32 }
+            sk.line(ui.canvas.Pt.new(cx - 4.0, y), ui.canvas.Pt.new(cx + 4.0, y), pst)
+        }
+    }
+
+    v.canvas("l3_s2_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct SerialParallelRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for SerialParallelRig {
+    fn draw(r: SerialParallelRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 2 / 10",
+                "Serial vs Parallel Transmission", 2u64, 10u64)
+
+            // Serial card
+            let us = ease(t, TSER, 560)
+            bloodshot.dc_kit.draw_card(mut v, "ser_card", 40.0, 122.0, 430.0, 190.0, us, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ser_t", "SERIAL",
+                58.0, 132.0, 15.0, ui.FACE_BOLD, CYAN, t, TSER + 80, 440, 7.0, 200.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ser_1", "one bit after another",
+                58.0, 164.0, 10.5, ui.FACE_REGULAR, BODY, t, TSER + 160, 440, 4.0, 200.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ser_2", "one data line + return",
+                58.0, 182.0, 10.5, ui.FACE_REGULAR, BODY, t, TSER + 260, 440, 4.0, 200.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ser_3", "cheap",
+                58.0, 216.0, 10.5, ui.FACE_BOLD, TEAL, t, TSLOW, 440, 4.0, 120.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ser_4", "slower per transfer",
+                58.0, 234.0, 10.5, ui.FACE_BOLD, AMBER, t, TSLOW + 300, 440, 4.0, 200.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ser_5", "long distances",
+                58.0, 272.0, 10.5, ui.FACE_BOLD, CYAN, t, TWHY, 440, 4.0, 200.0)
+
+            // Parallel card
+            let up = ease(t, TPAR, 560)
+            bloodshot.dc_kit.draw_card(mut v, "par_card", 490.0, 122.0, 430.0, 190.0, up, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "par_t", "PARALLEL",
+                508.0, 132.0, 15.0, ui.FACE_BOLD, AMBER, t, TPAR + 80, 440, 7.0, 220.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "par_1", "one line per bit",
+                508.0, 164.0, 10.5, ui.FACE_REGULAR, BODY, t, TPAR + 160, 440, 4.0, 190.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "par_2", "a whole word at once",
+                508.0, 182.0, 10.5, ui.FACE_REGULAR, BODY, t, TPAR + 260, 440, 4.0, 190.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "par_3", "fast in one clock cycle",
+                508.0, 216.0, 10.5, ui.FACE_BOLD, TEAL, t, TFAST, 440, 4.0, 190.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "par_4", "expensive",
+                508.0, 234.0, 10.5, ui.FACE_BOLD, RED, t, TFAST + 300, 440, 4.0, 120.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "par_5", "fails over distance",
+                508.0, 272.0, 10.5, ui.FACE_BOLD, RED, t, TFAIL, 440, 4.0, 190.0)
+
+            // Why serial / why parallel
+            let uw = ease(t, TWHY, 560)
+            bloodshot.dc_kit.draw_card(mut v, "why_card", 40.0, 324.0, 430.0, 100.0, uw, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "why_t", "WHY SERIAL GOES FAR",
+                58.0, 334.0, 11.0, ui.FACE_BOLD, TEAL, t, TWHY + 80, 440, 5.0, 280.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "why_1", "bits stay synchronized in order",
+                58.0, 358.0, 10.5, ui.FACE_REGULAR, BODY, t, TWHY + 180, 440, 4.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "why_2", "one pair of wires, one stream",
+                58.0, 378.0, 10.0, ui.FACE_REGULAR, MUTED, t, TWHY + 400, 440, 4.0, 380.0)
+
+            let uf = ease(t, TFAIL, 560)
+            bloodshot.dc_kit.draw_card(mut v, "fail_card", 490.0, 324.0, 430.0, 100.0, uf, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "fail_t", "WHY PARALLEL FAILS",
+                508.0, 334.0, 11.0, ui.FACE_BOLD, RED, t, TFAIL + 80, 440, 5.0, 280.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "fail_1", "wires skew: lengths, capacitance differ",
+                508.0, 358.0, 10.5, ui.FACE_REGULAR, BODY, t, TFAIL + 180, 440, 4.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "fail_2", "bits that left together arrive apart",
+                508.0, 378.0, 10.0, ui.FACE_REGULAR, MUTED, t, TFAIL + 500, 440, 4.0, 400.0)
+
+            // Examples strip
+            let ue = ease(t, TEX, 560)
+            bloodshot.dc_kit.draw_card(mut v, "ex_card", 40.0, 434.0, 880.0, 56.0, ue, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ex_1",
+                "SERIAL: USB · UART · RS-232 · RS-485      PARALLEL: printer cables · CPU-to-memory buses",
+                58.0, 452.0, 10.5, ui.FACE_REGULAR, BODY, t, TEX + 100, 460, 4.0, 840.0)
+
+            draw_sketches(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<SerialParallelRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Serial")
+    seq.seek(bloodshot.ms(TPAR))
+    let _ = seq.beat("Parallel")
+    seq.seek(bloodshot.ms(TSLOW))
+    let _ = seq.beat("Cheap and fast")
+    seq.seek(bloodshot.ms(TWHY))
+    let _ = seq.beat("Distance")
+    seq.seek(bloodshot.ms(TFAIL))
+    let _ = seq.beat("Skew")
+    seq.seek(bloodshot.ms(TEX))
+    let _ = seq.beat("Examples")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<SerialParallelRig> {
+        title: "DC Lecture 3 - S2 Serial vs Parallel"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: SerialParallelRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l3/s2_sfx.wav"
+                let voice = "/tmp/opencode/tts/l3/s2_serial_parallel_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L3 S2: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l3/s2_sfx.wav"
+            let voice = "/tmp/opencode/tts/l3/s2_serial_parallel_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L3 S2: ${e.detail}"); 1u8 }
+        }
+    }
+}

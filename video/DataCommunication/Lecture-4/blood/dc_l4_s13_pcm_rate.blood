@@ -1,0 +1,209 @@
+/// Data Communication - Lecture 4, Section 13: PCM quantization, bit rate, examples, SNR.
+namespace bloodshot.dc_l4_s13_pcm_rate
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 88000
+priv const VOICE_START_MS: u64 = 350
+priv const T0: u64 = 450
+priv const TMAP: u64 = 16900
+priv const TERR: u64 = 25100
+priv const TRB: u64 = 35700
+priv const TVOICE: u64 = 41100
+priv const TN: u64 = 48200
+priv const TTV: u64 = 58800
+priv const TREG: u64 = 66100
+priv const TSNR: u64 = 76500
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+@derive(Copy)
+pub struct PcmRateRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for PcmRateRig {
+    fn draw(r: PcmRateRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 13 / 13",
+                "PCM Quantization, Bit Rate, and SNR", 13u64, 13u64)
+
+            // Quantization setup card
+            let u0 = ease(t, T0, 560)
+            bloodshot.dc_kit.draw_card(mut v, "qz_card", 40.0, 110.0, 880.0, 78.0, u0, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qz_t", "QUANTIZATION — RANGE 0 V TO 4 V, 3 BITS PER SAMPLE, 8 LEVELS",
+                58.0, 118.0, 10.0, ui.FACE_BOLD, CYAN, t, T0 + 80, 420, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qz_1", "step size  delta = (4 - 0) / 2^3 = 0.5 V",
+                58.0, 144.0, 10.5, ui.FACE_BOLD, BODY, t, T0 + 400, 420, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "qz_2", "midpoint levels  0.25  0.75  1.25  1.75  2.25  2.75  3.25  3.75 V",
+                58.0, 166.0, 10.0, ui.FACE_REGULAR, MUTED, t, T0 + 1600, 420, 3.0, 840.0)
+
+            // Samples table card
+            let um = ease(t, TMAP, 560)
+            bloodshot.dc_kit.draw_card(mut v, "tb_card", 40.0, 192.0, 430.0, 102.0, um, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tb_t", "SAMPLE -> LEVEL -> INDEX -> CODE",
+                58.0, 199.0, 9.0, ui.FACE_BOLD, TEAL, t, TMAP + 80, 420, 3.0, 392.0)
+            let rows: [str; 4] = [
+                "0.2 V  ->  0.25 V   idx 0   ->  000",
+                "1.6 V  ->  1.75 V   idx 3   ->  011",
+                "2.4 V  ->  2.25 V   idx 4   ->  100",
+                "3.9 V  ->  3.75 V   idx 7   ->  111",
+            ]
+            let rt: [u64; 4] = [TMAP + 200, TMAP + 2200, TMAP + 4200, TMAP + 6200]
+            for i in 0..4 {
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "tb_$i", rows[i],
+                    58.0, 221.0 + i.to_f32() * 15.0, 9.5, ui.FACE_REGULAR, BODY, t, rt[i], 400, 3.0, 392.0)
+            }
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tb_s", "serial stream  000 | 011 | 100 | 111",
+                58.0, 282.0, 8.5, ui.FACE_BOLD, AMBER, t, TMAP + 8000, 400, 2.0, 392.0)
+
+            // Resolution card
+            let ue = ease(t, TERR, 560)
+            bloodshot.dc_kit.draw_card(mut v, "rs_card", 490.0, 194.0, 430.0, 100.0, ue, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rs_t", "RESOLUTION — ERROR AND BIT COST",
+                508.0, 202.0, 9.0, ui.FACE_BOLD, AMBER, t, TERR + 80, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rs_1", "midpoint uniform quantizer: |error| <= delta / 2 = 0.25 V",
+                508.0, 228.0, 9.5, ui.FACE_BOLD, BODY, t, TERR + 200, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rs_2", "overload outside the range — the bound no longer holds",
+                508.0, 250.0, 9.5, ui.FACE_REGULAR, MUTED, t, TERR + 3200, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rs_3", "one more bit: doubles the levels, halves delta",
+                508.0, 270.0, 9.5, ui.FACE_BOLD, AMBER, t, TERR + 6200, 420, 3.0, 392.0)
+
+            // Bit rate + voice card
+            let ur = ease(t, TRB, 560)
+            bloodshot.dc_kit.draw_card(mut v, "rb_card", 40.0, 298.0, 430.0, 108.0, ur, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rb_t", "PCM BIT RATE   R_b = f_s × n   ·   Q = 2^n",
+                58.0, 306.0, 10.5, ui.FACE_BOLD, CYAN, t, TRB + 80, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rb_1", "no compression, framing, or error-control overhead",
+                58.0, 330.0, 9.0, ui.FACE_REGULAR, MUTED, t, TRB + 600, 420, 2.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rb_2", "FILTERED VOICE below 4000 Hz,  f_s = 8000,  n = 8",
+                58.0, 356.0, 10.0, ui.FACE_BOLD, TEAL, t, TVOICE, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rb_3", "Q = 256  ->  R_b = 8000 × 8 = 64,000 bit/s = 64 kbit/s",
+                58.0, 378.0, 9.5, ui.FACE_REGULAR, BODY, t, TVOICE + 600, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rb_4", "one 8-bit code every 125 us  ·  a payload rate, not a bandwidth limit",
+                58.0, 394.0, 8.5, ui.FACE_REGULAR, MUTED, t, TVOICE + 1400, 420, 2.0, 400.0)
+
+            // 10 kHz + TV card
+            let un = ease(t, TN, 560)
+            bloodshot.dc_kit.draw_card(mut v, "nn_card", 490.0, 298.0, 430.0, 108.0, un, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "nn_t", "NEW SOURCE — B = 10 kHz, Q = 1024, f_s = 24 ksample/s",
+                508.0, 306.0, 9.5, ui.FACE_BOLD, VIOLET, t, TN + 80, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "nn_1", "24 > 2 × 10  ·  n = log2 1024 = 10 bits/sample",
+                508.0, 330.0, 9.5, ui.FACE_REGULAR, BODY, t, TN + 200, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "nn_2", "R_b = 24,000 × 10 = 240,000 bit/s = 240 kbit/s",
+                508.0, 352.0, 10.0, ui.FACE_BOLD, VIOLET, t, TN + 3200, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "nn_3", "TELEVISION  B = 4.6 MHz, 10 bits/sample:",
+                508.0, 374.0, 9.0, ui.FACE_BOLD, AMBER, t, TTV, 420, 2.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "nn_4", "9.2 Msample/s -> 92 Mbit/s ideal  ·  10 Msample/s -> 100 Mbit/s practical",
+                508.0, 394.0, 8.5, ui.FACE_REGULAR, BODY, t, TTV + 600, 420, 2.0, 400.0)
+
+            // Regeneration strip
+            let ug = ease(t, TREG, 560)
+            bloodshot.dc_kit.draw_card(mut v, "rg_card", 40.0, 410.0, 880.0, 42.0, ug, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rg_1",
+                "REGENERATOR decides symbols and makes a fresh waveform — wrong decisions create errors; quantization loss stays at the source",
+                58.0, 416.0, 8.5, ui.FACE_REGULAR, BODY, t, TREG + 100, 440, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rg_2",
+                "compression lowers the required bit rate — it does not create physical channel bandwidth",
+                58.0, 434.0, 8.5, ui.FACE_BOLD, AMBER, t, TREG + 4200, 440, 3.0, 840.0)
+
+            // SNR card
+            let us = ease(t, TSNR, 560)
+            bloodshot.dc_kit.draw_card(mut v, "sn_card", 40.0, 454.0, 880.0, 42.0, us, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sn_1",
+                "SNR_q ≈ 6.02n + 1.76 dB   ·   30 dB target:  n >= 4.69 -> n = 5, Q = 32",
+                58.0, 462.0, 9.0, ui.FACE_BOLD, RED, t, TSNR + 100, 420, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sn_2",
+                "R_b = 7000 × 5 = 35,000 bit/s = 35 kbit/s   ·   6.02(5) + 1.76 = 31.86 dB meets 30 dB; 4 bits gives 25.84 dB",
+                58.0, 480.0, 8.5, ui.FACE_REGULAR, BODY, t, TSNR + 5000, 420, 2.0, 840.0)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<PcmRateRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Quantization")
+    seq.seek(bloodshot.ms(TMAP))
+    let _ = seq.beat("Mapping")
+    seq.seek(bloodshot.ms(TERR))
+    let _ = seq.beat("Resolution")
+    seq.seek(bloodshot.ms(TRB))
+    let _ = seq.beat("Bit rate")
+    seq.seek(bloodshot.ms(TVOICE))
+    let _ = seq.beat("Filtered voice")
+    seq.seek(bloodshot.ms(TN))
+    let _ = seq.beat("New source")
+    seq.seek(bloodshot.ms(TTV))
+    let _ = seq.beat("Television")
+    seq.seek(bloodshot.ms(TREG))
+    let _ = seq.beat("Regeneration")
+    seq.seek(bloodshot.ms(TSNR))
+    let _ = seq.beat("SNR")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<PcmRateRig> {
+        title: "DC Lecture 4 - S13 PCM Rate"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: PcmRateRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l4/s13_sfx.wav"
+                let voice = "/tmp/opencode/tts/l4/s13_pcm_rate_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L4 S13: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l4/s13_sfx.wav"
+            let voice = "/tmp/opencode/tts/l4/s13_pcm_rate_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L4 S13: ${e.detail}"); 1u8 }
+        }
+    }
+}

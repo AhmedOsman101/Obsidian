@@ -1,0 +1,317 @@
+/// Data Communication - Lecture 1, Section 1: Title & Overview.
+/// Stage coordinates: 960 x 540 points (1920 x 1080 px @ Retina 2x, 30 fps).
+namespace bloodshot.dc_l1_s1_intro
+
+priv const BG0: ui.Color = ui.Color.srgb(7u8, 11u8, 24u8, 1.0)
+priv const PANEL: ui.Color = ui.Color.srgb(17u8, 28u8, 54u8, 0.88)
+priv const BORDER: ui.Color = ui.Color.srgb(56u8, 189u8, 248u8, 0.22)
+priv const INK: ui.Color = ui.Color.srgb(234u8, 241u8, 251u8, 1.0)
+priv const BODY: ui.Color = ui.Color.srgb(211u8, 223u8, 242u8, 1.0)
+priv const MUTED: ui.Color = ui.Color.srgb(147u8, 167u8, 196u8, 1.0)
+priv const CYAN: ui.Color = ui.Color.srgb(56u8, 189u8, 248u8, 1.0)
+priv const AMBER: ui.Color = ui.Color.srgb(251u8, 191u8, 36u8, 1.0)
+priv const VIOLET: ui.Color = ui.Color.srgb(167u8, 139u8, 250u8, 1.0)
+priv const TEAL: ui.Color = ui.Color.srgb(45u8, 212u8, 191u8, 1.0)
+priv const GRID: ui.Color = ui.Color.srgb(255u8, 255u8, 255u8, 0.025)
+
+priv const DUR_MS: u64 = 13600
+priv const VOICE_START_MS: u64 = 350
+
+priv fn ease_out(t: u64, start_ms: u64, dur_ms: u64) -> f32 {
+    bloodshot.ease_at(bloodshot.Ease.ExpoOut, bloodshot.ramp(t, bloodshot.ms(start_ms), bloodshot.ms(dur_ms)))
+}
+
+priv fn fade_in(t: u64, start_ms: u64, dur_ms: u64) -> f32 {
+    bloodshot.smoother(bloodshot.ramp(t, bloodshot.ms(start_ms), bloodshot.ms(dur_ms)))
+}
+
+
+priv fn rise_text(
+    mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, text: str, x: f32, y: f32, size_pt: f32, face: u8,
+    ink: ui.Color, t: u64, start_ms: u64, dur_ms: u64, lift_pt: f32, w: f32,
+) {
+    let u = ease_out(t, start_ms, dur_ms)
+    let a = fade_in(t, start_ms, dur_ms * 7 / 10)
+    if a <= 0.01 { return }
+    draw_text_wide(mut v, mut stage, key, text, x, y + (1.0 - u) * lift_pt, size_pt, face, bloodshot.with_alpha(ink, a), w)
+}
+
+
+priv fn draw_text_wide(
+    mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, text: str, x: f32, y: f32, size_pt: f32, face: u8, ink: ui.Color, w: f32,
+) {
+    if text.len == 0 || ink.a <= 0.004 || size_pt <= 0.0 { return }
+    let bw = bloodshot.text_w(text, size_pt, face) + 4.0
+    let box_w = if w + 6.0 > bw { w + 6.0 } else { bw }
+    let lh = bloodshot.line_height(size_pt)
+    let g = stage.place_at(mut v, key, x, y, box_w, lh)
+    let txt_st = v.style(ui.Style { font: ui.Font.sized(size_pt, face), color: .Some(ink) })
+    v.text_box("t", text, ui.Sizing.Fixed { pt: box_w }, ui.Sizing.Fixed { pt: lh }, txt_st)
+    v.end(move g)
+}
+
+priv fn draw_backdrop(mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+    // Soft corner glows extending slightly off-canvas.
+    stage.bleed_begin(v)
+    let _ = bloodshot.draw_panel_spec(mut v, "glow_tr", ui.Rect.new(710.0, -140.0, 400.0, 400.0),
+        bloodshot.PanelSpec { radius: 200.0, fill: bloodshot.with_alpha(CYAN, 0.045) })
+    let _ = bloodshot.draw_panel_spec(mut v, "glow_bl", ui.Rect.new(-150.0, 340.0, 360.0, 360.0),
+        bloodshot.PanelSpec { radius: 180.0, fill: bloodshot.with_alpha(VIOLET, 0.04) })
+    stage.bleed_end(v)
+
+    let sk = bloodshot.Sketch.new()
+    let gs = ui.canvas.StrokeStyle { width: 1.0, ink: GRID }
+    sk.line(ui.canvas.Pt.new(240.0, 0.0), ui.canvas.Pt.new(240.0, 540.0), gs)
+    sk.line(ui.canvas.Pt.new(480.0, 0.0), ui.canvas.Pt.new(480.0, 540.0), gs)
+    sk.line(ui.canvas.Pt.new(720.0, 0.0), ui.canvas.Pt.new(720.0, 540.0), gs)
+    sk.line(ui.canvas.Pt.new(0.0, 270.0), ui.canvas.Pt.new(960.0, 270.0), gs)
+    v.canvas("bg_grid", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+priv fn draw_waves(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let reveal = ease_out(t, 1200, 900)
+    let phase = bloodshot.secs(t) * 2.2
+    let sk = bloodshot.Sketch.new()
+
+    // Baseline axes inside the waveform card
+    let ax_st = ui.canvas.StrokeStyle { width: 1.0, ink: bloodshot.with_alpha(MUTED, 0.28 * reveal) }
+    sk.line(ui.canvas.Pt.new(172.0, 396.0), ui.canvas.Pt.new(444.0, 396.0), ax_st)
+    sk.line(ui.canvas.Pt.new(516.0, 396.0), ui.canvas.Pt.new(788.0, 396.0), ax_st)
+
+    // Analog continuous sine wave (left half: x = 172..444, y center = 394, amp = 26)
+    let analog_n: u64 = 72
+    let analog_max = (analog_n.to_f32() * reveal).to_u64()
+    let sine_st = ui.canvas.StrokeStyle { width: 2.8, ink: bloodshot.with_alpha(CYAN, 0.96), caps: 1u32 }
+    for i in 0..analog_max {
+        let u0 = i.to_f32() / analog_n.to_f32()
+        let u1 = (i + 1).to_f32() / analog_n.to_f32()
+        let x0 = 172.0 + u0 * 272.0
+        let x1 = 172.0 + u1 * 272.0
+        let y0 = 394.0 - std.f32.sin(u0 * 18.849556 - phase) * 26.0
+        let y1 = 394.0 - std.f32.sin(u1 * 18.849556 - phase) * 26.0
+        sk.line(ui.canvas.Pt.new(x0, y0), ui.canvas.Pt.new(x1, y1), sine_st)
+    }
+
+    // Center divider chevron arrow
+    let arr_st = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(TEAL, reveal), caps: 1u32 }
+    sk.line(ui.canvas.Pt.new(462.0, 394.0), ui.canvas.Pt.new(498.0, 394.0), arr_st)
+    sk.arrow_head(ui.canvas.Pt.new(498.0, 394.0), 0.0, 7.0, 2.0, bloodshot.with_alpha(TEAL, reveal), reveal)
+
+    // Digital square wave (right half: 8 bits = 1,0,1,1,0,0,1,0)
+    let bits: [f32; 8] = [1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0]
+    let bw: f32 = 272.0 / 8.0
+    let dig_st = ui.canvas.StrokeStyle { width: 2.8, ink: bloodshot.with_alpha(AMBER, reveal), caps: 1u32 }
+    for b in 0..8 {
+        let bx = 516.0 + b.to_f32() * bw
+        let by: f32 = if bits[b] > 0.5 { 368.0 } else { 420.0 }
+        let draw_u = ui.clamp01((reveal * 8.0) - b.to_f32())
+        if draw_u > 0.02 {
+            if b > 0 {
+                let prev_y: f32 = if bits[b - 1] > 0.5 { 368.0 } else { 420.0 }
+                if prev_y != by {
+                    sk.line(ui.canvas.Pt.new(bx, prev_y), ui.canvas.Pt.new(bx, by), dig_st)
+                }
+            }
+            sk.line(ui.canvas.Pt.new(bx, by), ui.canvas.Pt.new(bx + bw * draw_u, by), dig_st)
+        }
+    }
+
+    // Bottom signal rail with travelling comet pulse
+    let rail_st = ui.canvas.StrokeStyle { width: 1.5, ink: bloodshot.with_alpha(MUTED, 0.35 * reveal) }
+    sk.line(ui.canvas.Pt.new(172.0, 484.0), ui.canvas.Pt.new(788.0, 484.0), rail_st)
+    let cyc = (bloodshot.secs(t) * 0.38) - std.f32.floor(bloodshot.secs(t) * 0.38)
+    let p0 = ui.canvas.Pt.new(172.0, 484.0)
+    let pm = ui.canvas.Pt.new(480.0, 484.0)
+    let p1 = ui.canvas.Pt.new(788.0, 484.0)
+    let s1 = cyc
+    let s0 = if cyc > 0.16 { cyc - 0.16 } else { 0.0 }
+    let pulse_st = ui.canvas.StrokeStyle { width: 3.0, ink: bloodshot.with_alpha(CYAN, 0.92 * fade_in(t, 1500, 600)) }
+    sk.pulse(p0, pm, p1, s0, s1, 40.0, pulse_st)
+
+    v.canvas("waves_cv", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct IntroRig {
+    pub badge_w: f32
+    pub title_w: f32
+    pub sub_w: f32
+    pub topics_w: f32
+    pub analog_w: f32
+    pub digital_w: f32
+    pub flow_w: f32
+    pub bits_w: f32
+}
+
+impl bloodshot.Painter for IntroRig {
+    fn draw(r: IntroRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            draw_backdrop(mut stage, mut v)
+
+            // Course badge pill
+            let b_u = ease_out(t, 120, 520)
+            let pill_w = r.badge_w + 34.0
+            let pill_x = 480.0 - pill_w * 0.5
+            let pill_y = 86.0 + (1.0 - b_u) * 14.0
+            let _ = bloodshot.draw_pill_spec(mut v, "badge_pill",
+                ui.Rect.new(pill_x, pill_y, pill_w, 26.0),
+                bloodshot.PillSpec {
+                    fill: bloodshot.with_alpha(CYAN, 0.14 * b_u)
+                    border: bloodshot.with_alpha(CYAN, 0.45 * b_u)
+                    border_w: 1.0
+                })
+            draw_text_wide(mut v, mut stage, "badge_txt",
+                "COLLEGE  ·  YEAR 3  ·  FIRST TERM",
+                480.0 - r.badge_w * 0.5, pill_y + 6.0, 11.0, ui.FACE_BOLD, bloodshot.with_alpha(CYAN, b_u), r.badge_w)
+
+            // Hero title
+            rise_text(mut v, mut stage, "title", "Data Communication",
+                480.0 - r.title_w * 0.5, 134.0, 54.0, ui.FACE_BOLD, INK, t, 260, 680, 26.0, r.title_w)
+
+            // Expanding cyan divider bar
+            let bar_u = ease_out(t, 680, 620)
+            let bar_w = 180.0 * bar_u
+            if bar_w > 1.0 {
+                let _ = bloodshot.draw_panel_spec(mut v, "accent_bar",
+                    ui.Rect.new(480.0 - bar_w * 0.5, 212.0, bar_w, 3.0),
+                    bloodshot.PanelSpec { radius: 1.5, fill: bloodshot.with_alpha(CYAN, bar_u) })
+            }
+
+            // Subtitle
+            rise_text(mut v, mut stage, "subtitle", "Lecture 1  ·  Foundations, Model & Roadmap",
+                480.0 - r.sub_w * 0.5, 232.0, 19.0, ui.FACE_MEDIUM, BODY, t, 780, 580, 16.0, r.sub_w)
+
+            // Topic strip
+            let tp_u = fade_in(t, 1100, 560)
+            draw_text_wide(mut v, mut stage, "topics",
+                "Vocabulary   ·   5-Element Model   ·   Media & Protocol   ·   6 Tasks   ·   Roadmap",
+                480.0 - r.topics_w * 0.5, 270.0, 11.5, ui.FACE_REGULAR, bloodshot.with_alpha(MUTED, tp_u), r.topics_w)
+
+            // Waveform showcase panel
+            let p_u = ease_out(t, 1080, 620)
+            let card_y = 316.0 + (1.0 - p_u) * 20.0
+            let _ = bloodshot.draw_panel_spec(mut v, "wave_card",
+                ui.Rect.new(140.0, card_y, 680.0, 144.0),
+                bloodshot.PanelSpec {
+                    radius: 16.0
+                    fill: bloodshot.with_alpha(PANEL, p_u)
+                    border: bloodshot.with_alpha(BORDER, p_u)
+                    border_w: 1.0
+                    shadow_alpha: 0.35 * p_u
+                })
+
+            draw_waves(mut v, t)
+
+            // Waveform captions
+            let lbl_a = fade_in(t, 1450, 520)
+            draw_text_wide(mut v, mut stage, "lbl_analog",
+                "ANALOG SIGNAL  (continuous)",
+                308.0 - r.analog_w * 0.5, 334.0, 11.0, ui.FACE_BOLD, bloodshot.with_alpha(CYAN, lbl_a), r.analog_w)
+            draw_text_wide(mut v, mut stage, "lbl_digital",
+                "DIGITAL SIGNAL  (discrete bits)",
+                652.0 - r.digital_w * 0.5, 334.0, 11.0, ui.FACE_BOLD, bloodshot.with_alpha(AMBER, lbl_a), r.digital_w)
+            let bit_strs: [str; 8] = ["1", "0", "1", "1", "0", "0", "1", "0"]
+            let bit_w: f32 = 272.0 / 8.0
+            for bi in 0..8 {
+                let bx = 516.0 + (bi.to_f32() + 0.5) * bit_w - 3.2
+                bloodshot.draw_text_spec(mut v, mut stage, "bit_$bi", bit_strs[bi],
+                    bloodshot.TextSpec {
+                        x: bx, y: 432.0
+                        size_pt: 10.5, face: ui.FACE_MONO, ink: bloodshot.with_alpha(MUTED, lbl_a)
+                    })
+            }
+
+            // Bottom flow caption
+            let fl_a = fade_in(t, 1800, 600)
+            draw_text_wide(mut v, mut stage, "flow_lbl",
+                "Source   ->   Transmitter   ->   Medium   ->   Receiver   ->   Destination",
+                480.0 - r.flow_w * 0.5, 498.0, 11.5, ui.FACE_MEDIUM, bloodshot.with_alpha(MUTED, fl_a), r.flow_w)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<IntroRig> needs { std.sys.Fs, bloodshot.TextHost } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Title")
+    seq.seek(bloodshot.ms(1200))
+    let _ = seq.beat("Waveforms")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    let tr = audio.sfx.Track.new(bloodshot.ms(DUR_MS), 48000u32)
+    tr.add_harmonic_tick(0.28, 523.25, -0.15, -18.0)
+    tr.add_harmonic_tick(1.12, 659.25, 0.15, -20.0)
+    bloodshot.write_wav_i16(sfx_path, tr.master_clean(-22.0, -3.0))?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+    let badge_s = "COLLEGE  ·  YEAR 3  ·  FIRST TERM"
+    let title_s = "Data Communication"
+    let sub_s = "Lecture 1  ·  Foundations, Model & Roadmap"
+    let topics_s = "Vocabulary   ·   5-Element Model   ·   Media & Protocol   ·   6 Tasks   ·   Roadmap"
+    let analog_s = "ANALOG SIGNAL  (continuous)"
+    let digital_s = "DIGITAL SIGNAL  (discrete bits)"
+    let flow_s = "Source   ->   Transmitter   ->   Medium   ->   Receiver   ->   Destination"
+    let bits_s = "1      0      1      1      0      0      1      0"
+
+    bloodshot.Scene<IntroRig> {
+        title: "DC Lecture 1 - S1 Intro"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: IntroRig {
+            badge_w: bloodshot.exact_advance(badge_s, 11.0, ui.FACE_BOLD)
+            title_w: bloodshot.exact_advance(title_s, 54.0, ui.FACE_BOLD)
+            sub_w: bloodshot.exact_advance(sub_s, 19.0, ui.FACE_MEDIUM)
+            topics_w: bloodshot.exact_advance(topics_s, 11.5, ui.FACE_REGULAR)
+            analog_w: bloodshot.exact_advance(analog_s, 11.0, ui.FACE_BOLD)
+            digital_w: bloodshot.exact_advance(digital_s, 11.0, ui.FACE_BOLD)
+            flow_w: bloodshot.exact_advance(flow_s, 11.5, ui.FACE_MEDIUM)
+            bits_w: bloodshot.exact_advance(bits_s, 10.5, ui.FACE_MONO)
+        }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l1/s1_sfx.wav"
+                let voice = "/tmp/opencode/tts/l1/s1_intro_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L1 S1: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l1/s1_sfx.wav"
+            let voice = "/tmp/opencode/tts/l1/s1_intro_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L1 S1: ${e.detail}"); 1u8 }
+        }
+    }
+}

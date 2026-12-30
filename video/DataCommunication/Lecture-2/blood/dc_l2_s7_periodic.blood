@@ -1,0 +1,289 @@
+/// Data Communication - Lecture 2, Section 7: Periodic Signals & Frequency Domain.
+namespace bloodshot.dc_l2_s7_periodic
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+priv const FREG: u8 = bloodshot.dc_kit.FACE_REG
+priv const FBOLD: u8 = bloodshot.dc_kit.FACE_BOLD
+
+// Exact l2_v2 sentence starts: [350, 8883, 19768, 27827, 34571, 47056]
+priv const DUR_MS: u64 = 58100
+priv const VOICE_START_MS: u64 = 350
+priv const TA: u64 = 450
+priv const TAMP: u64 = 8883
+priv const TFREQ: u64 = 11400
+priv const TPER: u64 = 14200
+priv const TPHASE: u64 = 16600
+priv const TWAVE: u64 = 19768
+priv const TFOUR: u64 = 27827
+priv const TSPEC: u64 = 34571
+priv const TABS: u64 = 38200
+priv const TEFF: u64 = 42100
+priv const TLIMIT: u64 = 47056
+priv const TDIST: u64 = 51200
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn draw_sketches(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // Card A: sine with amplitude and period markers
+    let a1 = fade(t, TA + 420, 500)
+    if a1 > 0.01 {
+        let ax = ui.canvas.StrokeStyle { width: 1.0, ink: bloodshot.with_alpha(MUTED, 0.4 * a1), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(632.0, 174.0), ui.canvas.Pt.new(904.0, 174.0), ax)
+        let phase = bloodshot.secs(t) * 1.6
+        let n: u64 = 40
+        let st = ui.canvas.StrokeStyle { width: 2.4, ink: bloodshot.with_alpha(CYAN, 0.95 * a1), caps: 1u32 }
+        for i in 0..n {
+            let u0 = i.to_f32() / n.to_f32()
+            let u1 = (i + 1).to_f32() / n.to_f32()
+            let x0 = 636.0 + u0 * 262.0
+            let x1 = 636.0 + u1 * 262.0
+            let y0 = 174.0 - std.f32.sin(u0 * 15.0832 - phase) * 28.0
+            let y1 = 174.0 - std.f32.sin(u1 * 15.0832 - phase) * 28.0
+            sk.line(ui.canvas.Pt.new(x0, y0), ui.canvas.Pt.new(x1, y1), st)
+        }
+        let amp_st = ui.canvas.StrokeStyle { width: 1.6, ink: bloodshot.with_alpha(AMBER, 0.85 * a1), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(640.0, 146.0), ui.canvas.Pt.new(640.0, 202.0), amp_st)
+        sk.line(ui.canvas.Pt.new(635.0, 146.0), ui.canvas.Pt.new(645.0, 146.0), amp_st)
+        sk.line(ui.canvas.Pt.new(635.0, 202.0), ui.canvas.Pt.new(645.0, 202.0), amp_st)
+        let per_st = ui.canvas.StrokeStyle { width: 1.6, ink: bloodshot.with_alpha(AMBER, 0.8 * a1), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(658.0, 212.0), ui.canvas.Pt.new(767.0, 212.0), per_st)
+        sk.line(ui.canvas.Pt.new(658.0, 207.0), ui.canvas.Pt.new(658.0, 217.0), per_st)
+        sk.line(ui.canvas.Pt.new(767.0, 207.0), ui.canvas.Pt.new(767.0, 217.0), per_st)
+    }
+
+    // Card B: wavelength wave with bracket
+    let a2 = fade(t, TWAVE + 420, 500)
+    if a2 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.3, ink: bloodshot.with_alpha(AMBER, 0.92 * a2), caps: 1u32 }
+        let n: u64 = 36
+        for i in 0..n {
+            let u0 = i.to_f32() / n.to_f32()
+            let u1 = (i + 1).to_f32() / n.to_f32()
+            let x0 = 58.0 + u0 * 392.0
+            let x1 = 58.0 + u1 * 392.0
+            let y0 = 338.0 - std.f32.sin(u0 * 12.56637) * 14.0
+            let y1 = 338.0 - std.f32.sin(u1 * 12.56637) * 14.0
+            sk.line(ui.canvas.Pt.new(x0, y0), ui.canvas.Pt.new(x1, y1), st)
+        }
+        let br = ui.canvas.StrokeStyle { width: 1.5, ink: bloodshot.with_alpha(MUTED, 0.8 * a2), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(58.0, 360.0), ui.canvas.Pt.new(254.0, 360.0), br)
+        sk.line(ui.canvas.Pt.new(58.0, 355.0), ui.canvas.Pt.new(58.0, 365.0), br)
+        sk.line(ui.canvas.Pt.new(254.0, 355.0), ui.canvas.Pt.new(254.0, 365.0), br)
+    }
+
+    // Card C: TALL spectrum bars — 48 pt breathing room from 2-column text layout!
+    let a3 = fade(t, TSPEC + 320, 460)
+    if a3 > 0.01 {
+        let base: f32 = 362.0
+        let ax = ui.canvas.StrokeStyle { width: 1.1, ink: bloodshot.with_alpha(MUTED, 0.42 * a3), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(506.0, base + 1.0), ui.canvas.Pt.new(902.0, base + 1.0), ax)
+        let st_hi = ui.canvas.StrokeStyle { width: 5.5, ink: bloodshot.with_alpha(TEAL, 0.92 * a3), caps: 1u32 }
+        let st_lo = ui.canvas.StrokeStyle { width: 5.5, ink: bloodshot.with_alpha(VIOLET, 0.65 * a3), caps: 1u32 }
+        let hs: [f32; 16] = [8.0, 18.0, 34.0, 20.0, 14.0, 40.0, 28.0, 44.0, 36.0, 22.0, 16.0, 24.0, 14.0, 9.0, 6.0, 4.0]
+        for k in 0..16 {
+            let bx = 520.0 + k.to_f32() * 24.5
+            let in_eff = k >= 4 && k <= 9
+            sk.line(ui.canvas.Pt.new(bx, base), ui.canvas.Pt.new(bx, base - hs[k]), if in_eff { st_hi } else { st_lo })
+        }
+    }
+
+    // Card D: ideal square vs band-limited rounded
+    let a4 = fade(t, TLIMIT + 420, 500)
+    if a4 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(CYAN, 0.9 * a4), caps: 1u32 }
+        let bits: [f32; 4] = [1.0, 0.0, 1.0, 0.0]
+        let bw: f32 = 62.0
+        for b in 0..4 {
+            let bx = 650.0 + b.to_f32() * bw
+            let by: f32 = if bits[b] > 0.5 { 414.0 } else { 432.0 }
+            if b > 0 {
+                let py: f32 = if bits[b - 1] > 0.5 { 414.0 } else { 432.0 }
+                if py != by {
+                    sk.line(ui.canvas.Pt.new(bx, py), ui.canvas.Pt.new(bx, by), st)
+                }
+            }
+            sk.line(ui.canvas.Pt.new(bx, by), ui.canvas.Pt.new(bx + bw, by), st)
+        }
+        let a5 = fade(t, TDIST + 120, 500)
+        if a5 > 0.01 {
+            let rst = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(AMBER, 0.92 * a5), caps: 1u32 }
+            let n: u64 = 48
+            for i in 0..n {
+                let u0 = i.to_f32() / n.to_f32()
+                let u1 = (i + 1).to_f32() / n.to_f32()
+                let ph0 = u0 * 6.2831853 * 2.0
+                let ph1 = u1 * 6.2831853 * 2.0
+                let v0 = std.f32.sin(ph0) + std.f32.sin(3.0 * ph0) / 3.0 + std.f32.sin(5.0 * ph0) / 5.0
+                let v1 = std.f32.sin(ph1) + std.f32.sin(3.0 * ph1) / 3.0 + std.f32.sin(5.0 * ph1) / 5.0
+                let x0 = 650.0 + u0 * 248.0
+                let x1 = 650.0 + u1 * 248.0
+                let y0 = 460.0 - v0 * 13.0
+                let y1 = 460.0 - v1 * 13.0
+                sk.line(ui.canvas.Pt.new(x0, y0), ui.canvas.Pt.new(x1, y1), rst)
+            }
+        }
+    }
+
+    v.canvas("l2_s7_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct PeriodicRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for PeriodicRig {
+    fn draw(r: PeriodicRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 2", "SECTION 7 / 10",
+                "Periodic Signals & the Frequency Domain", 7u64, 10u64)
+
+            // Card A: the periodic signal (DejaVu Math TeX Gyre)
+            let ua = ease(t, TA, 560)
+            bloodshot.dc_kit.draw_card(mut v, "per_card", 40.0, 114.0, 880.0, 114.0, ua, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "per_t", "THE PERIODIC SIGNAL",
+                58.0, 122.0, 11.0, FBOLD, CYAN, t, TA + 80, 440, 5.0, 300.0)
+            bloodshot.dc_kit.rise_math(mut v, mut stage, "per_f", "𝑠(𝑡)  =  𝐴 ⋅ sin(2𝜋𝑓𝑡 + 𝜑)",
+                58.0, 144.0, 20.0, INK, t, TA + 180, 460, 8.0, 380.0)
+
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "pa", "A — amplitude: peak strength",
+                58.0, 180.0, 10.0, FREG, BODY, t, TAMP, 440, 4.0, 250.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "pf", "f — frequency: cycles per second",
+                58.0, 198.0, 10.0, FREG, BODY, t, TFREQ, 440, 4.0, 250.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "pt", "T = 1/f — the period",
+                340.0, 180.0, 10.0, FREG, BODY, t, TPER, 440, 4.0, 220.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "pp", "φ — phase: position in a period",
+                340.0, 198.0, 10.0, FREG, BODY, t, TPHASE, 440, 4.0, 270.0)
+
+            // Card B: wavelength (DejaVu Math TeX Gyre)
+            let ub = ease(t, TWAVE, 560)
+            bloodshot.dc_kit.draw_card(mut v, "wl_card", 40.0, 240.0, 430.0, 134.0, ub, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "wl_t", "WAVELENGTH",
+                58.0, 248.0, 11.0, FBOLD, AMBER, t, TWAVE + 80, 440, 5.0, 160.0)
+            bloodshot.dc_kit.rise_math(mut v, mut stage, "wl_f", "𝜆  =  𝑣 ⋅ 𝑇  =  𝑣 / 𝑓",
+                58.0, 268.0, 19.0, INK, t, TWAVE + 180, 460, 7.0, 250.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "wl_s", "distance of one cycle",
+                312.0, 272.0, 9.5, FREG, BODY, t, TWAVE + 320, 440, 4.0, 144.0)
+            bloodshot.dc_kit.rise_math(mut v, mut stage, "wl_s2", "𝜆 ⋅ 𝑓 = 𝑣",
+                312.0, 290.0, 11.0, MUTED, t, TWAVE + 700, 440, 4.0, 138.0)
+
+            // Card C: frequency domain — 2-COLUMN grid frees 48 pt for tall spectrum bars!
+            let uc = ease(t, TFOUR, 560)
+            bloodshot.dc_kit.draw_card(mut v, "fd_card", 490.0, 240.0, 430.0, 134.0, uc, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "fd_t", "THE FREQUENCY DOMAIN",
+                508.0, 248.0, 11.0, FBOLD, VIOLET, t, TFOUR + 80, 440, 5.0, 300.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "fd_1", "Fourier: signal = sum of sinusoids",
+                508.0, 269.0, 9.2, FREG, BODY, t, TFOUR + 180, 440, 4.0, 196.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "fd_2", "spectrum = frequencies held",
+                714.0, 269.0, 9.2, FREG, BODY, t, TSPEC, 440, 4.0, 192.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "fd_3", "absolute BW = spectrum width",
+                508.0, 288.0, 9.2, FREG, BODY, t, TABS, 440, 4.0, 196.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "fd_4", "effective = most-energy band",
+                714.0, 288.0, 9.2, FREG, TEAL, t, TEFF, 440, 4.0, 192.0)
+
+            // Card D: channel limitation
+            let ud = ease(t, TLIMIT, 560)
+            bloodshot.dc_kit.draw_card(mut v, "lim_card", 40.0, 386.0, 880.0, 96.0, ud, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lim_t", "THE CHANNEL LIMITS BANDWIDTH",
+                58.0, 396.0, 11.0, FBOLD, RED, t, TLIMIT + 80, 440, 5.0, 420.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lim_1",
+                "A channel carries a limited band of frequencies — it limits the data rate",
+                58.0, 418.0, 10.5, FREG, BODY, t, TLIMIT + 200, 460, 4.0, 560.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lim_2",
+                "A square wave needs infinite bandwidth — cut the band and the edges distort",
+                58.0, 440.0, 10.5, FREG, BODY, t, TDIST, 460, 4.0, 580.0)
+
+            draw_sketches(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<PeriodicRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Periodic signal")
+    seq.seek(bloodshot.ms(TAMP))
+    let _ = seq.beat("Amplitude")
+    seq.seek(bloodshot.ms(TWAVE))
+    let _ = seq.beat("Wavelength")
+    seq.seek(bloodshot.ms(TFOUR))
+    let _ = seq.beat("Fourier")
+    seq.seek(bloodshot.ms(TSPEC))
+    let _ = seq.beat("Spectrum")
+    seq.seek(bloodshot.ms(TLIMIT))
+    let _ = seq.beat("Band limited")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<PeriodicRig> {
+        title: "DC Lecture 2 - S7 Periodic Signals"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: PeriodicRig { pad: 0.0 }
+        auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l2_v2/s7_sfx.wav"
+                let voice = "/tmp/opencode/tts/l2_v2/s7_periodic_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L2 S7: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l2_v2/s7_sfx.wav"
+            let voice = "/tmp/opencode/tts/l2_v2/s7_periodic_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L2 S7: ${e.detail}"); 1u8 }
+        }
+    }
+}

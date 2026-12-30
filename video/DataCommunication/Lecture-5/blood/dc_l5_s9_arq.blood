@@ -1,0 +1,185 @@
+/// Data Communication - Lecture 5, Section 9: Error control and ARQ.
+namespace bloodshot.dc_l5_s9_arq
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 91800
+priv const VOICE_START_MS: u64 = 350
+priv const T0: u64 = 450
+priv const TMODES: u64 = 7650
+priv const TTECH: u64 = 17050
+priv const TSW: u64 = 34800
+priv const TGBN: u64 = 44500
+priv const TSREJ: u64 = 57500
+priv const TWARN: u64 = 72050
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+@derive(Copy)
+pub struct ArqRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for ArqRig {
+    fn draw(r: ArqRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 5", "SECTION 9 / 10",
+                "Error Control & ARQ", 9u64, 10u64)
+
+            // Failure modes + techniques
+            let u0 = ease(t, T0, 560)
+            bloodshot.dc_kit.draw_card(mut v, "fm", 40.0, 112.0, 430.0, 100.0, u0, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "fmt", "TWO FAILURE MODES",
+                58.0, 122.0, 10.5, ui.FACE_BOLD, RED, t, TMODES, 420, 4.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "fm1", "LOST FRAME: never arrives, or too errored to use",
+                58.0, 148.0, 9.5, ui.FACE_REGULAR, BODY, t, TMODES + 260, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "fm2", "DAMAGED FRAME: bit errors, still recognizable",
+                58.0, 174.0, 9.5, ui.FACE_REGULAR, BODY, t, TMODES + 1600, 420, 3.0, 392.0)
+
+            let ut = ease(t, TTECH, 560)
+            bloodshot.dc_kit.draw_card(mut v, "tc", 490.0, 112.0, 430.0, 100.0, ut, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tct", "ARQ TECHNIQUES  (AUTOMATIC REPEAT REQUEST)",
+                508.0, 122.0, 10.0, ui.FACE_BOLD, CYAN, t, TTECH + 80, 420, 4.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tc1", "error detection (CRC)  ·  positive ACK if OK",
+                508.0, 148.0, 9.5, ui.FACE_REGULAR, BODY, t, TTECH + 260, 420, 3.0, 392.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tc2", "timeout retransmit  ·  negative ACK + retransmit",
+                508.0, 174.0, 9.5, ui.FACE_REGULAR, BODY, t, TTECH + 1600, 420, 3.0, 392.0)
+
+            // Three ARQ cards
+            let u1 = ease(t, TSW, 560)
+            bloodshot.dc_kit.draw_card(mut v, "a1", 40.0, 224.0, 280.0, 166.0, u1, MUTED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a1t", "STOP-AND-WAIT ARQ",
+                54.0, 236.0, 10.5, ui.FACE_BOLD, CYAN, t, TSW + 80, 420, 4.0, 252.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a1a", "1 frame at a time",
+                54.0, 266.0, 9.5, ui.FACE_BOLD, BODY, t, TSW + 240, 420, 3.0, 252.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a1b", "damaged frame discarded",
+                54.0, 290.0, 9.5, ui.FACE_REGULAR, BODY, t, TSW + 700, 420, 3.0, 252.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a1b2", "timeout triggers resend",
+                54.0, 310.0, 9.5, ui.FACE_REGULAR, BODY, t, TSW + 900, 420, 3.0, 252.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a1c", "simplistic but inefficient",
+                54.0, 352.0, 9.5, ui.FACE_BOLD, AMBER, t, TSW + 2200, 420, 3.0, 252.0)
+
+            let u2 = ease(t, TGBN, 560)
+            bloodshot.dc_kit.draw_card(mut v, "a2", 340.0, 224.0, 280.0, 166.0, u2, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a2t", "GO-BACK-N ARQ",
+                354.0, 236.0, 10.5, ui.FACE_BOLD, TEAL, t, TGBN + 80, 420, 4.0, 252.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a2a", "sliding window + REJ",
+                354.0, 266.0, 9.5, ui.FACE_BOLD, BODY, t, TGBN + 240, 420, 3.0, 252.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a2b", "discards bad frame + all later ones",
+                354.0, 290.0, 9.5, ui.FACE_REGULAR, BODY, t, TGBN + 700, 420, 3.0, 252.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a2b2", "resends bad & everything after",
+                354.0, 310.0, 9.5, ui.FACE_REGULAR, BODY, t, TGBN + 900, 420, 3.0, 252.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a2c", "most commonly used",
+                354.0, 352.0, 9.5, ui.FACE_BOLD, TEAL, t, TGBN + 2200, 420, 3.0, 252.0)
+
+            let u3 = ease(t, TSREJ, 560)
+            bloodshot.dc_kit.draw_card(mut v, "a3", 640.0, 224.0, 280.0, 166.0, u3, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a3t", "SELECTIVE-REJECT ARQ",
+                654.0, 236.0, 10.5, ui.FACE_BOLD, VIOLET, t, TSREJ + 80, 420, 4.0, 252.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a3a", "buffers later frames",
+                654.0, 266.0, 9.5, ui.FACE_BOLD, BODY, t, TSREJ + 240, 420, 3.0, 252.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a3b", "resends ONLY rejected frame",
+                654.0, 290.0, 9.5, ui.FACE_REGULAR, BODY, t, TSREJ + 700, 420, 3.0, 252.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a3b2", "minimizes resend, complex logic",
+                654.0, 310.0, 9.5, ui.FACE_REGULAR, BODY, t, TSREJ + 900, 420, 3.0, 252.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "a3c", "good for satellite links",
+                654.0, 352.0, 9.5, ui.FACE_BOLD, VIOLET, t, TSREJ + 2200, 420, 3.0, 252.0)
+
+            // Warning card
+            let uw = ease(t, TWARN, 560)
+            bloodshot.dc_kit.draw_card(mut v, "wn", 40.0, 404.0, 880.0, 88.0, uw, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "wnt", "WARNING: A DAMAGED ACK CREATES A DUPLICATE FRAME",
+                58.0, 414.0, 11.0, ui.FACE_BOLD, AMBER, t, TWARN + 80, 420, 4.0, 760.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "wn1",
+                "in Stop-and-Wait ARQ, a corrupted ACK causes timeout -> resend -> receiver gets the same frame twice",
+                58.0, 440.0, 9.5, ui.FACE_REGULAR, BODY, t, TWARN + 300, 420, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "wn2",
+                "FIX: alternate frame numbering (0 / 1) and ACK0 / ACK1 (1 bit) -> discard duplicate by label",
+                58.0, 462.0, 10.0, ui.FACE_BOLD, TEAL, t, TWARN + 2400, 420, 3.0, 840.0)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<ArqRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("ARQ")
+    seq.seek(bloodshot.ms(TMODES))
+    let _ = seq.beat("Failure modes")
+    seq.seek(bloodshot.ms(TTECH))
+    let _ = seq.beat("Techniques")
+    seq.seek(bloodshot.ms(TSW))
+    let _ = seq.beat("Stop-and-wait")
+    seq.seek(bloodshot.ms(TGBN))
+    let _ = seq.beat("Go-Back-N")
+    seq.seek(bloodshot.ms(TSREJ))
+    let _ = seq.beat("Selective-Reject")
+    seq.seek(bloodshot.ms(TWARN))
+    let _ = seq.beat("Damaged ACK")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<ArqRig> {
+        title: "DC Lecture 5 - S9 ARQ"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: ArqRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l5/s9_sfx.wav"
+                let voice = "/tmp/opencode/tts/l5/s9_arq_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L5 S9: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l5/s9_sfx.wav"
+            let voice = "/tmp/opencode/tts/l5/s9_arq_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L5 S9: ${e.detail}"); 1u8 }
+        }
+    }
+}

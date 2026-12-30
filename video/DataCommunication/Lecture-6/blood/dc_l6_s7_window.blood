@@ -1,0 +1,165 @@
+/// Data Communication - Lecture 6, Section 7: Sliding-window flow control.
+namespace bloodshot.dc_l6_s7_window
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 74500
+priv const VOICE_START_MS: u64 = 350
+priv const T0: u64 = 450
+priv const T1: u64 = 2200
+priv const T2: u64 = 15150
+priv const T3: u64 = 28450
+priv const T4: u64 = 35900
+priv const T5: u64 = 56800
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+@derive(Copy)
+pub struct L6S7Rig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for L6S7Rig {
+    fn draw(r: L6S7Rig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 7 / 10",
+                "Sliding-Window Flow Control", 7u64, 10u64)
+
+            // Key terms
+            let u0 = ease(t, T0, 560)
+            bloodshot.dc_kit.draw_card(mut v, "kt", 40.0, 112.0, 420.0, 146.0, u0, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ktt", "KEY TERMS",
+                58.0, 122.0, 10.5, ui.FACE_BOLD, CYAN, t, T1, 420, 4.0, 384.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "kt1", "Sender window: seq #s allowed without ACK",
+                58.0, 148.0, 9.5, ui.FACE_REGULAR, BODY, t, T1 + 400, 400, 3.0, 384.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "kt2", "Receiver window: seq #s accepted",
+                58.0, 168.0, 9.5, ui.FACE_REGULAR, BODY, t, T1 + 1200, 400, 3.0, 384.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "kt3", "k-bit seq field -> max W = 2^k - 1",
+                58.0, 190.0, 10.0, ui.FACE_BOLD, AMBER, t, T2, 400, 3.0, 384.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "kt4", "Outstanding frames stay buffered for resend",
+                58.0, 214.0, 9.5, ui.FACE_REGULAR, MUTED, t, T2 + 1200, 400, 3.0, 384.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "kt5", "Seq #s run mod 2^k and wrap back to 0",
+                58.0, 234.0, 9.5, ui.FACE_BOLD, TEAL, t, T3, 400, 3.0, 384.0)
+
+            // Cumulative ACK + wraparound
+            let u2 = ease(t, T2, 560)
+            bloodshot.dc_kit.draw_card(mut v, "ac", 480.0, 112.0, 440.0, 146.0, u2, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "act", "CUMULATIVE ACK & SLIDING",
+                498.0, 122.0, 10.5, ui.FACE_BOLD, TEAL, t, T2 + 400, 420, 4.0, 404.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ac1", "RR4 names the NEXT expected frame and",
+                498.0, 152.0, 9.5, ui.FACE_REGULAR, BODY, t, T3 + 600, 400, 3.0, 404.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ac2", "implicitly acknowledges F0, F1, F2, F3.",
+                498.0, 172.0, 9.5, ui.FACE_BOLD, CYAN, t, T3 + 1200, 400, 3.0, 404.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ac3", "Each transmit shrinks the window by 1;",
+                498.0, 200.0, 9.5, ui.FACE_REGULAR, BODY, t, T3 + 2200, 400, 3.0, 404.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ac4", "each ACK grows it forward again.",
+                498.0, 220.0, 9.5, ui.FACE_REGULAR, MUTED, t, T3 + 2800, 400, 3.0, 404.0)
+
+            // Worked example table (k=3, W=7)
+            let u4 = ease(t, T4, 560)
+            bloodshot.dc_kit.draw_card(mut v, "ex", 40.0, 268.0, 880.0, 150.0, u4, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ext", "WORKED EXAMPLE (STALLINGS EX. 7.2) — k = 3, W = 7",
+                58.0, 278.0, 10.0, ui.FACE_BOLD, VIOLET, t, T4 + 80, 420, 3.0, 620.0)
+            let st: [str; 4] = ["1. Start", "2. A sends F0, F1, F2", "3. B sends RR3", "4. A sends F3–F6; RR4"]
+            let sw: [str; 4] = ["window {0,1,2,3,4,5,6} — 7 sendable",
+                                "F0–F2 buffered; 4 slots left",
+                                "F0–F2 discarded; window {3,4,5,6,7,0,1}",
+                                "window {7,0,1,2} — 0,1,2 reused!"]
+            for i in 0..4 {
+                let y = 306.0 + i.to_f32() * 24.0
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "st_$i", st[i], 58.0, y, 9.5, ui.FACE_BOLD, AMBER, t, T4 + 300 + i * 2400, 380, 2.0, 230.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "sw_$i", sw[i], 300.0, y, 9.5, ui.FACE_REGULAR, BODY, t, T4 + 450 + i * 2400, 380, 2.0, 590.0)
+            }
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "stn",
+                "Position 0 in step 4 is a BRAND-NEW frame — that is why W must stay below 2^k.",
+                58.0, 398.0, 9.0, ui.FACE_BOLD, RED, t, T4 + 10000, 400, 3.0, 840.0)
+
+            // Window size needed
+            let u5 = ease(t, T5, 560)
+            bloodshot.dc_kit.draw_card(mut v, "sz", 40.0, 428.0, 880.0, 64.0, u5, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "szt", "WINDOW FOR FULL EFFICIENCY:  W ≥ 2a + 1  (STALLINGS EX. 7.3)",
+                58.0, 438.0, 10.0, ui.FACE_BOLD, AMBER, t, T5 + 80, 420, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "sz1",
+                "200 m fiber (a = 0.125): 2 frames     |     Satellite (a = 30): 61 frames (3-bit max of 7 is NOT enough!)",
+                58.0, 464.0, 9.5, ui.FACE_BOLD, BODY, t, T5 + 500, 420, 3.0, 840.0)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L6S7Rig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Sliding window")
+    seq.seek(bloodshot.ms(T2))
+    let _ = seq.beat("Limits")
+    seq.seek(bloodshot.ms(T3))
+    let _ = seq.beat("Cumulative ACK")
+    seq.seek(bloodshot.ms(T4))
+    let _ = seq.beat("Example 7.2")
+    seq.seek(bloodshot.ms(T5))
+    let _ = seq.beat("Window size")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+    bloodshot.Scene<L6S7Rig> {
+        title: "DC Lecture 6 - S7 Sliding Window"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: L6S7Rig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l6/s7_sfx.wav"
+                let voice = "/tmp/opencode/tts/l6/s7_window_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L6 S7: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l6/s7_sfx.wav"
+            let voice = "/tmp/opencode/tts/l6/s7_window_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L6 S7: ${e.detail}"); 1u8 }
+        }
+    }
+}

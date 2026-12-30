@@ -1,0 +1,207 @@
+/// Data Communication - Lecture 4, Section 5: Manchester and differential Manchester.
+namespace bloodshot.dc_l4_s5_biphase
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 42700
+priv const VOICE_START_MS: u64 = 350
+priv const T1: u64 = 450
+priv const T2: u64 = 11150
+priv const T3: u64 = 22050
+priv const T4: u64 = 26350
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn hline(mut sk: bloodshot.Sketch, x0: f32, x1: f32, y: f32, st: ui.canvas.StrokeStyle) {
+    sk.line(ui.canvas.Pt.new(x0, y), ui.canvas.Pt.new(x1, y), st)
+}
+
+priv fn vline(mut sk: bloodshot.Sketch, x: f32, y0: f32, y1: f32, st: ui.canvas.StrokeStyle) {
+    sk.line(ui.canvas.Pt.new(x, y0), ui.canvas.Pt.new(x, y1), st)
+}
+
+priv fn half_trace(mut sk: bloodshot.Sketch, lv: [f32; 16], x0: f32, cell: f32, yhi: f32, ylo: f32, st: ui.canvas.StrokeStyle) {
+    for h in 0..16 {
+        let x = x0 + h.to_f32() * cell
+        let y: f32 = if lv[h] > 0.5 { yhi } else { ylo }
+        if h > 0 {
+            let py: f32 = if lv[h - 1] > 0.5 { yhi } else { ylo }
+            if py != y {
+                vline(mut sk, x, py, y, st)
+            }
+        }
+        hline(mut sk, x, x + cell, y, st)
+    }
+}
+
+priv fn draw_waves(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // Manchester 01001110: 0=+V,-V ; 1=-V,+V
+    let a1 = fade(t, T1 + 900, 460)
+    if a1 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(CYAN, 0.9 * a1), caps: 1u32 }
+        let lv: [f32; 16] = [1.0, -1.0, -1.0, 1.0, 1.0, -1.0, 1.0, -1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, 1.0, -1.0]
+        half_trace(mut sk, lv, 62.0, 24.0, 214.0, 246.0, st)
+    }
+
+    // Differential Manchester 01001110 cells: -+, +-, +-, +-, -+, +-, -+, -+
+    let a2 = fade(t, T2 + 1200, 460)
+    if a2 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 2.0, ink: bloodshot.with_alpha(AMBER, 0.9 * a2), caps: 1u32 }
+        let lv: [f32; 16] = [-1.0, 1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, -1.0, 1.0, 1.0, -1.0, -1.0, 1.0, -1.0, 1.0]
+        half_trace(mut sk, lv, 512.0, 24.0, 214.0, 246.0, st)
+    }
+
+    v.canvas("l4_s5_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct BiphaseRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for BiphaseRig {
+    fn draw(r: BiphaseRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 5 / 13",
+                "Manchester and Differential Manchester", 5u64, 13u64)
+
+            // Manchester card
+            let u1 = ease(t, T1, 560)
+            bloodshot.dc_kit.draw_card(mut v, "m_card", 40.0, 112.0, 430.0, 170.0, u1, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "m_t", "MANCHESTER — MIDPOINT CARRIES DATA",
+                58.0, 120.0, 11.5, ui.FACE_BOLD, CYAN, t, T1 + 80, 420, 5.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "m_1", "every bit has a transition halfway through its interval",
+                58.0, 146.0, 10.0, ui.FACE_REGULAR, BODY, t, T1 + 200, 420, 3.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "m_2", "0 = +V then -V   ·   1 = -V then +V",
+                58.0, 168.0, 10.0, ui.FACE_BOLD, CYAN, t, T1 + 700, 420, 3.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "m_3", "the receiver reads the direction of the edge",
+                58.0, 188.0, 9.5, ui.FACE_REGULAR, MUTED, t, T1 + 1400, 420, 3.0, 400.0)
+
+            // Differential Manchester card
+            let u2 = ease(t, T2, 560)
+            bloodshot.dc_kit.draw_card(mut v, "dm_card", 490.0, 112.0, 430.0, 170.0, u2, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dm_t", "DIFFERENTIAL MANCHESTER — TWO RULES",
+                508.0, 120.0, 11.5, ui.FACE_BOLD, AMBER, t, T2 + 80, 420, 5.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dm_1", "1. ALWAYS invert at the midpoint — clock recovery",
+                508.0, 146.0, 10.0, ui.FACE_REGULAR, BODY, t, T2 + 200, 420, 3.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dm_2", "2. 0: also invert at the start   ·   1: do not",
+                508.0, 168.0, 10.0, ui.FACE_BOLD, AMBER, t, T2 + 700, 420, 3.0, 400.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dm_3", "the bit is in the boundary transition, or its absence",
+                508.0, 188.0, 9.5, ui.FACE_REGULAR, MUTED, t, T2 + 1600, 420, 3.0, 400.0)
+
+            // Bit lives strip
+            let u3 = ease(t, T3, 560)
+            bloodshot.dc_kit.draw_card(mut v, "bit_card", 40.0, 292.0, 880.0, 42.0, u3, TEAL)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "bit_1",
+                "The bit decision lives in the presence or absence of a boundary transition — the midpoint edge is guaranteed",
+                58.0, 305.0, 10.0, ui.FACE_BOLD, TEAL, t, T3 + 100, 440, 4.0, 840.0)
+
+            // Benefits cards
+            let bt: [u64; 4] = [T4, T4 + 2400, T4 + 6000, T4 + 9500]
+            let names: [str; 4] = ["MIDPOINT EDGES", "EQUAL HALVES", "HALF-BIT ELEMENTS", "MISSING EDGE"]
+            let l1: [str; 4] = ["clock recovery works", "ideal balanced waveform", "maximum element rate", "reveals some errors"]
+            let l2: [str; 4] = ["even through long runs", "has no DC component", "is 2R — more bandwidth", "cannot detect every"]
+            let l3: [str; 4] = ["of identical bits", "", "than NRZ", "corrupted bit"]
+            let cols: [ui.Color; 4] = [CYAN, TEAL, AMBER, RED]
+            for i in 0..4 {
+                let x = 40.0 + i.to_f32() * 220.0
+                let u = ease(t, bt[i], 560)
+                bloodshot.dc_kit.draw_card(mut v, "bf_$i", x, 344.0, 210.0, 150.0, u, cols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "bfn_$i", names[i],
+                    x + 12.0, 352.0, 9.5, ui.FACE_BOLD, cols[i], t, bt[i] + 80, 420, 4.0, 190.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "bf1_$i", l1[i],
+                    x + 12.0, 384.0, 10.0, ui.FACE_BOLD, BODY, t, bt[i] + 180, 420, 3.0, 190.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "bf2_$i", l2[i],
+                    x + 12.0, 408.0, 9.5, ui.FACE_REGULAR, BODY, t, bt[i] + 300, 420, 3.0, 190.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "bf3_$i", l3[i],
+                    x + 12.0, 428.0, 9.5, ui.FACE_REGULAR, MUTED, t, bt[i] + 420, 420, 3.0, 190.0)
+            }
+
+            draw_waves(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<BiphaseRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Manchester")
+    seq.seek(bloodshot.ms(T2))
+    let _ = seq.beat("Differential Manchester")
+    seq.seek(bloodshot.ms(T3))
+    let _ = seq.beat("Boundary rule")
+    seq.seek(bloodshot.ms(T4))
+    let _ = seq.beat("Benefits and cost")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<BiphaseRig> {
+        title: "DC Lecture 4 - S5 Biphase"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: BiphaseRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l4/s5_sfx.wav"
+                let voice = "/tmp/opencode/tts/l4/s5_biphase_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L4 S5: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l4/s5_sfx.wav"
+            let voice = "/tmp/opencode/tts/l4/s5_biphase_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L4 S5: ${e.detail}"); 1u8 }
+        }
+    }
+}

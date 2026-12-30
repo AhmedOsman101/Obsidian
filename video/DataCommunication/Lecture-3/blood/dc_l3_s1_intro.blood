@@ -1,0 +1,186 @@
+/// Data Communication - Lecture 3, Section 1: Serial Communication Interfaces.
+namespace bloodshot.dc_l3_s1_intro
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 27300
+priv const VOICE_START_MS: u64 = 350
+priv const TRECAP: u64 = 6450
+priv const THEAD: u64 = 13650
+priv const TC0: u64 = 14200
+priv const TC1: u64 = 14900
+priv const TC2: u64 = 15600
+priv const TC3: u64 = 16300
+priv const TTRADE: u64 = 21600
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn draw_sketches(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+
+    // Five elements recap: five dots joined
+    let a0 = fade(t, TRECAP + 380, 500)
+    if a0 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 1.6, ink: bloodshot.with_alpha(CYAN, 0.75 * a0), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(700.0, 158.0), ui.canvas.Pt.new(860.0, 158.0), st)
+        for k in 0..5 {
+            let x = 700.0 + k.to_f32() * 40.0
+            sk.arc(ui.canvas.Pt.new(x, 158.0), 6.0, 0.0, 6.283185,
+                ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(CYAN, 0.9 * a0) })
+        }
+    }
+
+    // Trade-off rail with a moving comet
+    let a1 = fade(t, TTRADE + 320, 460)
+    if a1 > 0.01 {
+        let st = ui.canvas.StrokeStyle { width: 1.4, ink: bloodshot.with_alpha(MUTED, 0.45 * a1), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(680.0, 434.0), ui.canvas.Pt.new(900.0, 434.0), st)
+        let cyc = (bloodshot.secs(t) * 0.45) - std.f32.floor(bloodshot.secs(t) * 0.45)
+        sk.pulse(ui.canvas.Pt.new(680.0, 434.0), ui.canvas.Pt.new(790.0, 434.0), ui.canvas.Pt.new(900.0, 434.0),
+            if cyc > 0.15 { cyc - 0.15 } else { 0.0 }, cyc, 22.0,
+            ui.canvas.StrokeStyle { width: 2.4, ink: bloodshot.with_alpha(AMBER, 0.92 * a1) })
+    }
+
+    v.canvas("l3_s1_sk", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct Intro3Rig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for Intro3Rig {
+    fn draw(r: Intro3Rig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 1 / 10",
+                "Serial Communication Interfaces", 1u64, 10u64)
+
+            // Recap card
+            let ur = ease(t, TRECAP, 560)
+            bloodshot.dc_kit.draw_card(mut v, "recap", 40.0, 116.0, 880.0, 84.0, ur, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "recap_t", "LECTURES 1–2 · THE ABSTRACT MODEL",
+                58.0, 124.0, 11.0, ui.FACE_BOLD, CYAN, t, TRECAP + 80, 440, 5.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "recap_1",
+                "five elements  ·  bandwidth  ·  impairments  ·  capacity",
+                58.0, 150.0, 12.0, ui.FACE_REGULAR, BODY, t, TRECAP + 180, 460, 5.0, 600.0)
+
+            // Heading
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "head",
+                "Now: how real devices talk — four interfaces, four trade-offs",
+                40.0, 212.0, 12.0, ui.FACE_REGULAR, MUTED, t, THEAD, 460, 4.0, 700.0)
+
+            // Interface cards
+            let ct: [u64; 4] = [TC0, TC1, TC2, TC3]
+            let names: [str; 4] = ["SPI", "SCI / UART", "RS-232", "RS-485"]
+            let l1: [str; 4] = ["synchronous", "asynchronous", "single-ended", "differential"]
+            let l2: [str; 4] = ["4 lines, full duplex", "Tx, Rx + start/stop", "DTE to DCE, inverted", "twisted pair, shared"]
+            let l3: [str; 4] = ["chip to chip on board", "the basis of UART", "PC COM port", "multidrop, 1200 m"]
+            let cols: [ui.Color; 4] = [CYAN, AMBER, VIOLET, TEAL]
+            for i in 0..4 {
+                let x = 40.0 + i.to_f32() * 220.0
+                let u = ease(t, ct[i], 560)
+                bloodshot.dc_kit.draw_card(mut v, "ic_$i", x, 240.0, 210.0, 150.0, u, cols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "icn_$i", names[i],
+                    x + 14.0, 250.0, 13.0, ui.FACE_BOLD, cols[i], t, ct[i] + 80, 440, 6.0, 130.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "icl1_$i", l1[i],
+                    x + 14.0, 280.0, 10.5, ui.FACE_REGULAR, BODY, t, ct[i] + 160, 440, 4.0, 184.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "icl2_$i", l2[i],
+                    x + 14.0, 302.0, 9.5, ui.FACE_REGULAR, MUTED, t, ct[i] + 240, 440, 4.0, 184.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "icl3_$i", l3[i],
+                    x + 14.0, 348.0, 10.0, ui.FACE_BOLD, cols[i], t, ct[i] + 500, 440, 4.0, 184.0)
+            }
+
+            // Trade-off strip
+            let ut = ease(t, TTRADE, 560)
+            bloodshot.dc_kit.draw_card(mut v, "trade", 40.0, 404.0, 880.0, 60.0, ut, AMBER)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "tr_t",
+                "Every interface trades  speed  ·  distance  ·  wiring cost  ·  device count",
+                58.0, 414.0, 11.5, ui.FACE_BOLD, AMBER, t, TTRADE + 80, 460, 5.0, 600.0)
+
+            draw_sketches(mut v, t)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<Intro3Rig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Welcome")
+    seq.seek(bloodshot.ms(TRECAP))
+    let _ = seq.beat("Recap")
+    seq.seek(bloodshot.ms(THEAD))
+    let _ = seq.beat("Four interfaces")
+    seq.seek(bloodshot.ms(TTRADE))
+    let _ = seq.beat("Trade-offs")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<Intro3Rig> {
+        title: "DC Lecture 3 - S1 Intro"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: Intro3Rig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l3/s1_sfx.wav"
+                let voice = "/tmp/opencode/tts/l3/s1_intro_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L3 S1: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l3/s1_sfx.wav"
+            let voice = "/tmp/opencode/tts/l3/s1_intro_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L3 S1: ${e.detail}"); 1u8 }
+        }
+    }
+}

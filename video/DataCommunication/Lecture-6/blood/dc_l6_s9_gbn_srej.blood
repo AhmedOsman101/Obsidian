@@ -1,0 +1,165 @@
+/// Data Communication - Lecture 6, Section 9: Go-Back-N and Selective-Reject ARQ.
+namespace bloodshot.dc_l6_s9_gbn_srej
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 83100
+priv const VOICE_START_MS: u64 = 350
+priv const T0: u64 = 450
+priv const T1: u64 = 2950
+priv const T2: u64 = 17200
+priv const T3: u64 = 29400
+priv const T4: u64 = 39200
+priv const T5: u64 = 53450
+priv const T6: u64 = 63000
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+@derive(Copy)
+pub struct L6S9Rig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for L6S9Rig {
+    fn draw(r: L6S9Rig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 9 / 10",
+                "Go-Back-N and Selective-Reject ARQ", 9u64, 10u64)
+
+            // Go-Back-N card
+            let u0 = ease(t, T0, 560)
+            bloodshot.dc_kit.draw_card(mut v, "gbn", 40.0, 112.0, 420.0, 224.0, u0, CYAN)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "gbnt", "GO-BACK-N ARQ (MOST COMMON)",
+                58.0, 122.0, 10.5, ui.FACE_BOLD, CYAN, t, T1, 420, 4.0, 384.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "gbn1", "A sends F0–F6; F4 is damaged",
+                58.0, 150.0, 9.5, ui.FACE_REGULAR, BODY, t, T1 + 1200, 400, 3.0, 384.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "gbn2", "B discards F4, F5, F6 (no buffer)",
+                58.0, 172.0, 9.5, ui.FACE_REGULAR, RED, t, T2, 400, 3.0, 384.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "gbn3", "B sends REJ 4",
+                58.0, 194.0, 10.0, ui.FACE_BOLD, AMBER, t, T2 + 1200, 400, 3.0, 384.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "gbn4", "A resends F4, F5, F6 (3 frames resent)",
+                58.0, 218.0, 9.5, ui.FACE_BOLD, CYAN, t, T2 + 2800, 400, 3.0, 384.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "gbn5", "Window limit:  W ≤ 2^k - 1  (k=3 -> 7)",
+                58.0, 250.0, 10.0, ui.FACE_BOLD, TEAL, t, T3, 400, 3.0, 384.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "gbn6", "Why not 2^k? Cumulative ACKs make",
+                58.0, 278.0, 9.0, ui.FACE_REGULAR, MUTED, t, T3 + 1200, 400, 3.0, 384.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "gbn7", "all-arrived and all-lost look identical.",
+                58.0, 296.0, 9.0, ui.FACE_REGULAR, MUTED, t, T3 + 1800, 400, 3.0, 384.0)
+
+            // Selective-Reject card
+            let u4 = ease(t, T4, 560)
+            bloodshot.dc_kit.draw_card(mut v, "srej", 480.0, 112.0, 440.0, 224.0, u4, VIOLET)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "srejt", "SELECTIVE-REJECT ARQ (SATELLITE)",
+                498.0, 122.0, 10.5, ui.FACE_BOLD, VIOLET, t, T4 + 80, 420, 4.0, 404.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "srej1", "Same burst: F4 damaged",
+                498.0, 150.0, 9.5, ui.FACE_REGULAR, BODY, t, T4 + 1200, 400, 3.0, 404.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "srej2", "B buffers F5 and F6; sends SREJ 4",
+                498.0, 172.0, 9.5, ui.FACE_BOLD, TEAL, t, T4 + 2800, 400, 3.0, 404.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "srej3", "A resends ONLY F4 (1 frame vs 3!)",
+                498.0, 196.0, 10.0, ui.FACE_BOLD, AMBER, t, T5, 400, 3.0, 404.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "srej4", "B delivers 4, 5, 6 in order",
+                498.0, 220.0, 9.5, ui.FACE_REGULAR, BODY, t, T5 + 1200, 400, 3.0, 404.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "srej5", "Window limit:  W ≤ 2^(k-1)  (k=3 -> 4)",
+                498.0, 250.0, 10.0, ui.FACE_BOLD, RED, t, T6, 400, 3.0, 404.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "srej6", "Needs large receiver buffer & complex",
+                498.0, 278.0, 9.0, ui.FACE_REGULAR, MUTED, t, T6 + 1000, 400, 3.0, 404.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "srej7", "sender logic -> less widely used.",
+                498.0, 296.0, 9.0, ui.FACE_REGULAR, MUTED, t, T6 + 1600, 400, 3.0, 404.0)
+
+            // Bottom warning box: why W <= 2^(k-1)
+            let u6 = ease(t, T6, 560)
+            bloodshot.dc_kit.draw_card(mut v, "wn", 40.0, 350.0, 880.0, 140.0, u6, RED)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "wnt", "WHY SELECTIVE-REJECT CAPS W AT 2^(k-1)  (HALF THE SEQUENCE SPACE)",
+                58.0, 362.0, 10.5, ui.FACE_BOLD, RED, t, T6 + 200, 420, 4.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "wn1",
+                "Scenario with k = 3, W = 7: A sends F0–F6. B acknowledges with RR7, expecting {7, 0, 1, …}.",
+                58.0, 392.0, 9.5, ui.FACE_REGULAR, BODY, t, T6 + 1600, 420, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "wn2",
+                "RR7 is destroyed. A times out and resends F0 — B accepts the OLD F0 as a BRAND-NEW frame!",
+                58.0, 418.0, 9.5, ui.FACE_BOLD, AMBER, t, T6 + 3400, 420, 3.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "wn3",
+                "Capping W at 4 keeps sender and receiver windows from ever overlapping.",
+                58.0, 450.0, 10.0, ui.FACE_BOLD, TEAL, t, T6 + 5200, 420, 3.0, 840.0)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L6S9Rig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Go-Back-N")
+    seq.seek(bloodshot.ms(T2))
+    let _ = seq.beat("REJ 4")
+    seq.seek(bloodshot.ms(T3))
+    let _ = seq.beat("GBN window limit")
+    seq.seek(bloodshot.ms(T4))
+    let _ = seq.beat("Selective-Reject")
+    seq.seek(bloodshot.ms(T5))
+    let _ = seq.beat("SREJ 4")
+    seq.seek(bloodshot.ms(T6))
+    let _ = seq.beat("SR window limit")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+    bloodshot.Scene<L6S9Rig> {
+        title: "DC Lecture 6 - S9 GBN and Selective-Reject"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: L6S9Rig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l6/s9_sfx.wav"
+                let voice = "/tmp/opencode/tts/l6/s9_gbn_srej_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L6 S9: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l6/s9_sfx.wav"
+            let voice = "/tmp/opencode/tts/l6/s9_gbn_srej_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L6 S9: ${e.detail}"); 1u8 }
+        }
+    }
+}

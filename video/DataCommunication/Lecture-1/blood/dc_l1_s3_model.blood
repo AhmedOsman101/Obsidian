@@ -1,0 +1,216 @@
+/// Data Communication - Lecture 1, Section 3: The Five-Element Communication Model.
+namespace bloodshot.dc_l1_s3_model
+
+priv const BG0: ui.Color = bloodshot.dc_kit.BG0
+priv const PANEL_SOFT: ui.Color = bloodshot.dc_kit.PANEL_SOFT
+priv const INK: ui.Color = bloodshot.dc_kit.INK
+priv const BODY: ui.Color = bloodshot.dc_kit.BODY
+priv const MUTED: ui.Color = bloodshot.dc_kit.MUTED
+priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
+priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
+priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
+priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
+priv const RED: ui.Color = bloodshot.dc_kit.RED
+
+priv const DUR_MS: u64 = 40600
+priv const VOICE_START_MS: u64 = 350
+priv const T1: u64 = 3580
+priv const T2: u64 = 9928
+priv const T3: u64 = 17182
+priv const T4: u64 = 24040
+priv const T5: u64 = 28404
+priv const TFORM: u64 = 33902
+
+priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.ease_out(t, start, dur)
+}
+
+priv fn fade(t: u64, start: u64, dur: u64) -> f32 {
+    bloodshot.dc_kit.fade_in(t, start, dur)
+}
+
+priv fn draw_flow_sketch(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
+    let sk = bloodshot.Sketch.new()
+    let tt: [u64; 5] = [T1, T2, T3, T4, T5]
+    for i in 1..5 {
+        let a = fade(t, tt[i], 420)
+        if a > 0.01 {
+            let y = 190.0
+            let x0 = 40.0 + i.to_f32() * 180.0 - 17.0
+            let x1 = 40.0 + i.to_f32() * 180.0 - 3.0
+            let st = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(MUTED, 0.7 * a), caps: 1u32 }
+            sk.line(ui.canvas.Pt.new(x0, y), ui.canvas.Pt.new(x1, y), st)
+            sk.arrow_head(ui.canvas.Pt.new(x1, y), 0.0, 5.0, 1.8, bloodshot.with_alpha(MUTED, 0.8 * a), a)
+        }
+    }
+    v.canvas("s3_flow", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+priv fn chip_xs() -> [f32; 5] {
+    [131.0, 293.0, 415.0, 587.0, 709.0]
+}
+
+priv fn draw_ribbon_arrows(mut v: ui.View<bloodshot.PreviewMsg>, t: u64, a: f32) {
+    if a <= 0.01 { return }
+    let sk = bloodshot.Sketch.new()
+    let xs = chip_xs()
+    let ws: [f32; 5] = [120.0, 80.0, 130.0, 80.0, 120.0]
+    for i in 0..4 {
+        let x0 = xs[i] + ws[i] + 5.0
+        let x1 = xs[i + 1] - 5.0
+        let y = 359.0
+        let st = ui.canvas.StrokeStyle { width: 1.8, ink: bloodshot.with_alpha(MUTED, 0.65 * a), caps: 1u32 }
+        sk.line(ui.canvas.Pt.new(x0, y), ui.canvas.Pt.new(x1, y), st)
+        sk.arrow_head(ui.canvas.Pt.new(x1, y), 0.0, 5.0, 1.8, bloodshot.with_alpha(MUTED, 0.75 * a), a)
+    }
+    v.canvas("s3_trans", ui.Size { w: 960.0, h: 540.0 }, { mut c, _ => let _ = bloodshot.paint_sketch(sk, mut c) })
+}
+
+@derive(Copy)
+pub struct ModelRig {
+    pub pad: f32
+}
+
+impl bloodshot.Painter for ModelRig {
+    fn draw(r: ModelRig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root_st = v.style(ui.Style { bg: .Some(BG0) })
+        v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
+            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 1", "SECTION 3 / 7",
+                "The Five-Element Communication Model", 3u64, 7u64)
+
+            let tt: [u64; 5] = [T1, T2, T3, T4, T5]
+            let nums: [str; 5] = ["1", "2", "3", "4", "5"]
+            let n1: [str; 5] = ["SOURCE", "TRANSMITTER", "TRANSMISSION", "RECEIVER", "DESTINATION"]
+            let n2: [str; 5] = ["", "", "SYSTEM", "", ""]
+            let roles: [str; 5] = [
+                "phone mic records",
+                "radio chip encodes",
+                "cable + towers + net",
+                "decodes to bits",
+                "friend's speaker",
+            ]
+            let cols: [ui.Color; 5] = [CYAN, AMBER, TEAL, VIOLET, RED]
+
+            for i in 0..5 {
+                let x = 40.0 + i.to_f32() * 180.0
+                let u = ease(t, tt[i], 560)
+                bloodshot.dc_kit.draw_card(mut v, "b_$i", x, 134.0, 160.0, 112.0, u, cols[i])
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "num_$i", nums[i],
+                    x + 12.0, 144.0, 12.0, ui.FACE_BOLD, cols[i], t, tt[i] + 80, 420, 8.0, 136.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "nm1_$i", n1[i],
+                    x + 12.0, 165.0, 11.0, ui.FACE_BOLD, INK, t, tt[i] + 160, 440, 8.0, 136.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "nm2_$i", n2[i],
+                    x + 12.0, 179.0, 11.0, ui.FACE_BOLD, INK, t, tt[i] + 200, 440, 8.0, 136.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "role_$i", roles[i],
+                    x + 12.0, 208.0, 9.5, ui.FACE_REGULAR, MUTED, t, tt[i] + 260, 440, 6.0, 136.0)
+            }
+            draw_flow_sketch(mut v, t)
+
+            // Transformation ribbon
+            let ur = ease(t, TFORM, 560)
+            bloodshot.dc_kit.draw_card(mut v, "ribbon", 40.0, 300.0, 880.0, 92.0, ur, TEAL)
+            let ra = fade(t, TFORM + 180, 420)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "rib_lbl", "ONE VOICE NOTE — FIVE FORMS",
+                60.0, 312.0, 11.0, ui.FACE_BOLD, bloodshot.with_alpha(MUTED, ra), 400.0)
+
+            let xs = chip_xs()
+            let ws: [f32; 5] = [120.0, 80.0, 130.0, 80.0, 120.0]
+            let labels: [str; 5] = ["SOUND", "BITS", "RADIO SIGNAL", "BITS", "SOUND"]
+            let ccols: [ui.Color; 5] = [CYAN, AMBER, TEAL, AMBER, CYAN]
+            let ca = fade(t, TFORM + 240, 460)
+            for i in 0..5 {
+                let lit = t >= bloodshot.ms(TFORM + 500 + i * 850)
+                let fill = if lit { 0.26 } else { 0.07 }
+                let border = if lit { 0.8 } else { 0.3 }
+                let txt_a = if lit { 1.0 } else { 0.55 }
+                let _ = bloodshot.draw_panel_spec(mut v, "chip_$i",
+                    ui.Rect.new(xs[i], 342.0, ws[i], 34.0),
+                    bloodshot.PanelSpec {
+                        radius: 9.0
+                        fill: bloodshot.with_alpha(ccols[i], fill * ca)
+                        border: bloodshot.with_alpha(ccols[i], border * ca)
+                        border_w: 1.0
+                    })
+                let tx: f32 = if i == 2 { 423.0 } else { xs[i] + 12.0 }
+                bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "chip_t_$i", labels[i],
+                    tx, 351.0, 10.5, ui.FACE_BOLD,
+                    bloodshot.with_alpha(if lit { INK } else { MUTED }, txt_a * ca), ws[i])
+            }
+            draw_ribbon_arrows(mut v, t, ca)
+        }
+    }
+}
+
+priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<ModelRig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Model")
+    seq.seek(bloodshot.ms(T1))
+    let _ = seq.beat("Source")
+    seq.seek(bloodshot.ms(T2))
+    let _ = seq.beat("Transmitter")
+    seq.seek(bloodshot.ms(T3))
+    let _ = seq.beat("System")
+    seq.seek(bloodshot.ms(T4))
+    let _ = seq.beat("Receiver")
+    seq.seek(bloodshot.ms(T5))
+    let _ = seq.beat("Destination")
+    seq.seek(bloodshot.ms(TFORM))
+    let _ = seq.beat("Transform")
+    seq.seek(bloodshot.ms(DUR_MS))
+
+    bloodshot.dc_kit.write_sfx(sfx_path, DUR_MS, 0u64)?
+
+    let spec = bloodshot.CanvasSpec {
+        fps: bloodshot.Fps(30u32)
+        shutter_samples: bloodshot.SubSamples(1u8)
+        deep: true
+        ..bloodshot.CanvasSpec.hd1080p60()
+    }
+
+    bloodshot.Scene<ModelRig> {
+        title: "DC Lecture 1 - S3 Model"
+        duration_ns: bloodshot.ms(DUR_MS)
+        tl: seq.compile_timeline()?
+        spec
+        rig: ModelRig { pad: 0.0 }
+        auto_glide: true
+        audio: [
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
+            bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
+        ]
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        match params.finish()? {
+            .Some(opts) => {
+                let sfx = "/tmp/opencode/tts/l1/s3_sfx.wav"
+                let voice = "/tmp/opencode/tts/l1/s3_model_norm.wav"
+                bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
+            }
+            .None => 0u8
+        }
+    } catch {
+        e => { std.sys.Stdio.eprintln("DC L1 S3: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try {
+            let sfx = "/tmp/opencode/tts/l1/s3_sfx.wav"
+            let voice = "/tmp/opencode/tts/l1/s3_model_norm.wav"
+            bloodshot.run_cli(build_scene(sfx, voice)?)
+        } catch {
+            e => { std.sys.Stdio.eprintln("DC L1 S3: ${e.detail}"); 1u8 }
+        }
+    }
+}

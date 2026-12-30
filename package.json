@@ -18,16 +18,16 @@
     "vitepress": "2.0.0-alpha.21",
     "vitepress-plugin-mermaid": "^2.0.17",
     "vitepress-plugin-nprogress": "^0.1.1",
-    "vitepress-sidebar": "^1.41.0"
+    "vitepress-sidebar": "^1.41.1"
   },
   "dependencies": {
     "@braintree/sanitize-url": "^7.1.2",
     "@catppuccin/vitepress": "^0.1.4",
-    "@shikijs/types": "^4.6.1",
+    "@shikijs/types": "^4.8.2",
     "dayjs": "^1.11.23",
     "debug": "^4.4.3",
     "katex": "^0.19.4",
-    "minisearch": "^7.2.0",
+    "minisearch": "^7.3.0",
     "vue": "^3.5.48"
   },
   "packageManager": "pnpm@12.31.0"

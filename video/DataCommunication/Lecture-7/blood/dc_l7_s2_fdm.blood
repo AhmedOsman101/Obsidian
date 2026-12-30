@@ -10,14 +10,14 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 61600
+priv const DUR_MS: u64 = 73600
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const T1: u64 = 2400
-priv const T2: u64 = 8550
-priv const T3: u64 = 16950
-priv const T4: u64 = 31150
-priv const T5: u64 = 39250
+priv const T0: u64 = 350
+priv const T1: u64 = 3826
+priv const T2: u64 = 12545
+priv const T3: u64 = 22775
+priv const T4: u64 = 38783
+priv const T5: u64 = 48303
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -65,49 +65,49 @@ impl bloodshot.Painter for L7S2Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 2 / 9",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 2 / 9",
                 "Frequency Division Multiplexing (FDM)", 2u64, 9u64)
 
             // Core rules row
             let u1 = ease(t, T1, 540)
             bloodshot.dc_kit.draw_card(mut v, "c1", 40.0, 112.0, 430.0, 96.0, u1, CYAN)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "c1t", "HOW FDM WORKS", 58.0, 122.0, 10.5, ui.FACE_BOLD, CYAN, t, T1 + 80, 400, 3.0, 390.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "c1a", "requires ANALOG signaling and transmission", 58.0, 148.0, 9.5, ui.FACE_REGULAR, BODY, t, T1 + 220, 400, 3.0, 390.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "c1b", "each input is modulated onto its own frequency band", 58.0, 170.0, 9.5, ui.FACE_REGULAR, MUTED, t, T1 + 400, 400, 3.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c1t", "HOW FDM WORKS", 58.0, 122.0, 10.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T1 + 80, 400, 3.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c1a", "requires ANALOG signaling and transmission", 58.0, 148.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T1 + 220, 400, 3.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c1b", "each input is modulated onto its own frequency band", 58.0, 170.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T1 + 400, 400, 3.0, 390.0)
 
             let u2 = ease(t, T2, 540)
             bloodshot.dc_kit.draw_card(mut v, "c2", 490.0, 112.0, 430.0, 96.0, u2, AMBER)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "c2t", "BANDWIDTH & GUARD BANDS", 508.0, 122.0, 10.5, ui.FACE_BOLD, AMBER, t, T2 + 80, 400, 3.0, 390.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "c2a", "BW = sum(input bands) + guard bands", 508.0, 148.0, 10.0, ui.FACE_BOLD, BODY, t, T2 + 220, 400, 3.0, 390.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "c2b", "guard band = unused slice so neighbors don't overlap", 508.0, 170.0, 9.5, ui.FACE_REGULAR, MUTED, t, T2 + 400, 400, 3.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c2t", "BANDWIDTH & GUARD BANDS", 508.0, 122.0, 10.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T2 + 80, 400, 3.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c2a", "BW = sum(input bands) + guard bands", 508.0, 148.0, 10.0, bloodshot.dc_kit.FACE_BOLD, BODY, t, T2 + 220, 400, 3.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "c2b", "guard band = unused slice so neighbors don't overlap", 508.0, 170.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T2 + 400, 400, 3.0, 390.0)
 
             // Worked example spectrum card
             let u3 = ease(t, T3, 560)
             bloodshot.dc_kit.draw_card(mut v, "ex", 40.0, 220.0, 880.0, 152.0, u3, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ext", "WORKED EXAMPLE — 3 × 4 kHz VOICE CHANNELS, 0.35 kHz GUARD BANDS",
-                58.0, 232.0, 10.0, ui.FACE_BOLD, TEAL, t, T3 + 80, 420, 3.0, 840.0)
+                58.0, 232.0, 10.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T3 + 80, 420, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "exf", "12 kHz + (2 × 0.35 kHz)  =  12.7 kHz total",
-                58.0, 256.0, 11.5, ui.FACE_BOLD, AMBER, t, T3 + 600, 420, 3.0, 600.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "b1", "CH 1  ·  0–4 kHz", 136.0, 298.0, 9.0, ui.FACE_BOLD, CYAN, t, T4, 380, 2.0, 160.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "b2", "CH 2  ·  4.35–8.35", 400.0, 298.0, 9.0, ui.FACE_BOLD, TEAL, t, T4 + 400, 380, 2.0, 160.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "b3", "CH 3  ·  8.7–12.7", 666.0, 298.0, 9.0, ui.FACE_BOLD, VIOLET, t, T4 + 800, 380, 2.0, 160.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "g1", "0.35", 308.0, 338.0, 8.0, ui.FACE_BOLD, RED, t, T4 + 200, 360, 2.0, 40.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "g2", "0.35", 575.0, 338.0, 8.0, ui.FACE_BOLD, RED, t, T4 + 600, 360, 2.0, 40.0)
+                58.0, 256.0, 11.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T3 + 600, 420, 3.0, 600.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "b1", "CH 1  ·  0–4 kHz", 136.0, 298.0, 9.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T4, 380, 2.0, 160.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "b2", "CH 2  ·  4.35–8.35", 400.0, 298.0, 9.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T4 + 400, 380, 2.0, 160.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "b3", "CH 3  ·  8.7–12.7", 666.0, 298.0, 9.0, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T4 + 800, 380, 2.0, 160.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "g1", "0.35", 308.0, 338.0, 8.0, bloodshot.dc_kit.FACE_BOLD, RED, t, T4 + 200, 360, 2.0, 40.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "g2", "0.35", 575.0, 338.0, 8.0, bloodshot.dc_kit.FACE_BOLD, RED, t, T4 + 600, 360, 2.0, 40.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "gn", "note: only 2 guard bands (between adjacent channels, not at edges)",
-                58.0, 354.0, 8.5, ui.FACE_REGULAR, MUTED, t, T4 + 1000, 380, 2.0, 840.0)
+                58.0, 354.0, 8.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T4 + 1000, 380, 2.0, 840.0)
 
             // ADSL card
             let u5 = ease(t, T5, 560)
             bloodshot.dc_kit.draw_card(mut v, "adsl", 40.0, 384.0, 880.0, 108.0, u5, VIOLET)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "at", "ADSL — FDM OVER A 1 MHz PHONE LINE  (RANGE UP TO 5.5 km)",
-                58.0, 394.0, 10.5, ui.FACE_BOLD, VIOLET, t, T5 + 80, 420, 3.0, 840.0)
+                58.0, 394.0, 10.5, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T5 + 80, 420, 3.0, 840.0)
             let labels: [str; 3] = ["LOWEST 25 kHz", "UPSTREAM / DOWNSTREAM", "DISCRETE MULTITONE"]
             let vals: [str; 3] = ["reserved for analog voice", "echo cancellation or FDM", "FDM inside each band (parallel streams)"]
             let acols: [ui.Color; 3] = [CYAN, AMBER, TEAL]
             for i in 0..3 {
                 let x = 58.0 + i.to_f32() * 288.0
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "al_$i", labels[i], x, 426.0, 9.0, ui.FACE_BOLD, acols[i], t, T5 + 500 + i * 800, 400, 2.0, 268.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "av_$i", vals[i], x, 448.0, 9.5, ui.FACE_REGULAR, BODY, t, T5 + 700 + i * 800, 400, 2.0, 268.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "al_$i", labels[i], x, 426.0, 9.0, bloodshot.dc_kit.FACE_BOLD, acols[i], t, T5 + 500 + i * 800, 400, 2.0, 268.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "av_$i", vals[i], x, 448.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T5 + 700 + i * 800, 400, 2.0, 268.0)
             }
 
             draw_bands(mut v, t)
@@ -146,6 +146,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L7S2Rig> 
         spec
         rig: L7S2Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -162,8 +163,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l7/s2_sfx.wav"
-                let voice = "/tmp/opencode/tts/l7/s2_fdm_norm.wav"
+                let sfx = "/tmp/opencode/tts/l7_v2/s2_sfx.wav"
+                let voice = "/tmp/opencode/tts/l7_v2/s2_fdm_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -176,8 +177,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l7/s2_sfx.wav"
-            let voice = "/tmp/opencode/tts/l7/s2_fdm_norm.wav"
+            let sfx = "/tmp/opencode/tts/l7_v2/s2_sfx.wav"
+            let voice = "/tmp/opencode/tts/l7_v2/s2_fdm_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L7 S2: ${e.detail}"); 1u8 }

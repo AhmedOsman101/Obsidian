@@ -9,12 +9,12 @@ priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
 priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 
-priv const DUR_MS: u64 = 32600
+priv const DUR_MS: u64 = 39800
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const T1: u64 = 3750
-priv const T2: u64 = 8950
-priv const T3: u64 = 13800
+priv const T0: u64 = 350
+priv const T1: u64 = 5070
+priv const T2: u64 = 11213
+priv const T3: u64 = 17356
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -73,7 +73,7 @@ impl bloodshot.Painter for L7S1Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 1 / 9",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 1 / 9",
                 "Multiplexing, Switching, and Routing", 1u64, 9u64)
 
             // Intro strip
@@ -81,17 +81,17 @@ impl bloodshot.Painter for L7S1Rig {
             bloodshot.dc_kit.draw_card(mut v, "ban", 40.0, 112.0, 880.0, 50.0, u0, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ban1",
                 "MULTIPLEXING — several data sources share one link, each with its own logical channel",
-                58.0, 128.0, 10.5, ui.FACE_BOLD, CYAN, t, T1, 440, 4.0, 840.0)
+                58.0, 128.0, 10.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T1, 440, 4.0, 840.0)
 
             // MUX / shared link / DEMUX diagram card
             let u1 = ease(t, T1, 560)
             bloodshot.dc_kit.draw_card(mut v, "diag", 40.0, 174.0, 880.0, 156.0, u1, AMBER)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl1", "SOURCES", 76.0, 186.0, 9.0, ui.FACE_BOLD, MUTED, t, T1 + 200, 380, 2.0, 120.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl2", "MUX", 278.0, 242.0, 10.5, ui.FACE_BOLD, AMBER, t, T1 + 300, 380, 2.0, 60.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl3", "ONE SHARED HIGH-CAPACITY LINK", 386.0, 224.0, 9.0, ui.FACE_BOLD, CYAN, t, T2, 380, 2.0, 220.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl4", "cuts cost on long-haul links", 398.0, 268.0, 9.0, ui.FACE_REGULAR, BODY, t, T2 + 200, 380, 2.0, 210.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl5", "DEMUX", 644.0, 242.0, 10.5, ui.FACE_BOLD, AMBER, t, T1 + 300, 380, 2.0, 60.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl6", "OUTPUTS", 814.0, 186.0, 9.0, ui.FACE_BOLD, MUTED, t, T1 + 200, 380, 2.0, 100.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl1", "SOURCES", 76.0, 186.0, 9.0, bloodshot.dc_kit.FACE_BOLD, MUTED, t, T1 + 200, 380, 2.0, 120.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl2", "MUX", 278.0, 242.0, 10.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T1 + 300, 380, 2.0, 60.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl3", "ONE SHARED HIGH-CAPACITY LINK", 386.0, 224.0, 9.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T2, 380, 2.0, 220.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl4", "cuts cost on long-haul links", 398.0, 268.0, 9.0, bloodshot.dc_kit.FACE_REG, BODY, t, T2 + 200, 380, 2.0, 210.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl5", "DEMUX", 644.0, 242.0, 10.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T1 + 300, 380, 2.0, 60.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "dl6", "OUTPUTS", 814.0, 186.0, 9.0, bloodshot.dc_kit.FACE_BOLD, MUTED, t, T1 + 200, 380, 2.0, 100.0)
 
             // Three definition cards
             let tt: [u64; 3] = [T3, T3 + 3800, T3 + 7800]
@@ -105,13 +105,13 @@ impl bloodshot.Painter for L7S1Rig {
                 let u = ease(t, tt[i], 540)
                 bloodshot.dc_kit.draw_card(mut v, "tm_$i", x, 344.0, 280.0, 146.0, u, cols[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "tmn_$i", names[i],
-                    x + 16.0, 358.0, 14.0, ui.FACE_BOLD, cols[i], t, tt[i] + 80, 420, 4.0, 248.0)
+                    x + 16.0, 358.0, 14.0, bloodshot.dc_kit.FACE_BOLD, cols[i], t, tt[i] + 80, 420, 4.0, 248.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "tma_$i", d1[i],
-                    x + 16.0, 392.0, 10.0, ui.FACE_BOLD, BODY, t, tt[i] + 220, 420, 3.0, 248.0)
+                    x + 16.0, 392.0, 10.0, bloodshot.dc_kit.FACE_BOLD, BODY, t, tt[i] + 220, 420, 3.0, 248.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "tmb_$i", d2[i],
-                    x + 16.0, 418.0, 9.5, ui.FACE_REGULAR, MUTED, t, tt[i] + 360, 420, 3.0, 248.0)
+                    x + 16.0, 418.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, tt[i] + 360, 420, 3.0, 248.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "tmc_$i", d3[i],
-                    x + 16.0, 438.0, 9.5, ui.FACE_REGULAR, MUTED, t, tt[i] + 480, 420, 3.0, 248.0)
+                    x + 16.0, 438.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, tt[i] + 480, 420, 3.0, 248.0)
             }
 
             draw_mux_diag(mut v, t)
@@ -146,6 +146,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L7S1Rig> 
         spec
         rig: L7S1Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -162,8 +163,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l7/s1_sfx.wav"
-                let voice = "/tmp/opencode/tts/l7/s1_mux_norm.wav"
+                let sfx = "/tmp/opencode/tts/l7_v2/s1_sfx.wav"
+                let voice = "/tmp/opencode/tts/l7_v2/s1_mux_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -176,8 +177,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l7/s1_sfx.wav"
-            let voice = "/tmp/opencode/tts/l7/s1_mux_norm.wav"
+            let sfx = "/tmp/opencode/tts/l7_v2/s1_sfx.wav"
+            let voice = "/tmp/opencode/tts/l7_v2/s1_mux_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L7 S1: ${e.detail}"); 1u8 }

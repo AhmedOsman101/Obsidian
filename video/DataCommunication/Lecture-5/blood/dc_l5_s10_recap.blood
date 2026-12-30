@@ -9,15 +9,15 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 57200
+priv const DUR_MS: u64 = 70400
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
+priv const T0: u64 = 350
 priv const Q1: u64 = 1200
 priv const Q2: u64 = 16350
 priv const Q3: u64 = 26250
 priv const Q4: u64 = 32050
 priv const Q5: u64 = 41000
-priv const TEND: u64 = 46800
+priv const TEND: u64 = 2492
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -34,7 +34,7 @@ impl bloodshot.Painter for Recap5Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 5", "SECTION 10 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 5", "SECTION 10 / 10",
                 "Recall Check & Summary", 10u64, 10u64)
 
             let qt: [u64; 5] = [Q1, Q2, Q3, Q4, Q5]
@@ -58,9 +58,9 @@ impl bloodshot.Painter for Recap5Rig {
                 let u = ease(t, qt[i], 560)
                 bloodshot.dc_kit.draw_card(mut v, "q_$i", 40.0, y, 880.0, 52.0, u, cols[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "qq_$i", qtxt[i],
-                    58.0, y + 17.0, 10.5, ui.FACE_BOLD, BODY, t, qt[i] + 80, 420, 3.0, 420.0)
+                    58.0, y + 17.0, 10.5, bloodshot.dc_kit.FACE_BOLD, BODY, t, qt[i] + 80, 420, 3.0, 420.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "qa_$i", ans[i],
-                    490.0, y + 17.0, 11.0, ui.FACE_BOLD, cols[i], t, qt[i] + 600, 440, 3.0, 410.0)
+                    490.0, y + 17.0, 11.0, bloodshot.dc_kit.FACE_BOLD, cols[i], t, qt[i] + 600, 440, 3.0, 410.0)
             }
 
             // Final takeaway
@@ -68,7 +68,7 @@ impl bloodshot.Painter for Recap5Rig {
             bloodshot.dc_kit.draw_card(mut v, "end", 40.0, 430.0, 880.0, 62.0, ue, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "e1",
                 "Detection codes catch damage cheaply  ·  Flow control & ARQ make the link usable  ·  FEC skips costly round trips",
-                58.0, 452.0, 10.0, ui.FACE_BOLD, TEAL, t, TEND + 100, 440, 4.0, 840.0)
+                58.0, 452.0, 10.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TEND + 100, 440, 4.0, 840.0)
         }
     }
 }
@@ -104,6 +104,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<Recap5Rig
         spec
         rig: Recap5Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -120,8 +121,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l5/s10_sfx.wav"
-                let voice = "/tmp/opencode/tts/l5/s10_recap_norm.wav"
+                let sfx = "/tmp/opencode/tts/l5_v2/s10_sfx.wav"
+                let voice = "/tmp/opencode/tts/l5_v2/s10_recap_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -134,8 +135,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l5/s10_sfx.wav"
-            let voice = "/tmp/opencode/tts/l5/s10_recap_norm.wav"
+            let sfx = "/tmp/opencode/tts/l5_v2/s10_sfx.wav"
+            let voice = "/tmp/opencode/tts/l5_v2/s10_recap_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L5 S10: ${e.detail}"); 1u8 }

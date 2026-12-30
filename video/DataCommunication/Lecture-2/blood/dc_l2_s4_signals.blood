@@ -11,14 +11,14 @@ priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
 priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 
-priv const DUR_MS: u64 = 64600
+priv const DUR_MS: u64 = 61200
 priv const VOICE_START_MS: u64 = 350
-priv const TA: u64 = 3235
-priv const TALONE: u64 = 14872
-priv const TENC: u64 = 19731
-priv const TMIC: u64 = 29957
-priv const TTERMS: u64 = 35572
-priv const TCODE: u64 = 54550
+priv const TA: u64 = 3114
+priv const TALONE: u64 = 14322
+priv const TENC: u64 = 18774
+priv const TMIC: u64 = 28205
+priv const TTERMS: u64 = 33370
+priv const TCODE: u64 = 51956
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -160,10 +160,10 @@ impl bloodshot.Painter for SignalsRig {
             let tt: [u64; 4] = [TTERMS, TTERMS + 900, TTERMS + 1900, TTERMS + 3200]
             let labels: [str; 4] = ["DATA", "SIGNAL", "SIGNALING", "TRANSMISSION"]
             let lines: [[str; 3]; 4] = [
-                ["conveys", "information", ""],
-                ["electric or", "electromagnetic", "representation"],
-                ["propagation along", "a medium", ""],
-                ["communication by", "propagation and", "processing of signals"],
+                ["the meaning in", "a usable form", "-> can sit as text"],
+                ["a quantity that", "physically exists", "-> volts, light, radio"],
+                ["the act of moving", "it through a medium", "-> one hop"],
+                ["the whole system", "that moves it", "-> source to sink"],
             ]
             let cols: [ui.Color; 4] = [CYAN, AMBER, TEAL, VIOLET]
             for i in 0..4 {

@@ -12,14 +12,14 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 40600
+priv const DUR_MS: u64 = 51900
 priv const VOICE_START_MS: u64 = 350
-priv const T1: u64 = 3580
-priv const T2: u64 = 9928
-priv const T3: u64 = 17182
-priv const T4: u64 = 24040
-priv const T5: u64 = 28404
-priv const TFORM: u64 = 33902
+priv const T1: u64 = 350
+priv const T2: u64 = 4448
+priv const T3: u64 = 11834
+priv const T4: u64 = 21531
+priv const T5: u64 = 30517
+priv const TFORM: u64 = 36303
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -77,7 +77,7 @@ impl bloodshot.Painter for ModelRig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 1", "SECTION 3 / 7",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 1", "SECTION 3 / 7",
                 "The Five-Element Communication Model", 3u64, 7u64)
 
             let tt: [u64; 5] = [T1, T2, T3, T4, T5]
@@ -98,13 +98,13 @@ impl bloodshot.Painter for ModelRig {
                 let u = ease(t, tt[i], 560)
                 bloodshot.dc_kit.draw_card(mut v, "b_$i", x, 134.0, 160.0, 112.0, u, cols[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "num_$i", nums[i],
-                    x + 12.0, 144.0, 12.0, ui.FACE_BOLD, cols[i], t, tt[i] + 80, 420, 8.0, 136.0)
+                    x + 12.0, 144.0, 12.0, bloodshot.dc_kit.FACE_BOLD, cols[i], t, tt[i] + 80, 420, 8.0, 136.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "nm1_$i", n1[i],
-                    x + 12.0, 165.0, 11.0, ui.FACE_BOLD, INK, t, tt[i] + 160, 440, 8.0, 136.0)
+                    x + 12.0, 165.0, 11.0, bloodshot.dc_kit.FACE_BOLD, INK, t, tt[i] + 160, 440, 8.0, 136.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "nm2_$i", n2[i],
-                    x + 12.0, 179.0, 11.0, ui.FACE_BOLD, INK, t, tt[i] + 200, 440, 8.0, 136.0)
+                    x + 12.0, 179.0, 11.0, bloodshot.dc_kit.FACE_BOLD, INK, t, tt[i] + 200, 440, 8.0, 136.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "role_$i", roles[i],
-                    x + 12.0, 208.0, 9.5, ui.FACE_REGULAR, MUTED, t, tt[i] + 260, 440, 6.0, 136.0)
+                    x + 12.0, 208.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, tt[i] + 260, 440, 6.0, 136.0)
             }
             draw_flow_sketch(mut v, t)
 
@@ -113,7 +113,7 @@ impl bloodshot.Painter for ModelRig {
             bloodshot.dc_kit.draw_card(mut v, "ribbon", 40.0, 300.0, 880.0, 92.0, ur, TEAL)
             let ra = fade(t, TFORM + 180, 420)
             bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "rib_lbl", "ONE VOICE NOTE — FIVE FORMS",
-                60.0, 312.0, 11.0, ui.FACE_BOLD, bloodshot.with_alpha(MUTED, ra), 400.0)
+                60.0, 312.0, 11.0, bloodshot.dc_kit.FACE_BOLD, bloodshot.with_alpha(MUTED, ra), 400.0)
 
             let xs = chip_xs()
             let ws: [f32; 5] = [120.0, 80.0, 130.0, 80.0, 120.0]
@@ -135,7 +135,7 @@ impl bloodshot.Painter for ModelRig {
                     })
                 let tx: f32 = if i == 2 { 423.0 } else { xs[i] + 12.0 }
                 bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "chip_t_$i", labels[i],
-                    tx, 351.0, 10.5, ui.FACE_BOLD,
+                    tx, 351.0, 10.5, bloodshot.dc_kit.FACE_BOLD,
                     bloodshot.with_alpha(if lit { INK } else { MUTED }, txt_a * ca), ws[i])
             }
             draw_ribbon_arrows(mut v, t, ca)
@@ -176,6 +176,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<ModelRig>
         spec
         rig: ModelRig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -192,8 +193,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l1/s3_sfx.wav"
-                let voice = "/tmp/opencode/tts/l1/s3_model_norm.wav"
+                let sfx = "/tmp/opencode/tts/l1_v2/s3_sfx.wav"
+                let voice = "/tmp/opencode/tts/l1_v2/s3_model_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -206,8 +207,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l1/s3_sfx.wav"
-            let voice = "/tmp/opencode/tts/l1/s3_model_norm.wav"
+            let sfx = "/tmp/opencode/tts/l1_v2/s3_sfx.wav"
+            let voice = "/tmp/opencode/tts/l1_v2/s3_model_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L1 S3: ${e.detail}"); 1u8 }

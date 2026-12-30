@@ -86,6 +86,73 @@ pub fn draw_card(
         })
 }
 
+/// Draws a bordered panel with a solid accent left rail (the "split panel" layout: big
+/// illustration on one side, stacked points on the other). Pass `rail: 4.0` for a thin bar.
+pub fn draw_rail(
+    mut v: ui.View<bloodshot.PreviewMsg>, key: str, x: f32, y: f32, w: f32, h: f32,
+    u: f32, accent: ui.Color, rail: f32,
+) {
+    if u <= 0.004 { return }
+    let a = ui.clamp01(u * 1.7)
+    let dy = (1.0 - u) * 10.0
+    let _ = bloodshot.draw_panel_spec(mut v, key, ui.Rect.new(x, y + dy, w, h),
+        bloodshot.PanelSpec {
+            radius: 10.0
+            fill: bloodshot.with_alpha(PANEL, a)
+            border: bloodshot.with_alpha(MUTED, 0.16 * a)
+            border_w: 1.0
+        })
+    let _ = bloodshot.draw_panel_spec(mut v, "${key}_rail", ui.Rect.new(x, y + dy, rail, h),
+        bloodshot.PanelSpec {
+            radius: rail * 0.5
+            fill: bloodshot.with_alpha(accent, 0.9 * a)
+        })
+}
+
+/// Big number / stat block: a huge figure with a small caption under it, centred at x.
+pub fn rise_stat(
+    mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, value: str, label: str, cx: f32, y: f32, value_pt: f32,
+    ink: ui.Color, t: u64, start_ms: u64, dur_ms: u64,
+) {
+    let vw = bloodshot.text_w(value, value_pt, FACE_BOLD)
+    rise_text(mut v, mut stage, "${key}_v", value, cx - vw * 0.5, y, value_pt, FACE_BOLD,
+        ink, t, start_ms, dur_ms, 10.0, vw + 6.0)
+    let lw = bloodshot.text_w(label, 9.5, FACE_REG)
+    rise_text(mut v, mut stage, "${key}_l", label, cx - lw * 0.5, y + value_pt * 1.18, 9.5, FACE_REG,
+        MUTED, t, start_ms + 180, dur_ms, 4.0, lw + 6.0)
+}
+
+/// Horizontal scrolling ticker band across the full width at y (heights ~26): a row of
+/// repeated short tokens spaced out, fading at both ends — good for a "list" motif.
+pub fn draw_ticker_band(
+    mut v: ui.View<bloodshot.PreviewMsg>, key: str, y: f32, tokens: [str; 4],
+    u: f32, ink: ui.Color, accent: ui.Color,
+) {
+    if u <= 0.004 { return }
+    let a = ui.clamp01(u * 1.6)
+    let _ = bloodshot.draw_panel_spec(mut v, key, ui.Rect.new(40.0, y, 880.0, 30.0),
+        bloodshot.PanelSpec {
+            radius: 8.0
+            fill: bloodshot.with_alpha(PANEL_SOFT, a)
+            border: bloodshot.with_alpha(accent, 0.30 * a)
+            border_w: 1.0
+        })
+    for i in 0..4 {
+        let tw = bloodshot.text_w(tokens[i], 11.0, FACE_BOLD)
+        let slot = 220.0
+        let x = 58.0 + i.to_f32() * slot + (slot - tw) * 0.5
+        if i > 0 {
+            let sx = 40.0 + i.to_f32() * slot
+            let dot = ui.Rect.new(sx - 1.0, y + 9.0, 2.0, 12.0)
+            let _ = bloodshot.draw_panel_spec(mut v, "${key}_sep_$i", dot,
+                bloodshot.PanelSpec { radius: 1.0, fill: bloodshot.with_alpha(MUTED, 0.30 * a) })
+        }
+        let _ = bloodshot.draw_panel_spec(mut v, "${key}_g_$i", ui.Rect.new(x - 6.0, y + 7.0, tw + 12.0, 16.0),
+            bloodshot.PanelSpec { radius: 7.0, fill: bloodshot.with_alpha(accent, 0.12 * a) })
+    }
+}
+
 /// Top chrome shared by every content section: lecture pill, counter, title, progress dots.
 pub fn draw_chrome(
     mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
@@ -115,6 +182,132 @@ pub fn draw_chrome(
     let bw = 44.0 * bar_u
     if bw > 1.0 {
         let _ = bloodshot.draw_panel_spec(mut v, "chrome_bar", ui.Rect.new(40.0, 104.0, bw, 3.0),
+            bloodshot.PanelSpec { radius: 1.5, fill: bloodshot.with_alpha(CYAN, bar_u * ca) })
+    }
+
+    let spacing = 16.0
+    let span = if sec_total > 1 { (sec_total - 1).to_f32() * spacing } else { 0.0 }
+    let x0 = 480.0 - span * 0.5
+    for i in 0..sec_total {
+        let cx = x0 + i.to_f32() * spacing
+        let is_active = i + 1 == sec_no
+        let is_done = i + 1 < sec_no
+        let dw: f32 = if is_active { 20.0 } else { 8.0 }
+        let ink: ui.Color = if is_active {
+            CYAN
+        } else if is_done {
+            bloodshot.with_alpha(CYAN, 0.45)
+        } else {
+            bloodshot.with_alpha(MUTED, 0.25)
+        }
+        let _ = bloodshot.draw_panel_spec(mut v, "chrome_dot_$i",
+            ui.Rect.new(cx - dw * 0.5, 512.0, dw, 4.0),
+            bloodshot.PanelSpec { radius: 2.0, fill: bloodshot.with_alpha(ink, ca) })
+    }
+}
+
+/// Shared font slots registered into every updated Data Communication film via `dc_fonts()`.
+/// Slots >= 16 are pinned by Bloodshot (no fallback), so every glyph must exist in the face.
+pub const FACE_REG: u8 = 16u8
+pub const FACE_MED: u8 = 17u8
+pub const FACE_SEMI: u8 = 18u8
+pub const FACE_BOLD: u8 = 19u8
+pub const FACE_ITALIC: u8 = 20u8
+pub const FACE_MONO: u8 = 21u8
+pub const FACE_MONO_BOLD: u8 = 22u8
+pub const FACE_MATH: u8 = 23u8
+
+pub fn dc_fonts() -> Vec<bloodshot.FontSpec> {
+    [
+        bloodshot.FontSpec { slot: FACE_REG, spec: "/usr/share/fonts/inter/InterNerdFontPropo-Regular.otf", weight: 0u8 },
+        bloodshot.FontSpec { slot: FACE_MED, spec: "/usr/share/fonts/inter/InterNerdFontPropo-Medium.otf", weight: 1u8 },
+        bloodshot.FontSpec { slot: FACE_SEMI, spec: "/usr/share/fonts/inter/InterNerdFontPropo-SemiBold.otf", weight: 2u8 },
+        bloodshot.FontSpec { slot: FACE_BOLD, spec: "/usr/share/fonts/inter/InterNerdFontPropo-Bold.otf", weight: 3u8 },
+        bloodshot.FontSpec { slot: FACE_ITALIC, spec: "/usr/share/fonts/inter/InterNerdFontPropo-Italic.otf", weight: 0u8 },
+        bloodshot.FontSpec { slot: FACE_MONO, spec: "/usr/local/share/fonts/TTF/JetBrainsNerdFont/JetBrainsMonoNF-Regular.ttf", weight: 0u8 },
+        bloodshot.FontSpec { slot: FACE_MONO_BOLD, spec: "/usr/local/share/fonts/TTF/JetBrainsNerdFont/JetBrainsMonoNF-Bold.ttf", weight: 3u8 },
+        bloodshot.FontSpec { slot: FACE_MATH, spec: "/usr/share/fonts/TTF/DejaVuMathTeXGyre.ttf", weight: 0u8 },
+    ]
+}
+
+/// Draws one math expression in `FACE_MATH` (DejaVu Math TeX Gyre).
+pub fn rise_math(
+    mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, text: str, x: f32, y: f32, size_pt: f32,
+    ink: ui.Color, t: u64, start_ms: u64, dur_ms: u64, lift_pt: f32, w: f32,
+) {
+    rise_text(mut v, mut stage, key, text, x, y, size_pt, FACE_MATH, ink, t, start_ms, dur_ms, lift_pt, w)
+}
+
+/// Draws `prefix` + lowered subscript `sub` + `suffix` in `FACE_MATH` with true typographic baseline offset.
+pub fn rise_math_sub(
+    mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, prefix: str, sub: str, suffix: str,
+    x: f32, y: f32, size_pt: f32,
+    ink: ui.Color, t: u64, start_ms: u64, dur_ms: u64, lift_pt: f32,
+) {
+    let u = ease_out(t, start_ms, dur_ms)
+    let a = fade_in(t, start_ms, dur_ms * 7 / 10)
+    if a <= 0.01 { return }
+    let dy = (1.0 - u) * lift_pt
+    let c = bloodshot.with_alpha(ink, a)
+    let sub_pt = size_pt * 0.62
+    let pw = bloodshot.text_w(prefix, size_pt, FACE_MATH)
+    let sw = bloodshot.text_w(sub, sub_pt, FACE_MATH)
+    let sfw = bloodshot.text_w(suffix, size_pt, FACE_MATH)
+    // Tight 2.5pt notch after the sub so the suffix never wraps inside its own box
+    draw_text_wide(mut v, mut stage, "${key}_p", prefix, x, y + dy, size_pt, FACE_MATH, c, pw + 6.0)
+    draw_text_wide(mut v, mut stage, "${key}_b", sub, x + pw + 1.0, y + dy + size_pt * 0.42, sub_pt, FACE_MATH, c, sw + 4.0)
+    if suffix.len > 0 {
+        draw_text_wide(mut v, mut stage, "${key}_s", suffix, x + pw + sw + 3.5, y + dy, size_pt, FACE_MATH, c, sfw + 4.0)
+    }
+}
+
+/// Draws a Nerd Font glyph centered roughly at `(cx, cy)` using `FACE_REG` (Inter Nerd Font Propo).
+pub fn rise_glyph(
+    mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, glyph: str, cx: f32, cy: f32, size_pt: f32,
+    ink: ui.Color, t: u64, start_ms: u64, dur_ms: u64,
+) {
+    let u = ease_out(t, start_ms, dur_ms)
+    let a = fade_in(t, start_ms, dur_ms * 7 / 10)
+    if a <= 0.01 { return }
+    let gw = bloodshot.text_w(glyph, size_pt, FACE_REG)
+    let lh = bloodshot.line_height(size_pt)
+    let dy = (1.0 - u) * 5.0
+    draw_text_wide(mut v, mut stage, key, glyph, cx - gw * 0.5, cy - lh * 0.5 + dy,
+        size_pt, FACE_REG, bloodshot.with_alpha(ink, a), gw + 8.0)
+}
+
+/// Draws a crisp vertical-centered Nerd Font badge + label using `FACE_REG`.
+pub fn draw_chrome_v2(
+    mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    t: u64, lecture: str, sec_label: str, title: str, sec_no: u64, sec_total: u64,
+) {
+    let ca = fade_in(t, 0, 420)
+    if ca <= 0.01 { return }
+    let lw = bloodshot.text_w(lecture, 11.0, FACE_BOLD)
+    let pill_w = lw + 36.0
+    let _ = bloodshot.draw_pill_spec(mut v, "chrome_pill", ui.Rect.new(40.0, 26.0, pill_w, 24.0),
+        bloodshot.PillSpec {
+            fill: bloodshot.with_alpha(CYAN, 0.14 * ca)
+            border: bloodshot.with_alpha(CYAN, 0.45 * ca)
+            border_w: 1.0
+        })
+    draw_text_wide(mut v, mut stage, "chrome_lec", lecture, 58.0, 31.0, 11.0, FACE_BOLD,
+        bloodshot.with_alpha(CYAN_LIGHT, ca), lw + 12.0)
+
+    let sw = bloodshot.text_w(sec_label, 10.5, FACE_MONO_BOLD)
+    draw_text_wide(mut v, mut stage, "chrome_sec", sec_label, 920.0 - (sw + 10.0), 31.0, 10.5, FACE_MONO_BOLD,
+        bloodshot.with_alpha(MUTED, ca), sw + 8.0)
+
+    rise_text(mut v, mut stage, "chrome_title", title, 40.0, 56.0, 27.0, FACE_BOLD,
+        INK, t, 80, 560, 12.0, 860.0)
+
+    let bar_u = ease_out(t, 300, 520)
+    let bw = 44.0 * bar_u
+    if bw > 1.0 {
+        let _ = bloodshot.draw_panel_spec(mut v, "chrome_bar", ui.Rect.new(40.0, 102.0, bw, 3.0),
             bloodshot.PanelSpec { radius: 1.5, fill: bloodshot.with_alpha(CYAN, bar_u * ca) })
     }
 

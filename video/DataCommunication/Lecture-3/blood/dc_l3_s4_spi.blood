@@ -11,17 +11,17 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 50400
+priv const DUR_MS: u64 = 61500
 priv const VOICE_START_MS: u64 = 350
-priv const TINTRO: u64 = 450
-priv const T1: u64 = 8250
-priv const T2: u64 = 10600
-priv const T3: u64 = 13600
-priv const T4: u64 = 17100
-priv const TFULL: u64 = 20250
-priv const TTAG: u64 = 24150
-priv const TSS2: u64 = 37150
-priv const TNO: u64 = 40150
+priv const TINTRO: u64 = 350
+priv const T1: u64 = 8892
+priv const T2: u64 = 25790
+priv const T3: u64 = 31576
+priv const T4: u64 = 47228
+priv const TFULL: u64 = 51147
+priv const TTAG: u64 = 51147
+priv const TSS2: u64 = 51147
+priv const TNO: u64 = 51147
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -126,17 +126,17 @@ impl bloodshot.Painter for SpiRig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 4 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 4 / 10",
                 "SPI — Four Lines, Full Duplex", 4u64, 10u64)
 
             // Intro banner
             let ua = ease(t, TINTRO, 560)
             bloodshot.dc_kit.draw_card(mut v, "spi_card", 40.0, 116.0, 880.0, 60.0, ua, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "spi_t", "SPI — SYNCHRONOUS PROTOCOL",
-                58.0, 124.0, 11.0, ui.FACE_BOLD, CYAN, t, TINTRO + 80, 440, 5.0, 340.0)
+                58.0, 124.0, 11.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TINTRO + 80, 440, 5.0, 340.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "spi_1",
                 "a master (usually a microcontroller) exchanges data with one or more slaves",
-                58.0, 146.0, 10.5, ui.FACE_REGULAR, BODY, t, TINTRO + 180, 460, 4.0, 840.0)
+                58.0, 146.0, 10.5, bloodshot.dc_kit.FACE_REG, BODY, t, TINTRO + 180, 460, 4.0, 840.0)
 
             // Four line cards
             let tt: [u64; 4] = [T1, T2, T3, T4]
@@ -149,41 +149,41 @@ impl bloodshot.Painter for SpiRig {
                 let u = ease(t, tt[i], 560)
                 bloodshot.dc_kit.draw_card(mut v, "ln_$i", x, 186.0, 210.0, 98.0, u, cols[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "lnn_$i", names[i],
-                    x + 14.0, 194.0, 12.0, ui.FACE_BOLD, cols[i], t, tt[i] + 80, 440, 5.0, 120.0)
+                    x + 14.0, 194.0, 12.0, bloodshot.dc_kit.FACE_BOLD, cols[i], t, tt[i] + 80, 440, 5.0, 120.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "ln1_$i", s1[i],
-                    x + 14.0, 220.0, 10.0, ui.FACE_REGULAR, BODY, t, tt[i] + 160, 440, 4.0, 186.0)
+                    x + 14.0, 220.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, tt[i] + 160, 440, 4.0, 186.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "ln2_$i", s2[i],
-                    x + 14.0, 238.0, 9.5, ui.FACE_REGULAR, MUTED, t, tt[i] + 240, 440, 4.0, 186.0)
+                    x + 14.0, 238.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, tt[i] + 240, 440, 4.0, 186.0)
             }
             // Tags
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tag_sclk", "one pulse per bit",
-                54.0, 260.0, 9.5, ui.FACE_BOLD, CYAN, t, TTAG, 440, 4.0, 180.0)
+                54.0, 260.0, 9.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TTAG, 440, 4.0, 180.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tag_mosi", "1 bit out per clock",
-                274.0, 260.0, 9.5, ui.FACE_BOLD, TEAL, t, TTAG, 440, 4.0, 180.0)
+                274.0, 260.0, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TTAG, 440, 4.0, 180.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tag_miso", "1 bit in per clock",
-                494.0, 260.0, 9.5, ui.FACE_BOLD, VIOLET, t, TTAG, 440, 4.0, 180.0)
+                494.0, 260.0, 9.5, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, TTAG, 440, 4.0, 180.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tag_ss", "one line per slave",
-                714.0, 260.0, 9.5, ui.FACE_BOLD, AMBER, t, TSS2, 440, 4.0, 180.0)
+                714.0, 260.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TSS2, 440, 4.0, 180.0)
 
             // Timing card
             let ut = ease(t, TFULL, 560)
             bloodshot.dc_kit.draw_card(mut v, "tm_card", 40.0, 292.0, 880.0, 138.0, ut, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tm_t", "THE TRANSFER — FULL DUPLEX",
-                58.0, 300.0, 11.0, ui.FACE_BOLD, TEAL, t, TFULL + 80, 440, 5.0, 380.0)
+                58.0, 300.0, 11.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TFULL + 80, 440, 5.0, 380.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tm_1",
                 "SS low · SCLK pulses · one bit out on MOSI and one bit back on MISO at the same time",
-                58.0, 320.0, 10.0, ui.FACE_REGULAR, BODY, t, TFULL + 180, 460, 4.0, 840.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb_ss", "SS", 62.0, 336.0, 9.5, ui.FACE_BOLD, AMBER, t, TFULL + 500, 400, 3.0, 40.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb_sclk", "SCLK", 62.0, 360.0, 9.5, ui.FACE_BOLD, CYAN, t, TFULL + 500, 400, 3.0, 56.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb_mosi", "MOSI", 62.0, 382.0, 9.5, ui.FACE_BOLD, TEAL, t, TFULL + 500, 400, 3.0, 60.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb_miso", "MISO", 62.0, 404.0, 9.5, ui.FACE_BOLD, VIOLET, t, TFULL + 500, 400, 3.0, 60.0)
+                58.0, 320.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TFULL + 180, 460, 4.0, 840.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb_ss", "SS", 62.0, 336.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TFULL + 500, 400, 3.0, 40.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb_sclk", "SCLK", 62.0, 360.0, 9.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TFULL + 500, 400, 3.0, 56.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb_mosi", "MOSI", 62.0, 382.0, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TFULL + 500, 400, 3.0, 60.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lb_miso", "MISO", 62.0, 404.0, 9.5, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, TFULL + 500, 400, 3.0, 60.0)
 
             // No error handling strip
             let un = ease(t, TNO, 560)
             bloodshot.dc_kit.draw_card(mut v, "no_card", 40.0, 440.0, 880.0, 54.0, un, RED)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "no_1",
                 "NO parity · NO acknowledgement · NO retry — fine only for short, clean, on-board links at high speed",
-                58.0, 458.0, 10.5, ui.FACE_REGULAR, BODY, t, TNO + 100, 460, 4.0, 840.0)
+                58.0, 458.0, 10.5, bloodshot.dc_kit.FACE_REG, BODY, t, TNO + 100, 460, 4.0, 840.0)
 
             draw_diagram(mut v, t)
         }
@@ -219,6 +219,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<SpiRig> n
         spec
         rig: SpiRig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -235,8 +236,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l3/s4_sfx.wav"
-                let voice = "/tmp/opencode/tts/l3/s4_spi_norm.wav"
+                let sfx = "/tmp/opencode/tts/l3_v2/s4_sfx.wav"
+                let voice = "/tmp/opencode/tts/l3_v2/s4_spi_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -249,8 +250,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l3/s4_sfx.wav"
-            let voice = "/tmp/opencode/tts/l3/s4_spi_norm.wav"
+            let sfx = "/tmp/opencode/tts/l3_v2/s4_sfx.wav"
+            let voice = "/tmp/opencode/tts/l3_v2/s4_spi_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L3 S4: ${e.detail}"); 1u8 }

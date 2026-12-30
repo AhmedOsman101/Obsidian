@@ -10,16 +10,16 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 60100
+priv const DUR_MS: u64 = 57600
 priv const VOICE_START_MS: u64 = 350
 // Sentence starts from l4_v2 TTS: [350, 11987, 19672, 34509, 41724, 46772]
-priv const T0: u64 = 450
-priv const T1: u64 = 12000
-priv const T2: u64 = 11987
-priv const T3: u64 = 19700
-priv const T4: u64 = 34509
-priv const T5: u64 = 41724
-priv const T6: u64 = 46772
+priv const T0: u64 = 350
+priv const T1: u64 = 12003
+priv const T2: u64 = 19033
+priv const T3: u64 = 33353
+priv const T4: u64 = 39761
+priv const T5: u64 = 45280
+priv const T6: u64 = 45280
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -61,7 +61,7 @@ impl bloodshot.Painter for RatesRig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 2 / 13",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 2 / 13",
                 "Bit Rate, Bit Duration, and Baud", 2u64, 13u64)
 
             // Three definitions
@@ -75,11 +75,11 @@ impl bloodshot.Painter for RatesRig {
                 let u = ease(t, tt[i], 560)
                 bloodshot.dc_kit.draw_card(mut v, "df_$i", x, 112.0, 280.0, 84.0, u, cols[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "dfn_$i", names[i],
-                    x + 14.0, 120.0, 10.5, ui.FACE_BOLD, cols[i], t, tt[i] + 80, 420, 4.0, 252.0)
+                    x + 14.0, 120.0, 10.5, bloodshot.dc_kit.FACE_BOLD, cols[i], t, tt[i] + 80, 420, 4.0, 252.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "df1_$i", d1[i],
-                    x + 14.0, 146.0, 10.0, ui.FACE_REGULAR, BODY, t, tt[i] + 180, 420, 3.0, 252.0)
+                    x + 14.0, 146.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, tt[i] + 180, 420, 3.0, 252.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "df2_$i", d2[i],
-                    x + 14.0, 168.0, 10.0, ui.FACE_BOLD, MUTED, t, tt[i] + 340, 420, 3.0, 252.0)
+                    x + 14.0, 168.0, 10.0, bloodshot.dc_kit.FACE_BOLD, MUTED, t, tt[i] + 340, 420, 3.0, 252.0)
             }
 
             // Baud warning strip
@@ -87,36 +87,36 @@ impl bloodshot.Painter for RatesRig {
             bloodshot.dc_kit.draw_card(mut v, "warn_card", 40.0, 206.0, 880.0, 44.0, uw, RED)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "warn_1",
                 "BAUD IS NOT BIT/S — equal only when each symbol carries exactly one bit",
-                58.0, 220.0, 10.5, ui.FACE_BOLD, RED, t, T2 + 100, 440, 4.0, 840.0)
+                58.0, 220.0, 10.5, bloodshot.dc_kit.FACE_BOLD, RED, t, T2 + 100, 440, 4.0, 840.0)
 
             // Formula card
             let uf = ease(t, T3, 560)
             bloodshot.dc_kit.draw_card(mut v, "fm_card", 40.0, 260.0, 880.0, 100.0, uf, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fm_t", "BITS PER SYMBOL — M = 2^L EQUALLY TIMED, INDEPENDENT STATES",
-                58.0, 268.0, 10.5, ui.FACE_BOLD, TEAL, t, T3 + 80, 440, 4.0, 660.0)
+                58.0, 268.0, 10.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T3 + 80, 440, 4.0, 660.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fm_1", "L = log2 M        D = R / L        R = D × L",
-                58.0, 294.0, 13.0, ui.FACE_BOLD, CYAN, t, T3 + 400, 460, 5.0, 480.0)
+                58.0, 294.0, 13.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T3 + 400, 460, 5.0, 480.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fm_2", "M = 4  ->  L = 2 bits per symbol  ·  4800 bit/s / 2 = 2400 baud",
-                58.0, 330.0, 11.0, ui.FACE_BOLD, AMBER, t, T4, 440, 4.0, 660.0)
+                58.0, 330.0, 11.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T4, 440, 4.0, 660.0)
 
             // Level warning card
             let ul = ease(t, T5, 560)
             bloodshot.dc_kit.draw_card(mut v, "lv_card", 40.0, 370.0, 880.0, 68.0, ul, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "lv_t", "LEVEL COUNT DOES NOT ALWAYS GIVE THE BIT COUNT",
-                58.0, 378.0, 10.5, ui.FACE_BOLD, AMBER, t, T5 + 80, 440, 4.0, 520.0)
+                58.0, 378.0, 10.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T5 + 80, 440, 4.0, 520.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "lv_1",
                 "AMI constrains pulse polarity · Manchester uses two half-bit intervals per data bit",
-                58.0, 404.0, 9.5, ui.FACE_REGULAR, BODY, t, T6, 420, 3.0, 840.0)
+                58.0, 404.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T6, 420, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "lv_2",
                 "block codes 8B6T and 4D-PAM5 need their full mapping rules",
-                58.0, 422.0, 9.5, ui.FACE_REGULAR, BODY, t, T6 + 1200, 420, 3.0, 840.0)
+                58.0, 422.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T6 + 1200, 420, 3.0, 840.0)
 
             // Bottom strip
             let ub = ease(t, T3, 560)
             bloodshot.dc_kit.draw_card(mut v, "bt_card", 40.0, 446.0, 880.0, 46.0, ub, VIOLET)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bt_1",
                 "with M states one symbol can carry several bits — the mapping and coding decide the relation",
-                58.0, 460.0, 9.5, ui.FACE_REGULAR, BODY, t, T3 + 100, 440, 3.0, 840.0)
+                58.0, 460.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T3 + 100, 440, 3.0, 840.0)
 
             draw_levels(mut v, t)
         }
@@ -154,6 +154,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<RatesRig>
         spec
         rig: RatesRig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },

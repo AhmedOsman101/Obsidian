@@ -11,15 +11,15 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 27300
+priv const DUR_MS: u64 = 31200
 priv const VOICE_START_MS: u64 = 350
-priv const TRECAP: u64 = 6450
-priv const THEAD: u64 = 13650
-priv const TC0: u64 = 14200
-priv const TC1: u64 = 14900
-priv const TC2: u64 = 15600
-priv const TC3: u64 = 16300
-priv const TTRADE: u64 = 21600
+priv const TRECAP: u64 = 350
+priv const THEAD: u64 = 6758
+priv const TC0: u64 = 14678
+priv const TC1: u64 = 14678
+priv const TC2: u64 = 14678
+priv const TC3: u64 = 14678
+priv const TTRADE: u64 = 14678
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -69,22 +69,22 @@ impl bloodshot.Painter for Intro3Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 1 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 1 / 10",
                 "Serial Communication Interfaces", 1u64, 10u64)
 
             // Recap card
             let ur = ease(t, TRECAP, 560)
             bloodshot.dc_kit.draw_card(mut v, "recap", 40.0, 116.0, 880.0, 84.0, ur, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "recap_t", "LECTURES 1–2 · THE ABSTRACT MODEL",
-                58.0, 124.0, 11.0, ui.FACE_BOLD, CYAN, t, TRECAP + 80, 440, 5.0, 380.0)
+                58.0, 124.0, 11.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TRECAP + 80, 440, 5.0, 380.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "recap_1",
                 "five elements  ·  bandwidth  ·  impairments  ·  capacity",
-                58.0, 150.0, 12.0, ui.FACE_REGULAR, BODY, t, TRECAP + 180, 460, 5.0, 600.0)
+                58.0, 150.0, 12.0, bloodshot.dc_kit.FACE_REG, BODY, t, TRECAP + 180, 460, 5.0, 600.0)
 
             // Heading
             bloodshot.dc_kit.rise_text(mut v, mut stage, "head",
                 "Now: how real devices talk — four interfaces, four trade-offs",
-                40.0, 212.0, 12.0, ui.FACE_REGULAR, MUTED, t, THEAD, 460, 4.0, 700.0)
+                40.0, 212.0, 12.0, bloodshot.dc_kit.FACE_REG, MUTED, t, THEAD, 460, 4.0, 700.0)
 
             // Interface cards
             let ct: [u64; 4] = [TC0, TC1, TC2, TC3]
@@ -98,13 +98,13 @@ impl bloodshot.Painter for Intro3Rig {
                 let u = ease(t, ct[i], 560)
                 bloodshot.dc_kit.draw_card(mut v, "ic_$i", x, 240.0, 210.0, 150.0, u, cols[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "icn_$i", names[i],
-                    x + 14.0, 250.0, 13.0, ui.FACE_BOLD, cols[i], t, ct[i] + 80, 440, 6.0, 130.0)
+                    x + 14.0, 250.0, 13.0, bloodshot.dc_kit.FACE_BOLD, cols[i], t, ct[i] + 80, 440, 6.0, 130.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "icl1_$i", l1[i],
-                    x + 14.0, 280.0, 10.5, ui.FACE_REGULAR, BODY, t, ct[i] + 160, 440, 4.0, 184.0)
+                    x + 14.0, 280.0, 10.5, bloodshot.dc_kit.FACE_REG, BODY, t, ct[i] + 160, 440, 4.0, 184.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "icl2_$i", l2[i],
-                    x + 14.0, 302.0, 9.5, ui.FACE_REGULAR, MUTED, t, ct[i] + 240, 440, 4.0, 184.0)
+                    x + 14.0, 302.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, ct[i] + 240, 440, 4.0, 184.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "icl3_$i", l3[i],
-                    x + 14.0, 348.0, 10.0, ui.FACE_BOLD, cols[i], t, ct[i] + 500, 440, 4.0, 184.0)
+                    x + 14.0, 348.0, 10.0, bloodshot.dc_kit.FACE_BOLD, cols[i], t, ct[i] + 500, 440, 4.0, 184.0)
             }
 
             // Trade-off strip
@@ -112,7 +112,7 @@ impl bloodshot.Painter for Intro3Rig {
             bloodshot.dc_kit.draw_card(mut v, "trade", 40.0, 404.0, 880.0, 60.0, ut, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tr_t",
                 "Every interface trades  speed  ·  distance  ·  wiring cost  ·  device count",
-                58.0, 414.0, 11.5, ui.FACE_BOLD, AMBER, t, TTRADE + 80, 460, 5.0, 600.0)
+                58.0, 414.0, 11.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TTRADE + 80, 460, 5.0, 600.0)
 
             draw_sketches(mut v, t)
         }
@@ -146,6 +146,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<Intro3Rig
         spec
         rig: Intro3Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -162,8 +163,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l3/s1_sfx.wav"
-                let voice = "/tmp/opencode/tts/l3/s1_intro_norm.wav"
+                let sfx = "/tmp/opencode/tts/l3_v2/s1_sfx.wav"
+                let voice = "/tmp/opencode/tts/l3_v2/s1_intro_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -176,8 +177,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l3/s1_sfx.wav"
-            let voice = "/tmp/opencode/tts/l3/s1_intro_norm.wav"
+            let sfx = "/tmp/opencode/tts/l3_v2/s1_sfx.wav"
+            let voice = "/tmp/opencode/tts/l3_v2/s1_intro_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L3 S1: ${e.detail}"); 1u8 }

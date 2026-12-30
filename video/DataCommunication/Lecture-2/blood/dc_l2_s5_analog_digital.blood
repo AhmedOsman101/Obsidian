@@ -10,15 +10,15 @@ priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 62400
+priv const DUR_MS: u64 = 60000
 priv const VOICE_START_MS: u64 = 350
 priv const T_ANALOG: u64 = 450
-priv const T_DIG: u64 = 17035
-priv const T_NOTFREE: u64 = 26413
-priv const T_REG: u64 = 34472
-priv const T_ADE: u64 = 37920
-priv const T_DDE: u64 = 46453
-priv const T_WHY: u64 = 55642
+priv const T_DIG: u64 = 16101
+priv const T_NOTFREE: u64 = 25621
+priv const T_REG: u64 = 33273
+priv const T_ADE: u64 = 36838
+priv const T_DDE: u64 = 44581
+priv const T_WHY: u64 = 53924
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)

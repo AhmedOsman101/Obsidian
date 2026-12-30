@@ -10,15 +10,15 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 58000
+priv const DUR_MS: u64 = 71600
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const T1: u64 = 3650
-priv const T2: u64 = 9800
-priv const T3: u64 = 20200
-priv const T4: u64 = 22550
-priv const T5: u64 = 35200
-priv const T6: u64 = 51050
+priv const T0: u64 = 350
+priv const T1: u64 = 6136
+priv const T2: u64 = 16455
+priv const T3: u64 = 28108
+priv const T4: u64 = 31584
+priv const T5: u64 = 41460
+priv const T6: u64 = 47158
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -35,7 +35,7 @@ impl bloodshot.Painter for L6S1Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 1 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 1 / 10",
                 "Error Correction, Flow Control, and ARQ", 1u64, 10u64)
 
             // Recap strip
@@ -43,10 +43,10 @@ impl bloodshot.Painter for L6S1Rig {
             bloodshot.dc_kit.draw_card(mut v, "c0", 40.0, 112.0, 880.0, 52.0, u0, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c0t",
                 "LECTURE 5 NAMED: parity · checksum · CRC · FEC · stop-and-wait · ARQ",
-                58.0, 120.0, 10.0, ui.FACE_BOLD, CYAN, t, T1, 440, 4.0, 840.0)
+                58.0, 120.0, 10.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T1, 440, 4.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c0b",
                 "LECTURE 6 DERIVES THEM — numbers from Stallings 8e, Chapters 6–7",
-                58.0, 140.0, 9.5, ui.FACE_REGULAR, BODY, t, T2, 440, 3.0, 840.0)
+                58.0, 140.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T2, 440, 3.0, 840.0)
 
             // Three core questions
             let qt: [u64; 3] = [T2 + 600, T2 + 2400, T2 + 4200]
@@ -59,21 +59,21 @@ impl bloodshot.Painter for L6S1Rig {
                 let u = ease(t, qt[i], 560)
                 bloodshot.dc_kit.draw_card(mut v, "q_$i", x, 174.0, 280.0, 88.0, u, qc[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "qn_$i", qn[i],
-                    x + 14.0, 184.0, 10.5, ui.FACE_BOLD, qc[i], t, qt[i] + 80, 420, 4.0, 252.0)
+                    x + 14.0, 184.0, 10.5, bloodshot.dc_kit.FACE_BOLD, qc[i], t, qt[i] + 80, 420, 4.0, 252.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "qd_$i", qd[i],
-                    x + 14.0, 212.0, 9.5, ui.FACE_REGULAR, BODY, t, qt[i] + 180, 420, 3.0, 252.0)
+                    x + 14.0, 212.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, qt[i] + 180, 420, 3.0, 252.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "q2_$i", qd2[i],
-                    x + 14.0, 230.0, 9.5, ui.FACE_BOLD, MUTED, t, qt[i] + 320, 420, 3.0, 252.0)
+                    x + 14.0, 230.0, 9.5, bloodshot.dc_kit.FACE_BOLD, MUTED, t, qt[i] + 320, 420, 3.0, 252.0)
             }
 
             // Why FEC exists
             let u4 = ease(t, T3, 560)
             bloodshot.dc_kit.draw_card(mut v, "wf", 40.0, 272.0, 880.0, 146.0, u4, RED)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "wft", "WHY FORWARD ERROR CORRECTION (FEC) EXISTS",
-                58.0, 282.0, 11.0, ui.FACE_BOLD, RED, t, T4, 420, 4.0, 820.0)
+                58.0, 282.0, 11.0, bloodshot.dc_kit.FACE_BOLD, RED, t, T4, 420, 4.0, 820.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "wfb",
                 "Usual retransmission resends the bad frame PLUS all subsequent frames — one error costs many resends",
-                58.0, 308.0, 9.5, ui.FACE_REGULAR, BODY, t, T4 + 400, 420, 3.0, 840.0)
+                58.0, 308.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T4 + 400, 420, 3.0, 840.0)
 
             let wt: [u64; 2] = [T5, T5 + 5000]
             let wn: [str; 2] = ["1. HIGH BIT ERROR RATE (BER)", "2. LONG PROPAGATION DELAY"]
@@ -84,21 +84,21 @@ impl bloodshot.Painter for L6S1Rig {
                 let u = ease(t, wt[i], 520)
                 bloodshot.dc_kit.draw_card(mut v, "wr_$i", x, 336.0, 412.0, 68.0, u, AMBER)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "wrn_$i", wn[i],
-                    x + 14.0, 344.0, 10.0, ui.FACE_BOLD, AMBER, t, wt[i] + 80, 400, 3.0, 384.0)
+                    x + 14.0, 344.0, 10.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, wt[i] + 80, 400, 3.0, 384.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "wrd_$i", wd[i],
-                    x + 14.0, 366.0, 9.5, ui.FACE_REGULAR, BODY, t, wt[i] + 200, 400, 3.0, 384.0)
+                    x + 14.0, 366.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, wt[i] + 200, 400, 3.0, 384.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "wr2_$i", wd2[i],
-                    x + 14.0, 382.0, 9.5, ui.FACE_BOLD, MUTED, t, wt[i] + 340, 400, 3.0, 384.0)
+                    x + 14.0, 382.0, 9.5, bloodshot.dc_kit.FACE_BOLD, MUTED, t, wt[i] + 340, 400, 3.0, 384.0)
             }
 
             // Bottom strip
             let u6 = ease(t, T6, 560)
             bloodshot.dc_kit.draw_card(mut v, "bot", 40.0, 428.0, 880.0, 62.0, u6, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bott", "FEC SOLUTION",
-                58.0, 438.0, 10.5, ui.FACE_BOLD, TEAL, t, T6 + 80, 420, 4.0, 240.0)
+                58.0, 438.0, 10.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T6 + 80, 420, 4.0, 240.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "botb",
                 "Receiver corrects errors from the incoming bits ALONE — no return channel needed",
-                58.0, 462.0, 10.5, ui.FACE_BOLD, BODY, t, T6 + 220, 420, 3.0, 840.0)
+                58.0, 462.0, 10.5, bloodshot.dc_kit.FACE_BOLD, BODY, t, T6 + 220, 420, 3.0, 840.0)
         }
     }
 }
@@ -130,6 +130,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L6S1Rig> 
         spec
         rig: L6S1Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -146,8 +147,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l6/s1_sfx.wav"
-                let voice = "/tmp/opencode/tts/l6/s1_intro_norm.wav"
+                let sfx = "/tmp/opencode/tts/l6_v2/s1_sfx.wav"
+                let voice = "/tmp/opencode/tts/l6_v2/s1_intro_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -160,8 +161,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l6/s1_sfx.wav"
-            let voice = "/tmp/opencode/tts/l6/s1_intro_norm.wav"
+            let sfx = "/tmp/opencode/tts/l6_v2/s1_sfx.wav"
+            let voice = "/tmp/opencode/tts/l6_v2/s1_intro_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L6 S1: ${e.detail}"); 1u8 }

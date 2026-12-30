@@ -10,14 +10,14 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 52300
+priv const DUR_MS: u64 = 67600
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const T1: u64 = 2950
-priv const T2: u64 = 9050
-priv const T3: u64 = 14550
-priv const T4: u64 = 22000
-priv const T5: u64 = 38600
+priv const T0: u64 = 350
+priv const T1: u64 = 4180
+priv const T2: u64 = 10411
+priv const T3: u64 = 17886
+priv const T4: u64 = 27406
+priv const T5: u64 = 29992
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -34,7 +34,7 @@ impl bloodshot.Painter for L6S3Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 3 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 3 / 10",
                 "Hamming Distance and Correction Limit", 3u64, 10u64)
 
             // Definitions
@@ -42,65 +42,65 @@ impl bloodshot.Painter for L6S3Rig {
             bloodshot.dc_kit.draw_card(mut v, "df", 40.0, 112.0, 880.0, 74.0, u0, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "df1",
                 "HAMMING DISTANCE d(A, B) = number of bit positions where two equal-length codewords differ",
-                58.0, 122.0, 10.0, ui.FACE_BOLD, CYAN, t, T1, 420, 3.0, 840.0)
+                58.0, 122.0, 10.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T1, 420, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "df2",
                 "MINIMUM DISTANCE d_min = smallest distance between ANY two valid codewords in the code",
-                58.0, 150.0, 10.0, ui.FACE_BOLD, TEAL, t, T2, 420, 3.0, 840.0)
+                58.0, 150.0, 10.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T2, 420, 3.0, 840.0)
 
             // Two formulas
             let u1 = ease(t, T3, 560)
             bloodshot.dc_kit.draw_card(mut v, "f1", 40.0, 198.0, 430.0, 86.0, u1, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "f1t", "ERROR DETECTION LIMIT",
-                58.0, 208.0, 10.5, ui.FACE_BOLD, AMBER, t, T3 + 80, 420, 4.0, 390.0)
+                58.0, 208.0, 10.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T3 + 80, 420, 4.0, 390.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "f1v", "detects up to   d_min - 1   errors",
-                58.0, 238.0, 13.0, ui.FACE_BOLD, BODY, t, T3 + 220, 440, 4.0, 390.0)
+                58.0, 238.0, 13.0, bloodshot.dc_kit.FACE_BOLD, BODY, t, T3 + 220, 440, 4.0, 390.0)
 
             let u2 = ease(t, T3 + 600, 560)
             bloodshot.dc_kit.draw_card(mut v, "f2", 490.0, 198.0, 430.0, 86.0, u2, VIOLET)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "f2t", "ERROR CORRECTION LIMIT",
-                508.0, 208.0, 10.5, ui.FACE_BOLD, VIOLET, t, T3 + 700, 420, 4.0, 390.0)
+                508.0, 208.0, 10.5, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T3 + 700, 420, 4.0, 390.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "f2v", "corrects up to   floor((d_min - 1) / 2)",
-                508.0, 238.0, 12.5, ui.FACE_BOLD, BODY, t, T3 + 900, 440, 4.0, 394.0)
+                508.0, 238.0, 12.5, bloodshot.dc_kit.FACE_BOLD, BODY, t, T3 + 900, 440, 4.0, 394.0)
 
             // Why divide by 2
             let u3 = ease(t, T4, 560)
             bloodshot.dc_kit.draw_card(mut v, "wy", 40.0, 294.0, 880.0, 68.0, u3, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "wyt", "WHY CORRECTION DIVIDES BY 2",
-                58.0, 304.0, 10.5, ui.FACE_BOLD, TEAL, t, T4 + 80, 420, 4.0, 400.0)
+                58.0, 304.0, 10.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T4 + 80, 420, 4.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "wyb",
                 "Decoder picks the closest valid codeword. If two codewords are each within t steps, it is a tie —",
-                58.0, 328.0, 9.5, ui.FACE_REGULAR, BODY, t, T4 + 400, 420, 3.0, 840.0)
+                58.0, 328.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T4 + 400, 420, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "wyb2",
                 "so correction capability is always less than detection capability for the same code.",
-                58.0, 344.0, 9.5, ui.FACE_BOLD, MUTED, t, T4 + 1200, 420, 3.0, 840.0)
+                58.0, 344.0, 9.5, bloodshot.dc_kit.FACE_BOLD, MUTED, t, T4 + 1200, 420, 3.0, 840.0)
 
             // Worked example bit grid
             let u4 = ease(t, T5, 560)
             bloodshot.dc_kit.draw_card(mut v, "ex", 40.0, 372.0, 880.0, 122.0, u4, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ext", "WORKED EXAMPLE — d(A, B)",
-                58.0, 382.0, 10.5, ui.FACE_BOLD, CYAN, t, T5 + 80, 420, 4.0, 320.0)
+                58.0, 382.0, 10.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T5 + 80, 420, 4.0, 320.0)
 
             let pos: [str; 7] = ["1", "2", "3", "4", "5", "6", "7"]
             let ba: [str; 7] = ["1", "0", "1", "1", "0", "0", "1"]
             let bb: [str; 7] = ["1", "1", "1", "0", "0", "0", "0"]
             let df: [str; 7] = ["·", "DIFF", "·", "DIFF", "·", "·", "DIFF"]
             let dc: [ui.Color; 7] = [MUTED, RED, MUTED, RED, MUTED, MUTED, RED]
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "lbp", "pos", 58.0, 408.0, 9.0, ui.FACE_BOLD, MUTED, t, T5 + 160, 380, 2.0, 60.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "lba", "A", 58.0, 428.0, 10.0, ui.FACE_BOLD, CYAN, t, T5 + 160, 380, 2.0, 60.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "lbb", "B", 58.0, 448.0, 10.0, ui.FACE_BOLD, AMBER, t, T5 + 160, 380, 2.0, 60.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lbp", "pos", 58.0, 408.0, 9.0, bloodshot.dc_kit.FACE_BOLD, MUTED, t, T5 + 160, 380, 2.0, 60.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lba", "A", 58.0, 428.0, 10.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T5 + 160, 380, 2.0, 60.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "lbb", "B", 58.0, 448.0, 10.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T5 + 160, 380, 2.0, 60.0)
             for k in 0..7 {
                 let x = 130.0 + k.to_f32() * 68.0
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "ps_$k", pos[k], x, 408.0, 9.0, ui.FACE_BOLD, MUTED, t, T5 + 220 + k * 80, 360, 2.0, 50.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "a_$k", ba[k], x, 428.0, 11.0, ui.FACE_BOLD, CYAN, t, T5 + 300 + k * 80, 360, 2.0, 50.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "b_$k", bb[k], x, 448.0, 11.0, ui.FACE_BOLD, AMBER, t, T5 + 380 + k * 80, 360, 2.0, 50.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "df_$k", df[k], x - 6.0, 470.0, 8.5, ui.FACE_BOLD, dc[k], t, T5 + 900 + k * 140, 360, 2.0, 56.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "ps_$k", pos[k], x, 408.0, 9.0, bloodshot.dc_kit.FACE_BOLD, MUTED, t, T5 + 220 + k * 80, 360, 2.0, 50.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "a_$k", ba[k], x, 428.0, 11.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T5 + 300 + k * 80, 360, 2.0, 50.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "b_$k", bb[k], x, 448.0, 11.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T5 + 380 + k * 80, 360, 2.0, 50.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "df_$k", df[k], x - 6.0, 470.0, 8.5, bloodshot.dc_kit.FACE_BOLD, dc[k], t, T5 + 900 + k * 140, 360, 2.0, 56.0)
             }
             bloodshot.dc_kit.rise_text(mut v, mut stage, "res1", "d(A, B) = 3  (positions 2, 4, 7)",
-                620.0, 412.0, 10.5, ui.FACE_BOLD, RED, t, T5 + 2600, 400, 3.0, 280.0)
+                620.0, 412.0, 10.5, bloodshot.dc_kit.FACE_BOLD, RED, t, T5 + 2600, 400, 3.0, 280.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "res2", "detects up to 2 errors",
-                620.0, 438.0, 10.0, ui.FACE_BOLD, AMBER, t, T5 + 3600, 400, 3.0, 280.0)
+                620.0, 438.0, 10.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T5 + 3600, 400, 3.0, 280.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "res3", "corrects up to 1 error",
-                620.0, 460.0, 10.0, ui.FACE_BOLD, TEAL, t, T5 + 4200, 400, 3.0, 280.0)
+                620.0, 460.0, 10.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T5 + 4200, 400, 3.0, 280.0)
         }
     }
 }
@@ -130,6 +130,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L6S3Rig> 
         spec
         rig: L6S3Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -146,8 +147,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l6/s3_sfx.wav"
-                let voice = "/tmp/opencode/tts/l6/s3_hamming_norm.wav"
+                let sfx = "/tmp/opencode/tts/l6_v2/s3_sfx.wav"
+                let voice = "/tmp/opencode/tts/l6_v2/s3_hamming_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -160,8 +161,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l6/s3_sfx.wav"
-            let voice = "/tmp/opencode/tts/l6/s3_hamming_norm.wav"
+            let sfx = "/tmp/opencode/tts/l6_v2/s3_sfx.wav"
+            let voice = "/tmp/opencode/tts/l6_v2/s3_hamming_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L6 S3: ${e.detail}"); 1u8 }

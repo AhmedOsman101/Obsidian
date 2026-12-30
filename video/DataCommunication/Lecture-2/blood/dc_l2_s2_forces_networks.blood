@@ -14,14 +14,14 @@ priv const FBOLD: u8 = bloodshot.dc_kit.FACE_BOLD
 priv const FMONO: u8 = bloodshot.dc_kit.FACE_MONO_BOLD
 
 // Exact l2_v2 sentence starts: [350, 4083, 14872, 24061, 32309, 41876, 53609]
-priv const DUR_MS: u64 = 59900
+priv const DUR_MS: u64 = 56500
 priv const VOICE_START_MS: u64 = 350
-priv const TF1: u64 = 4083
-priv const TF2: u64 = 14872
-priv const TF3: u64 = 24061
-priv const TFEED: u64 = 32309
-priv const TSCOPES: u64 = 41876
-priv const TINET: u64 = 53609
+priv const TF1: u64 = 3647
+priv const TF2: u64 = 14233
+priv const TF3: u64 = 22775
+priv const TFEED: u64 = 30518
+priv const TSCOPES: u64 = 38794
+priv const TINET: u64 = 50803
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -166,13 +166,13 @@ impl bloodshot.Painter for ForcesRig {
                 bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "fp_t_$i", pills[i],
                     px[i] + (146.0 - tw) * 0.5, 273.0, 10.0, FBOLD, bloodshot.with_alpha(TEAL, pa), tw + 4.0)
             }
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "feed_cap", "Each force feeds the next — and loops back",
-                596.0, 278.0, 10.2, FREG, BODY, t, TFEED + 480, 420, 4.0, 306.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "feed_cap", "Circular: tech -> services -> traffic -> more tech",
+                560.0, 278.0, 9.8, FREG, BODY, t, TFEED + 480, 420, 4.0, 344.0)
 
             // Row 3: three scopes — Nerd Font icons strictly inside each card!
             let us = TSCOPES
             let slabs: [str; 3] = ["LAN", "WAN", "WIRELESS"]
-            let sd: [str; 3] = ["covers a single building", "city to city, country to country", "uses radio propagation"]
+            let sd: [str; 3] = ["one site · cable or Wi-Fi", "long haul · cities, countries", "no cable · radio in the air"]
             let scols: [ui.Color; 3] = [CYAN, AMBER, VIOLET]
             let sglyphs: [str; 3] = ["󰦑", "󰖈", "󰖩"]
             for i in 0..3 {
@@ -209,8 +209,8 @@ impl bloodshot.Painter for ForcesRig {
             }
             bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "in_tcp", "FOUNDATION: TCP/IP",
                 474.0, 452.0, 11.0, FMONO, bloodshot.with_alpha(TEAL, pa2), 210.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "in_tcp2", "protocol suite of the Internet",
-                724.0, 453.0, 10.0, FREG, MUTED, t, TINET + 460, 440, 4.0, 180.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "in_tcp2", "1969: 4 nodes -> today: billions of hosts",
+                690.0, 453.0, 9.8, FREG, MUTED, t, TINET + 460, 440, 4.0, 220.0)
 
             draw_sketches(mut v, t)
         }

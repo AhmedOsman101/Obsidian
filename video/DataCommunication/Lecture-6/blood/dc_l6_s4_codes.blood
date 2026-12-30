@@ -10,13 +10,13 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 86100
+priv const DUR_MS: u64 = 108000
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const T1: u64 = 3100
-priv const T2: u64 = 27800
-priv const T3: u64 = 37450
-priv const T4: u64 = 55400
+priv const T0: u64 = 350
+priv const T1: u64 = 5158
+priv const T2: u64 = 13877
+priv const T3: u64 = 20907
+priv const T4: u64 = 27138
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -33,66 +33,66 @@ impl bloodshot.Painter for L6S4Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 4 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 4 / 10",
                 "Repetition, (6,3) Block Code, FEC vs. ARQ", 4u64, 10u64)
 
             // Repetition code card
             let u0 = ease(t, T0, 560)
             bloodshot.dc_kit.draw_card(mut v, "rep", 40.0, 112.0, 420.0, 174.0, u0, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "rept", "(3,1) REPETITION CODE — MAJORITY VOTE",
-                58.0, 122.0, 10.0, ui.FACE_BOLD, CYAN, t, T1, 420, 4.0, 384.0)
+                58.0, 122.0, 10.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T1, 420, 4.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "rep1", "Send every data bit three times:",
-                58.0, 148.0, 9.5, ui.FACE_REGULAR, BODY, t, T1 + 400, 400, 3.0, 384.0)
+                58.0, 148.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T1 + 400, 400, 3.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "rep2", "1 -> 111   recv 101   vote 1  (corrected)",
-                58.0, 174.0, 9.5, ui.FACE_BOLD, TEAL, t, T1 + 4000, 400, 3.0, 384.0)
+                58.0, 174.0, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T1 + 4000, 400, 3.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "rep3", "0 -> 000   recv 001   vote 0  (corrected)",
-                58.0, 198.0, 9.5, ui.FACE_BOLD, TEAL, t, T1 + 8800, 400, 3.0, 384.0)
+                58.0, 198.0, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T1 + 8800, 400, 3.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "rep4", "Code rate R = 1/3",
-                58.0, 232.0, 11.0, ui.FACE_BOLD, RED, t, T1 + 14000, 400, 3.0, 384.0)
+                58.0, 232.0, 11.0, bloodshot.dc_kit.FACE_BOLD, RED, t, T1 + 14000, 400, 3.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "rep5", "2/3 of every transmission is pure overhead",
-                58.0, 256.0, 9.5, ui.FACE_REGULAR, MUTED, t, T1 + 15000, 400, 3.0, 384.0)
+                58.0, 256.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T1 + 15000, 400, 3.0, 384.0)
 
             // (6,3) Block Code card
             let u2 = ease(t, T2, 560)
             bloodshot.dc_kit.draw_card(mut v, "blk", 480.0, 112.0, 440.0, 174.0, u2, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "blkt", "(6,3) BLOCK CODE — d_min = 3 (STALLINGS EX. 6.9)",
-                498.0, 122.0, 9.5, ui.FACE_BOLD, AMBER, t, T2 + 80, 420, 4.0, 404.0)
+                498.0, 122.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T2 + 80, 420, 4.0, 404.0)
             let d1: [str; 4] = ["000  000000", "001  001011", "010  010101", "011  011110"]
             let d2: [str; 4] = ["100  100110", "101  101101", "110  110011", "111  111000"]
             for i in 0..4 {
                 let y = 148.0 + i.to_f32() * 19.0
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "d1_$i", d1[i],
-                    498.0, y, 9.5, ui.FACE_REGULAR, BODY, t, T2 + 300 + i * 200, 380, 2.0, 180.0)
+                    498.0, y, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T2 + 300 + i * 200, 380, 2.0, 180.0)
                 let col = if i == 1 { AMBER } else { BODY }
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "d2_$i", d2[i],
-                    700.0, y, 9.5, if i == 1 { ui.FACE_BOLD } else { ui.FACE_REGULAR }, col, t, T2 + 500 + i * 200, 380, 2.0, 180.0)
+                    700.0, y, 9.5, if i == 1 { bloodshot.dc_kit.FACE_BOLD } else { bloodshot.dc_kit.FACE_REG }, col, t, T2 + 500 + i * 200, 380, 2.0, 180.0)
             }
             bloodshot.dc_kit.rise_text(mut v, mut stage, "blke1",
                 "Send 101 -> 101101   |   bit 4 flips -> recv 101001",
-                498.0, 232.0, 9.5, ui.FACE_BOLD, CYAN, t, T3, 400, 3.0, 404.0)
+                498.0, 232.0, 9.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T3, 400, 3.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "blke2",
                 "d(101001, 101101) = 1; all others ≥ 2 -> output 101",
-                498.0, 256.0, 9.5, ui.FACE_BOLD, TEAL, t, T3 + 3200, 400, 3.0, 404.0)
+                498.0, 256.0, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T3 + 3200, 400, 3.0, 404.0)
 
             // FEC vs ARQ table
             let u4 = ease(t, T4, 560)
             bloodshot.dc_kit.draw_card(mut v, "cmp", 40.0, 298.0, 880.0, 194.0, u4, VIOLET)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "ch0", "CRITERION", 58.0, 308.0, 9.5, ui.FACE_BOLD, MUTED, t, T4 + 60, 380, 2.0, 200.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "ch1", "FEC", 290.0, 308.0, 9.5, ui.FACE_BOLD, TEAL, t, T4 + 60, 380, 2.0, 280.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "ch2", "ARQ (RETRANSMISSION)", 590.0, 308.0, 9.5, ui.FACE_BOLD, AMBER, t, T4 + 60, 380, 2.0, 300.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ch0", "CRITERION", 58.0, 308.0, 9.5, bloodshot.dc_kit.FACE_BOLD, MUTED, t, T4 + 60, 380, 2.0, 200.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ch1", "FEC", 290.0, 308.0, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T4 + 60, 380, 2.0, 280.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ch2", "ARQ (RETRANSMISSION)", 590.0, 308.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T4 + 60, 380, 2.0, 300.0)
 
             let rh: [str; 5] = ["Return channel?", "Delay on error", "Bandwidth overhead", "High error rates", "Typical use"]
             let rf: [str; 5] = ["No", "None — fixed immediately", "Constant (every frame)", "Works up to limit", "deep space, broadcast, real-time"]
             let ra: [str; 5] = ["Yes", "Full round-trip delay", "Only on errors", "Degrades (repeated resends)", "wired / LAN, cheap return path"]
             for i in 0..5 {
                 let y = 334.0 + i.to_f32() * 25.0
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "rh_$i", rh[i], 58.0, y, 9.5, ui.FACE_BOLD, BODY, t, T4 + 260 + i * 700, 380, 2.0, 210.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "rf_$i", rf[i], 290.0, y, 9.5, ui.FACE_REGULAR, TEAL, t, T4 + 340 + i * 700, 380, 2.0, 285.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "ra_$i", ra[i], 590.0, y, 9.5, ui.FACE_REGULAR, AMBER, t, T4 + 420 + i * 700, 380, 2.0, 310.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "rh_$i", rh[i], 58.0, y, 9.5, bloodshot.dc_kit.FACE_BOLD, BODY, t, T4 + 260 + i * 700, 380, 2.0, 210.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "rf_$i", rf[i], 290.0, y, 9.5, bloodshot.dc_kit.FACE_REG, TEAL, t, T4 + 340 + i * 700, 380, 2.0, 285.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "ra_$i", ra[i], 590.0, y, 9.5, bloodshot.dc_kit.FACE_REG, AMBER, t, T4 + 420 + i * 700, 380, 2.0, 310.0)
             }
             bloodshot.dc_kit.rise_text(mut v, mut stage, "hyb",
                 "Real systems combine both: FEC fixes small common errors, ARQ is the safety net",
-                58.0, 466.0, 9.5, ui.FACE_BOLD, CYAN, t, T4 + 18000, 400, 3.0, 840.0)
+                58.0, 466.0, 9.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T4 + 18000, 400, 3.0, 840.0)
         }
     }
 }
@@ -122,6 +122,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L6S4Rig> 
         spec
         rig: L6S4Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -138,8 +139,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l6/s4_sfx.wav"
-                let voice = "/tmp/opencode/tts/l6/s4_codes_norm.wav"
+                let sfx = "/tmp/opencode/tts/l6_v2/s4_sfx.wav"
+                let voice = "/tmp/opencode/tts/l6_v2/s4_codes_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -152,8 +153,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l6/s4_sfx.wav"
-            let voice = "/tmp/opencode/tts/l6/s4_codes_norm.wav"
+            let sfx = "/tmp/opencode/tts/l6_v2/s4_sfx.wav"
+            let voice = "/tmp/opencode/tts/l6_v2/s4_codes_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L6 S4: ${e.detail}"); 1u8 }

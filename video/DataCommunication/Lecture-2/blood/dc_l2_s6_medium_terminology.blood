@@ -10,15 +10,15 @@ priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
 priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 
-priv const DUR_MS: u64 = 62100
+priv const DUR_MS: u64 = 57600
 priv const VOICE_START_MS: u64 = 350
-priv const TP2P: u64 = 5965
-priv const TMP: u64 = 12520
-priv const TDIR: u64 = 17379
-priv const THALF: u64 = 22400
-priv const TFULL: u64 = 28000
-priv const TMEDIA: u64 = 34286
-priv const TMETRICS: u64 = 46771
+priv const TP2P: u64 = 5869
+priv const TMP: u64 = 11744
+priv const TDIR: u64 = 16196
+priv const THALF: u64 = 20950
+priv const TFULL: u64 = 26252
+priv const TMEDIA: u64 = 32204
+priv const TMETRICS: u64 = 44390
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -140,7 +140,7 @@ impl bloodshot.Painter for MediumTermRig {
 
             // Point-to-point card
             let up = ease(t, TP2P, 560)
-            bloodshot.dc_kit.draw_card(mut v, "p2p", 40.0, 122.0, 430.0, 118.0, up, CYAN)
+            bloodshot.dc_kit.draw_rail(mut v, "p2p", 40.0, 122.0, 430.0, 118.0, up, CYAN, 4.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "p2p_t", "POINT-TO-POINT",
                 58.0, 132.0, 15.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TP2P + 80, 440, 8.0, 240.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "p2p_s", "two devices — the only ones on the medium",
@@ -148,7 +148,7 @@ impl bloodshot.Painter for MediumTermRig {
 
             // Multipoint card
             let um = ease(t, TMP, 560)
-            bloodshot.dc_kit.draw_card(mut v, "mp", 490.0, 122.0, 430.0, 118.0, um, AMBER)
+            bloodshot.dc_kit.draw_rail(mut v, "mp", 490.0, 122.0, 430.0, 118.0, um, AMBER, 4.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "mp_t", "MULTIPOINT",
                 508.0, 132.0, 15.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TMP + 80, 440, 8.0, 240.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "mp_s", "more than two devices share it",
@@ -200,10 +200,10 @@ impl bloodshot.Painter for MediumTermRig {
             bloodshot.dc_kit.draw_card(mut v, "metrics", 490.0, 400.0, 430.0, 86.0, umt, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "mt_t", "EVALUATION METRICS",
                 508.0, 410.0, 11.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TMETRICS + 80, 420, 5.0, 240.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "mt_1", "Hz  ·  baud  ·  bit/s  ·  SNR in dB",
-                508.0, 428.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TMETRICS + 180, 420, 4.0, 380.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "mt_2", "BER & PER  ·  latency  ·  jitter",
-                508.0, 444.0, 10.0, bloodshot.dc_kit.FACE_REG, MUTED, t, TMETRICS + 360, 420, 4.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "mt_1", "capacity  ·  bit rate  ·  SNR",
+                508.0, 428.0, 10.0, bloodshot.dc_kit.FACE_MONO_BOLD, BODY, t, TMETRICS + 180, 420, 4.0, 380.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "mt_2", "BER / PER  ·  latency  ·  jitter",
+                508.0, 444.0, 10.0, bloodshot.dc_kit.FACE_MONO_BOLD, MUTED, t, TMETRICS + 360, 420, 4.0, 380.0)
 
             draw_sketches(mut v, t)
         }

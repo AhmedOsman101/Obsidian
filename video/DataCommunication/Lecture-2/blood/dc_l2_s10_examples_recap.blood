@@ -11,18 +11,18 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 48800
+priv const DUR_MS: u64 = 45800
 priv const VOICE_START_MS: u64 = 350
-priv const TEX1: u64 = 3046
-priv const TB1: u64 = 4200
-priv const TB2: u64 = 8400
-priv const TB3: u64 = 12800
-priv const TEX2: u64 = 17035
-priv const TAN: u64 = 20000
-priv const TDG: u64 = 25000
-priv const TCH: u64 = 29200
-priv const TTABLE: u64 = 32438
-priv const TNEXT: u64 = 39371
+priv const TEX1: u64 = 2848
+priv const TB1: u64 = 3905
+priv const TB2: u64 = 7750
+priv const TB3: u64 = 11779
+priv const TEX2: u64 = 15656
+priv const TAN: u64 = 18395
+priv const TDG: u64 = 23015
+priv const TCH: u64 = 26895
+priv const TTABLE: u64 = 29887
+priv const TNEXT: u64 = 36472
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -133,8 +133,10 @@ impl bloodshot.Painter for RecapRig {
                 692.0, 159.0, 11.0, bloodshot.dc_kit.FACE_MONO_BOLD, AMBER, t, TB2 + 120, 420, 4.0, 80.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bx3", "33 ms",
                 828.0, 159.0, 11.0, bloodshot.dc_kit.FACE_MONO_BOLD, TEAL, t, TB3 + 120, 420, 4.0, 64.0)
+            bloodshot.dc_kit.rise_stat(mut v, mut stage, "st33", "33 ms", "at 9 600 bit/s",
+                862.0, 232.0, 22.0, TEAL, t, TB3, 520)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bx_cap", "data ÷ rate = seconds",
-                610.0, 222.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, TB3 + 500, 420, 4.0, 220.0)
+                700.0, 236.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, TB3 + 500, 420, 4.0, 220.0)
 
             // Example 2
             let u2 = ease(t, TEX2, 560)

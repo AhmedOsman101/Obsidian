@@ -10,13 +10,13 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 46800
+priv const DUR_MS: u64 = 56400
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const T1: u64 = 2600
-priv const T2: u64 = 13600
-priv const T3: u64 = 18150
-priv const T4: u64 = 28800
+priv const T0: u64 = 350
+priv const T1: u64 = 4003
+priv const T2: u64 = 17079
+priv const T3: u64 = 22421
+priv const T4: u64 = 26607
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -33,7 +33,7 @@ impl bloodshot.Painter for L6S5Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 5 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 5 / 10",
                 "Data Link Control and the Two Delays", 5u64, 10u64)
 
             // DLC card
@@ -41,7 +41,7 @@ impl bloodshot.Painter for L6S5Rig {
             bloodshot.dc_kit.draw_card(mut v, "dlc", 40.0, 112.0, 880.0, 102.0, u0, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "dlct",
                 "DATA LINK CONTROL (DLC) — LAYER ABOVE THE PHYSICAL LAYER",
-                58.0, 122.0, 10.5, ui.FACE_BOLD, CYAN, t, T1, 420, 4.0, 840.0)
+                58.0, 122.0, 10.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T1, 420, 4.0, 840.0)
             let jobs: [str; 6] = ["1. Frame sync", "2. Flow control", "3. Error control",
                                   "4. Addressing", "5. Control vs data", "6. Link management"]
             for i in 0..6 {
@@ -50,56 +50,56 @@ impl bloodshot.Painter for L6S5Rig {
                 let x = 58.0 + col_i.to_f32() * 280.0
                 let y = 152.0 + row_i.to_f32() * 26.0
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "jb_$i", jobs[i],
-                    x, y, 10.0, ui.FACE_BOLD, BODY, t, T1 + 400 + i * 350, 400, 3.0, 260.0)
+                    x, y, 10.0, bloodshot.dc_kit.FACE_BOLD, BODY, t, T1 + 400 + i * 350, 400, 3.0, 260.0)
             }
 
             // Flow control + warning
             let u2 = ease(t, T2, 560)
             bloodshot.dc_kit.draw_card(mut v, "fc", 40.0, 226.0, 420.0, 104.0, u2, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fct", "FLOW CONTROL",
-                58.0, 236.0, 11.0, ui.FACE_BOLD, TEAL, t, T2 + 80, 420, 4.0, 384.0)
+                58.0, 236.0, 11.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T2 + 80, 420, 4.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fc1", "Stops transmitter from overwhelming",
-                58.0, 264.0, 9.5, ui.FACE_REGULAR, BODY, t, T2 + 240, 400, 3.0, 384.0)
+                58.0, 264.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T2 + 240, 400, 3.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fc2", "one receiver's limited buffer.",
-                58.0, 282.0, 9.5, ui.FACE_REGULAR, BODY, t, T2 + 380, 400, 3.0, 384.0)
+                58.0, 282.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T2 + 380, 400, 3.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fc3", "Link-level concern.",
-                58.0, 302.0, 9.5, ui.FACE_BOLD, TEAL, t, T2 + 520, 400, 3.0, 384.0)
+                58.0, 302.0, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T2 + 520, 400, 3.0, 384.0)
 
             let u3 = ease(t, T3, 560)
             bloodshot.dc_kit.draw_card(mut v, "wr", 480.0, 226.0, 440.0, 104.0, u3, RED)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "wrt", "NOT CONGESTION CONTROL",
-                498.0, 236.0, 11.0, ui.FACE_BOLD, RED, t, T3 + 80, 420, 4.0, 404.0)
+                498.0, 236.0, 11.0, bloodshot.dc_kit.FACE_BOLD, RED, t, T3 + 80, 420, 4.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "wr1", "Congestion control protects the",
-                498.0, 264.0, 9.5, ui.FACE_REGULAR, BODY, t, T3 + 300, 400, 3.0, 404.0)
+                498.0, 264.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T3 + 300, 400, 3.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "wr2", "shared network from many senders.",
-                498.0, 282.0, 9.5, ui.FACE_REGULAR, BODY, t, T3 + 460, 400, 3.0, 404.0)
+                498.0, 282.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T3 + 460, 400, 3.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "wr3", "Network-wide concern.",
-                498.0, 302.0, 9.5, ui.FACE_BOLD, RED, t, T3 + 620, 400, 3.0, 404.0)
+                498.0, 302.0, 9.5, bloodshot.dc_kit.FACE_BOLD, RED, t, T3 + 620, 400, 3.0, 404.0)
 
             // Two delays
             let u4 = ease(t, T4, 560)
             bloodshot.dc_kit.draw_card(mut v, "d1", 40.0, 342.0, 420.0, 148.0, u4, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "d1t", "TRANSMISSION TIME",
-                58.0, 354.0, 11.0, ui.FACE_BOLD, AMBER, t, T4 + 80, 420, 4.0, 384.0)
+                58.0, 354.0, 11.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T4 + 80, 420, 4.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "d1f", "t_frame = L / R",
-                58.0, 388.0, 15.0, ui.FACE_BOLD, CYAN, t, T4 + 260, 420, 4.0, 384.0)
+                58.0, 388.0, 15.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T4 + 260, 420, 4.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "d1d", "pushing all L frame bits onto the link",
-                58.0, 426.0, 9.5, ui.FACE_REGULAR, BODY, t, T4 + 500, 400, 3.0, 384.0)
+                58.0, 426.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T4 + 500, 400, 3.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "d1x", "depends on frame length and data rate",
-                58.0, 448.0, 9.5, ui.FACE_BOLD, MUTED, t, T4 + 700, 400, 3.0, 384.0)
+                58.0, 448.0, 9.5, bloodshot.dc_kit.FACE_BOLD, MUTED, t, T4 + 700, 400, 3.0, 384.0)
 
             let u5 = ease(t, T4 + 400, 560)
             bloodshot.dc_kit.draw_card(mut v, "d2", 480.0, 342.0, 440.0, 148.0, u5, VIOLET)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "d2t", "PROPAGATION TIME",
-                498.0, 354.0, 11.0, ui.FACE_BOLD, VIOLET, t, T4 + 500, 420, 4.0, 404.0)
+                498.0, 354.0, 11.0, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T4 + 500, 420, 4.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "d2f", "t_prop = d / v",
-                498.0, 388.0, 15.0, ui.FACE_BOLD, CYAN, t, T4 + 700, 420, 4.0, 404.0)
+                498.0, 388.0, 15.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T4 + 700, 420, 4.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "d2d", "one bit crossing the link",
-                498.0, 426.0, 9.5, ui.FACE_REGULAR, BODY, t, T4 + 900, 400, 3.0, 404.0)
+                498.0, 426.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T4 + 900, 400, 3.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "d2x", "depends on distance and medium ONLY",
-                498.0, 448.0, 9.5, ui.FACE_BOLD, AMBER, t, T4 + 1200, 400, 3.0, 404.0)
+                498.0, 448.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T4 + 1200, 400, 3.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "d2n", "does NOT shrink for smaller frames",
-                498.0, 466.0, 9.0, ui.FACE_BOLD, RED, t, T4 + 3200, 400, 3.0, 404.0)
+                498.0, 466.0, 9.0, bloodshot.dc_kit.FACE_BOLD, RED, t, T4 + 3200, 400, 3.0, 404.0)
         }
     }
 }
@@ -129,6 +129,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L6S5Rig> 
         spec
         rig: L6S5Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -145,8 +146,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l6/s5_sfx.wav"
-                let voice = "/tmp/opencode/tts/l6/s5_dlc_delay_norm.wav"
+                let sfx = "/tmp/opencode/tts/l6_v2/s5_sfx.wav"
+                let voice = "/tmp/opencode/tts/l6_v2/s5_dlc_delay_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -159,8 +160,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l6/s5_sfx.wav"
-            let voice = "/tmp/opencode/tts/l6/s5_dlc_delay_norm.wav"
+            let sfx = "/tmp/opencode/tts/l6_v2/s5_sfx.wav"
+            let voice = "/tmp/opencode/tts/l6_v2/s5_dlc_delay_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L6 S5: ${e.detail}"); 1u8 }

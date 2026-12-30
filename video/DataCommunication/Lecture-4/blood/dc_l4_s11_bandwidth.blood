@@ -10,15 +10,15 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 64000
+priv const DUR_MS: u64 = 79000
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const TNOTE: u64 = 21800
-priv const T9600: u64 = 25200
-priv const T2400: u64 = 32700
-priv const TFIT: u64 = 39200
-priv const TRES: u64 = 43900
-priv const TWARN: u64 = 54950
+priv const T0: u64 = 350
+priv const TNOTE: u64 = 24715
+priv const T9600: u64 = 28901
+priv const T2400: u64 = 41444
+priv const TFIT: u64 = 50519
+priv const TRES: u64 = 57461
+priv const TWARN: u64 = 70891
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -35,70 +35,70 @@ impl bloodshot.Painter for BwRig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 11 / 13",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 11 / 13",
                 "Bandwidth Models and Channel Fit", 11u64, 13u64)
 
             // Models card
             let u0 = ease(t, T0, 560)
             bloodshot.dc_kit.draw_card(mut v, "md_card", 40.0, 108.0, 880.0, 126.0, u0, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "md_t", "TEXTBOOK BANDWIDTH MODELS — B_T transmission bandwidth · r filtering excess (0 < r < 1)",
-                58.0, 116.0, 9.5, ui.FACE_BOLD, CYAN, t, T0 + 80, 420, 3.0, 840.0)
+                58.0, 116.0, 9.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T0 + 80, 420, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "md_1", "ASK, BPSK      B_T = (1 + r) R",
-                58.0, 142.0, 11.5, ui.FACE_BOLD, BODY, t, T0 + 300, 420, 4.0, 700.0)
+                58.0, 142.0, 11.5, bloodshot.dc_kit.FACE_BOLD, BODY, t, T0 + 300, 420, 4.0, 700.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "md_2", "MPSK            B_T = (1 + r) R / log2 M  =  (1 + r) D",
-                58.0, 170.0, 11.5, ui.FACE_BOLD, BODY, t, T0 + 2600, 420, 4.0, 700.0)
+                58.0, 170.0, 11.5, bloodshot.dc_kit.FACE_BOLD, BODY, t, T0 + 2600, 420, 4.0, 700.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "md_3", "MFSK            B_T = (1 + r) M R / log2 M",
-                58.0, 198.0, 11.5, ui.FACE_BOLD, BODY, t, T0 + 6000, 420, 4.0, 700.0)
+                58.0, 198.0, 11.5, bloodshot.dc_kit.FACE_BOLD, BODY, t, T0 + 6000, 420, 4.0, 700.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "md_n", "models are textbook approximations — do not reuse them blindly",
-                58.0, 220.0, 9.0, ui.FACE_REGULAR, MUTED, t, T0 + 9000, 420, 2.0, 700.0)
+                58.0, 220.0, 9.0, bloodshot.dc_kit.FACE_REG, MUTED, t, T0 + 9000, 420, 2.0, 700.0)
 
             // Binary MFSK note strip
             let un = ease(t, TNOTE, 560)
             bloodshot.dc_kit.draw_card(mut v, "nt_card", 40.0, 240.0, 880.0, 36.0, un, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "nt_1",
                 "BINARY MFSK (M = 2):  B_T = 2(1 + r) R — twice the ASK figure for the same bit rate",
-                58.0, 250.0, 10.0, ui.FACE_BOLD, AMBER, t, TNOTE + 100, 420, 3.0, 840.0)
+                58.0, 250.0, 10.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TNOTE + 100, 420, 3.0, 840.0)
 
             // 9600 comparison card
             let u9 = ease(t, T9600, 560)
             bloodshot.dc_kit.draw_card(mut v, "c9_card", 40.0, 282.0, 430.0, 120.0, u9, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c9_t", "R = 9600 bit/s · r = 0.5 · MPSK MODEL",
-                58.0, 290.0, 9.5, ui.FACE_BOLD, TEAL, t, T9600 + 80, 420, 3.0, 392.0)
+                58.0, 290.0, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T9600 + 80, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c9_1", "BPSK   M=2  L=1   1.5 × 9600 / 1 = 14,400 Hz",
-                58.0, 314.0, 10.0, ui.FACE_REGULAR, BODY, t, T9600 + 200, 420, 3.0, 392.0)
+                58.0, 314.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, T9600 + 200, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c9_2", "QPSK   M=4  L=2   1.5 × 9600 / 2 = 7,200 Hz",
-                58.0, 336.0, 10.0, ui.FACE_REGULAR, BODY, t, T9600 + 2200, 420, 3.0, 392.0)
+                58.0, 336.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, T9600 + 2200, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c9_3", "8-PSK  M=8  L=3   1.5 × 9600 / 3 = 4,800 Hz",
-                58.0, 358.0, 10.0, ui.FACE_REGULAR, BODY, t, T9600 + 4200, 420, 3.0, 392.0)
+                58.0, 358.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, T9600 + 4200, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c9_4", "more efficiency needs adequate noise margin",
-                58.0, 382.0, 9.5, ui.FACE_BOLD, TEAL, t, T9600 + 6200, 420, 3.0, 392.0)
+                58.0, 382.0, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T9600 + 6200, 420, 3.0, 392.0)
 
             // 2400 comparison card
             let u2 = ease(t, T2400, 560)
             bloodshot.dc_kit.draw_card(mut v, "c2_card", 490.0, 282.0, 430.0, 120.0, u2, VIOLET)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_t", "R = 2400 bit/s · r = 0.5",
-                508.0, 290.0, 9.5, ui.FACE_BOLD, VIOLET, t, T2400 + 80, 420, 3.0, 392.0)
+                508.0, 290.0, 9.5, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T2400 + 80, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_1", "ASK or BPSK:  1.5 × 2400 = 3,600 Hz",
-                508.0, 314.0, 10.0, ui.FACE_REGULAR, BODY, t, T2400 + 200, 420, 3.0, 392.0)
+                508.0, 314.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, T2400 + 200, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_2", "binary MFSK:  2 × 1.5 × 2400 = 7,200 Hz",
-                508.0, 336.0, 10.0, ui.FACE_REGULAR, BODY, t, T2400 + 2000, 420, 3.0, 392.0)
+                508.0, 336.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, T2400 + 2000, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_3", "the frequency-keyed model costs twice the spectrum",
-                508.0, 360.0, 9.5, ui.FACE_BOLD, VIOLET, t, T2400 + 4200, 420, 3.0, 392.0)
+                508.0, 360.0, 9.5, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T2400 + 4200, 420, 3.0, 392.0)
 
             // Channel fit card
             let uf = ease(t, TFIT, 560)
             bloodshot.dc_kit.draw_card(mut v, "ft_card", 40.0, 408.0, 880.0, 88.0, uf, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ft_t", "CHANNEL FIT — 600 to 3000 Hz gives B_T = 2400 Hz · r = 1",
-                58.0, 416.0, 9.5, ui.FACE_BOLD, CYAN, t, TFIT + 80, 420, 3.0, 840.0)
+                58.0, 416.0, 9.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TFIT + 80, 420, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ft_1",
                 "QPSK  2400 bit/s  L=2:  2 × 2400 / 2 = 2400 Hz  ->  fits exactly at the idealized limit",
-                58.0, 440.0, 9.5, ui.FACE_REGULAR, BODY, t, TRES, 420, 3.0, 840.0)
+                58.0, 440.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TRES, 420, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ft_2",
                 "8-PSK 4800 bit/s  L=3:  2 × 4800 / 3 = 3200 Hz  ->  does not fit",
-                58.0, 458.0, 9.5, ui.FACE_REGULAR, BODY, t, TRES + 2400, 420, 3.0, 840.0)
+                58.0, 458.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TRES + 2400, 420, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ft_3",
                 "fits exactly = does not really fit — real designs also need filtering tolerance and guard margin",
-                58.0, 476.0, 9.0, ui.FACE_BOLD, RED, t, TWARN, 420, 3.0, 840.0)
+                58.0, 476.0, 9.0, bloodshot.dc_kit.FACE_BOLD, RED, t, TWARN, 420, 3.0, 840.0)
         }
     }
 }
@@ -136,6 +136,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<BwRig> ne
         spec
         rig: BwRig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -152,8 +153,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l4/s11_sfx.wav"
-                let voice = "/tmp/opencode/tts/l4/s11_bandwidth_norm.wav"
+                let sfx = "/tmp/opencode/tts/l4_v2/s11_sfx.wav"
+                let voice = "/tmp/opencode/tts/l4_v2/s11_bandwidth_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -166,8 +167,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l4/s11_sfx.wav"
-            let voice = "/tmp/opencode/tts/l4/s11_bandwidth_norm.wav"
+            let sfx = "/tmp/opencode/tts/l4_v2/s11_sfx.wav"
+            let voice = "/tmp/opencode/tts/l4_v2/s11_bandwidth_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L4 S11: ${e.detail}"); 1u8 }

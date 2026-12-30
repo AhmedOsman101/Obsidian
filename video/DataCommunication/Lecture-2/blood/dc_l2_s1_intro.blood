@@ -12,7 +12,7 @@ priv const CYAN: ui.Color = bloodshot.dc_kit.CYAN
 priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 
-priv const DUR_MS: u64 = 21800
+priv const DUR_MS: u64 = 20200
 priv const VOICE_START_MS: u64 = 350
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {

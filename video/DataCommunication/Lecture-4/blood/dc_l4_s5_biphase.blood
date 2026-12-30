@@ -10,12 +10,12 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 42700
+priv const DUR_MS: u64 = 48000
 priv const VOICE_START_MS: u64 = 350
-priv const T1: u64 = 450
-priv const T2: u64 = 11150
-priv const T3: u64 = 22050
-priv const T4: u64 = 26350
+priv const T1: u64 = 350
+priv const T2: u64 = 12536
+priv const T3: u64 = 24278
+priv const T4: u64 = 29175
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -80,39 +80,39 @@ impl bloodshot.Painter for BiphaseRig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 5 / 13",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 5 / 13",
                 "Manchester and Differential Manchester", 5u64, 13u64)
 
             // Manchester card
             let u1 = ease(t, T1, 560)
             bloodshot.dc_kit.draw_card(mut v, "m_card", 40.0, 112.0, 430.0, 170.0, u1, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "m_t", "MANCHESTER — MIDPOINT CARRIES DATA",
-                58.0, 120.0, 11.5, ui.FACE_BOLD, CYAN, t, T1 + 80, 420, 5.0, 400.0)
+                58.0, 120.0, 11.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T1 + 80, 420, 5.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "m_1", "every bit has a transition halfway through its interval",
-                58.0, 146.0, 10.0, ui.FACE_REGULAR, BODY, t, T1 + 200, 420, 3.0, 400.0)
+                58.0, 146.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, T1 + 200, 420, 3.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "m_2", "0 = +V then -V   ·   1 = -V then +V",
-                58.0, 168.0, 10.0, ui.FACE_BOLD, CYAN, t, T1 + 700, 420, 3.0, 400.0)
+                58.0, 168.0, 10.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T1 + 700, 420, 3.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "m_3", "the receiver reads the direction of the edge",
-                58.0, 188.0, 9.5, ui.FACE_REGULAR, MUTED, t, T1 + 1400, 420, 3.0, 400.0)
+                58.0, 188.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T1 + 1400, 420, 3.0, 400.0)
 
             // Differential Manchester card
             let u2 = ease(t, T2, 560)
             bloodshot.dc_kit.draw_card(mut v, "dm_card", 490.0, 112.0, 430.0, 170.0, u2, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "dm_t", "DIFFERENTIAL MANCHESTER — TWO RULES",
-                508.0, 120.0, 11.5, ui.FACE_BOLD, AMBER, t, T2 + 80, 420, 5.0, 400.0)
+                508.0, 120.0, 11.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T2 + 80, 420, 5.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "dm_1", "1. ALWAYS invert at the midpoint — clock recovery",
-                508.0, 146.0, 10.0, ui.FACE_REGULAR, BODY, t, T2 + 200, 420, 3.0, 400.0)
+                508.0, 146.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, T2 + 200, 420, 3.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "dm_2", "2. 0: also invert at the start   ·   1: do not",
-                508.0, 168.0, 10.0, ui.FACE_BOLD, AMBER, t, T2 + 700, 420, 3.0, 400.0)
+                508.0, 168.0, 10.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T2 + 700, 420, 3.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "dm_3", "the bit is in the boundary transition, or its absence",
-                508.0, 188.0, 9.5, ui.FACE_REGULAR, MUTED, t, T2 + 1600, 420, 3.0, 400.0)
+                508.0, 188.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T2 + 1600, 420, 3.0, 400.0)
 
             // Bit lives strip
             let u3 = ease(t, T3, 560)
             bloodshot.dc_kit.draw_card(mut v, "bit_card", 40.0, 292.0, 880.0, 42.0, u3, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bit_1",
                 "The bit decision lives in the presence or absence of a boundary transition — the midpoint edge is guaranteed",
-                58.0, 305.0, 10.0, ui.FACE_BOLD, TEAL, t, T3 + 100, 440, 4.0, 840.0)
+                58.0, 305.0, 10.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T3 + 100, 440, 4.0, 840.0)
 
             // Benefits cards
             let bt: [u64; 4] = [T4, T4 + 2400, T4 + 6000, T4 + 9500]
@@ -126,13 +126,13 @@ impl bloodshot.Painter for BiphaseRig {
                 let u = ease(t, bt[i], 560)
                 bloodshot.dc_kit.draw_card(mut v, "bf_$i", x, 344.0, 210.0, 150.0, u, cols[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "bfn_$i", names[i],
-                    x + 12.0, 352.0, 9.5, ui.FACE_BOLD, cols[i], t, bt[i] + 80, 420, 4.0, 190.0)
+                    x + 12.0, 352.0, 9.5, bloodshot.dc_kit.FACE_BOLD, cols[i], t, bt[i] + 80, 420, 4.0, 190.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "bf1_$i", l1[i],
-                    x + 12.0, 384.0, 10.0, ui.FACE_BOLD, BODY, t, bt[i] + 180, 420, 3.0, 190.0)
+                    x + 12.0, 384.0, 10.0, bloodshot.dc_kit.FACE_BOLD, BODY, t, bt[i] + 180, 420, 3.0, 190.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "bf2_$i", l2[i],
-                    x + 12.0, 408.0, 9.5, ui.FACE_REGULAR, BODY, t, bt[i] + 300, 420, 3.0, 190.0)
+                    x + 12.0, 408.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, bt[i] + 300, 420, 3.0, 190.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "bf3_$i", l3[i],
-                    x + 12.0, 428.0, 9.5, ui.FACE_REGULAR, MUTED, t, bt[i] + 420, 420, 3.0, 190.0)
+                    x + 12.0, 428.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, bt[i] + 420, 420, 3.0, 190.0)
             }
 
             draw_waves(mut v, t)
@@ -167,6 +167,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<BiphaseRi
         spec
         rig: BiphaseRig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -183,8 +184,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l4/s5_sfx.wav"
-                let voice = "/tmp/opencode/tts/l4/s5_biphase_norm.wav"
+                let sfx = "/tmp/opencode/tts/l4_v2/s5_sfx.wav"
+                let voice = "/tmp/opencode/tts/l4_v2/s5_biphase_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -197,8 +198,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l4/s5_sfx.wav"
-            let voice = "/tmp/opencode/tts/l4/s5_biphase_norm.wav"
+            let sfx = "/tmp/opencode/tts/l4_v2/s5_sfx.wav"
+            let voice = "/tmp/opencode/tts/l4_v2/s5_biphase_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L4 S5: ${e.detail}"); 1u8 }

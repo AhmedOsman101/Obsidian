@@ -14,7 +14,7 @@ priv const VIOLET: ui.Color = ui.Color.srgb(167u8, 139u8, 250u8, 1.0)
 priv const TEAL: ui.Color = ui.Color.srgb(45u8, 212u8, 191u8, 1.0)
 priv const GRID: ui.Color = ui.Color.srgb(255u8, 255u8, 255u8, 0.025)
 
-priv const DUR_MS: u64 = 13600
+priv const DUR_MS: u64 = 17000
 priv const VOICE_START_MS: u64 = 350
 
 priv fn ease_out(t: u64, start_ms: u64, dur_ms: u64) -> f32 {
@@ -135,14 +135,7 @@ priv fn draw_waves(mut v: ui.View<bloodshot.PreviewMsg>, t: u64) {
 
 @derive(Copy)
 pub struct IntroRig {
-    pub badge_w: f32
-    pub title_w: f32
-    pub sub_w: f32
-    pub topics_w: f32
-    pub analog_w: f32
-    pub digital_w: f32
-    pub flow_w: f32
-    pub bits_w: f32
+    pub pad: f32
 }
 
 impl bloodshot.Painter for IntroRig {
@@ -152,9 +145,11 @@ impl bloodshot.Painter for IntroRig {
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             draw_backdrop(mut stage, mut v)
 
-            // Course badge pill
+            // Course badge pill — widths measured at draw time
+            let badge_s = "COLLEGE  ·  YEAR 3  ·  FIRST TERM"
+            let badge_w = bloodshot.text_w(badge_s, 11.0, bloodshot.dc_kit.FACE_BOLD)
             let b_u = ease_out(t, 120, 520)
-            let pill_w = r.badge_w + 34.0
+            let pill_w = badge_w + 34.0
             let pill_x = 480.0 - pill_w * 0.5
             let pill_y = 86.0 + (1.0 - b_u) * 14.0
             let _ = bloodshot.draw_pill_spec(mut v, "badge_pill",
@@ -164,13 +159,15 @@ impl bloodshot.Painter for IntroRig {
                     border: bloodshot.with_alpha(CYAN, 0.45 * b_u)
                     border_w: 1.0
                 })
-            draw_text_wide(mut v, mut stage, "badge_txt",
-                "COLLEGE  ·  YEAR 3  ·  FIRST TERM",
-                480.0 - r.badge_w * 0.5, pill_y + 6.0, 11.0, ui.FACE_BOLD, bloodshot.with_alpha(CYAN, b_u), r.badge_w)
+            draw_text_wide(mut v, mut stage, "badge_txt", badge_s,
+                480.0 - badge_w * 0.5, pill_y + 6.0, 11.0, bloodshot.dc_kit.FACE_BOLD,
+                bloodshot.with_alpha(CYAN, b_u), badge_w)
 
             // Hero title
-            rise_text(mut v, mut stage, "title", "Data Communication",
-                480.0 - r.title_w * 0.5, 134.0, 54.0, ui.FACE_BOLD, INK, t, 260, 680, 26.0, r.title_w)
+            let title_s = "Data Communication"
+            let title_w = bloodshot.text_w(title_s, 54.0, bloodshot.dc_kit.FACE_BOLD)
+            rise_text(mut v, mut stage, "title", title_s,
+                480.0 - title_w * 0.5, 134.0, 54.0, bloodshot.dc_kit.FACE_BOLD, INK, t, 260, 680, 26.0, title_w)
 
             // Expanding cyan divider bar
             let bar_u = ease_out(t, 680, 620)
@@ -182,14 +179,16 @@ impl bloodshot.Painter for IntroRig {
             }
 
             // Subtitle
-            rise_text(mut v, mut stage, "subtitle", "Lecture 1  ·  Foundations, Model & Roadmap",
-                480.0 - r.sub_w * 0.5, 232.0, 19.0, ui.FACE_MEDIUM, BODY, t, 780, 580, 16.0, r.sub_w)
+            let sub_s = "Lecture 1  ·  Foundations, Model & Roadmap"
+            let sub_w = bloodshot.text_w(sub_s, 19.0, bloodshot.dc_kit.FACE_MED)
+            rise_text(mut v, mut stage, "subtitle", sub_s,
+                480.0 - sub_w * 0.5, 232.0, 19.0, bloodshot.dc_kit.FACE_MED, BODY, t, 780, 580, 16.0, sub_w)
 
-            // Topic strip
+            // Topic strip — full-width band x=40..920
             let tp_u = fade_in(t, 1100, 560)
             draw_text_wide(mut v, mut stage, "topics",
                 "Vocabulary   ·   5-Element Model   ·   Media & Protocol   ·   6 Tasks   ·   Roadmap",
-                480.0 - r.topics_w * 0.5, 270.0, 11.5, ui.FACE_REGULAR, bloodshot.with_alpha(MUTED, tp_u), r.topics_w)
+                40.0, 270.0, 11.5, bloodshot.dc_kit.FACE_REG, bloodshot.with_alpha(MUTED, tp_u), 880.0)
 
             // Waveform showcase panel
             let p_u = ease_out(t, 1080, 620)
@@ -206,14 +205,19 @@ impl bloodshot.Painter for IntroRig {
 
             draw_waves(mut v, t)
 
-            // Waveform captions
+            // Waveform captions — widths measured at draw time
             let lbl_a = fade_in(t, 1450, 520)
-            draw_text_wide(mut v, mut stage, "lbl_analog",
-                "ANALOG SIGNAL  (continuous)",
-                308.0 - r.analog_w * 0.5, 334.0, 11.0, ui.FACE_BOLD, bloodshot.with_alpha(CYAN, lbl_a), r.analog_w)
-            draw_text_wide(mut v, mut stage, "lbl_digital",
-                "DIGITAL SIGNAL  (discrete bits)",
-                652.0 - r.digital_w * 0.5, 334.0, 11.0, ui.FACE_BOLD, bloodshot.with_alpha(AMBER, lbl_a), r.digital_w)
+            let analog_s = "ANALOG SIGNAL  (continuous)"
+            let analog_w = bloodshot.text_w(analog_s, 11.0, bloodshot.dc_kit.FACE_BOLD)
+            draw_text_wide(mut v, mut stage, "lbl_analog", analog_s,
+                308.0 - analog_w * 0.5, 334.0, 11.0, bloodshot.dc_kit.FACE_BOLD,
+                bloodshot.with_alpha(CYAN, lbl_a), analog_w)
+            let digital_s = "DIGITAL SIGNAL  (discrete bits)"
+            let digital_w = bloodshot.text_w(digital_s, 11.0, bloodshot.dc_kit.FACE_BOLD)
+            draw_text_wide(mut v, mut stage, "lbl_digital", digital_s,
+                652.0 - digital_w * 0.5, 334.0, 11.0, bloodshot.dc_kit.FACE_BOLD,
+                bloodshot.with_alpha(AMBER, lbl_a), digital_w)
+
             let bit_strs: [str; 8] = ["1", "0", "1", "1", "0", "0", "1", "0"]
             let bit_w: f32 = 272.0 / 8.0
             for bi in 0..8 {
@@ -221,15 +225,15 @@ impl bloodshot.Painter for IntroRig {
                 bloodshot.draw_text_spec(mut v, mut stage, "bit_$bi", bit_strs[bi],
                     bloodshot.TextSpec {
                         x: bx, y: 432.0
-                        size_pt: 10.5, face: ui.FACE_MONO, ink: bloodshot.with_alpha(MUTED, lbl_a)
+                        size_pt: 10.5, face: bloodshot.dc_kit.FACE_MONO, ink: bloodshot.with_alpha(MUTED, lbl_a)
                     })
             }
 
-            // Bottom flow caption
+            // Bottom flow caption — full-width band
             let fl_a = fade_in(t, 1800, 600)
             draw_text_wide(mut v, mut stage, "flow_lbl",
                 "Source   ->   Transmitter   ->   Medium   ->   Receiver   ->   Destination",
-                480.0 - r.flow_w * 0.5, 498.0, 11.5, ui.FACE_MEDIUM, bloodshot.with_alpha(MUTED, fl_a), r.flow_w)
+                40.0, 498.0, 11.5, bloodshot.dc_kit.FACE_MED, bloodshot.with_alpha(MUTED, fl_a), 880.0)
         }
     }
 }
@@ -266,17 +270,9 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<IntroRig>
         duration_ns: bloodshot.ms(DUR_MS)
         tl: seq.compile_timeline()?
         spec
-        rig: IntroRig {
-            badge_w: bloodshot.exact_advance(badge_s, 11.0, ui.FACE_BOLD)
-            title_w: bloodshot.exact_advance(title_s, 54.0, ui.FACE_BOLD)
-            sub_w: bloodshot.exact_advance(sub_s, 19.0, ui.FACE_MEDIUM)
-            topics_w: bloodshot.exact_advance(topics_s, 11.5, ui.FACE_REGULAR)
-            analog_w: bloodshot.exact_advance(analog_s, 11.0, ui.FACE_BOLD)
-            digital_w: bloodshot.exact_advance(digital_s, 11.0, ui.FACE_BOLD)
-            flow_w: bloodshot.exact_advance(flow_s, 11.5, ui.FACE_MEDIUM)
-            bits_w: bloodshot.exact_advance(bits_s, 10.5, ui.FACE_MONO)
-        }
+        rig: IntroRig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -293,8 +289,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l1/s1_sfx.wav"
-                let voice = "/tmp/opencode/tts/l1/s1_intro_norm.wav"
+                let sfx = "/tmp/opencode/tts/l1_v2/s1_sfx.wav"
+                let voice = "/tmp/opencode/tts/l1_v2/s1_intro_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -307,8 +303,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l1/s1_sfx.wav"
-            let voice = "/tmp/opencode/tts/l1/s1_intro_norm.wav"
+            let sfx = "/tmp/opencode/tts/l1_v2/s1_sfx.wav"
+            let voice = "/tmp/opencode/tts/l1_v2/s1_intro_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L1 S1: ${e.detail}"); 1u8 }

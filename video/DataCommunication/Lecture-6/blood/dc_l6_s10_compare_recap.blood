@@ -10,14 +10,14 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 69200
+priv const DUR_MS: u64 = 82600
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const T1: u64 = 3750
-priv const T2: u64 = 13450
-priv const T3: u64 = 27350
-priv const T4: u64 = 41450
-priv const T5: u64 = 50050
+priv const T0: u64 = 350
+priv const T1: u64 = 4802
+priv const T2: u64 = 15477
+priv const T3: u64 = 31220
+priv const T4: u64 = 47228
+priv const T5: u64 = 57104
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -34,16 +34,16 @@ impl bloodshot.Painter for L6S10Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 10 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 10 / 10",
                 "ARQ Comparison and Recall Check", 10u64, 10u64)
 
             // Comparison table
             let u0 = ease(t, T0, 560)
             bloodshot.dc_kit.draw_card(mut v, "tb", 40.0, 112.0, 880.0, 214.0, u0, CYAN)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "th0", "CRITERION", 58.0, 122.0, 9.0, ui.FACE_BOLD, MUTED, t, T1, 380, 2.0, 180.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "th1", "STOP-AND-WAIT", 245.0, 122.0, 9.0, ui.FACE_BOLD, CYAN, t, T1, 380, 2.0, 200.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "th2", "GO-BACK-N", 460.0, 122.0, 9.0, ui.FACE_BOLD, AMBER, t, T2, 380, 2.0, 210.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "th3", "SELECTIVE-REJECT", 680.0, 122.0, 9.0, ui.FACE_BOLD, VIOLET, t, T3, 380, 2.0, 220.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th0", "CRITERION", 58.0, 122.0, 9.0, bloodshot.dc_kit.FACE_BOLD, MUTED, t, T1, 380, 2.0, 180.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th1", "STOP-AND-WAIT", 245.0, 122.0, 9.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T1, 380, 2.0, 200.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th2", "GO-BACK-N", 460.0, 122.0, 9.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T2, 380, 2.0, 210.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th3", "SELECTIVE-REJECT", 680.0, 122.0, 9.0, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T3, 380, 2.0, 220.0)
 
             let rh: [str; 7] = ["In transit", "Rx buffering", "Retransmit", "Complexity", "Efficiency", "Typical use", "Window limit"]
             let c1: [str; 7] = ["1 at a time", "None needed", "the 1 frame", "Simplest", "Lowest", "simple / low-speed", "—"]
@@ -51,10 +51,10 @@ impl bloodshot.Painter for L6S10Rig {
             let c3: [str; 7] = ["up to W", "Required", "ONLY bad frame", "Highest", "Best", "satellite / long delay", "2^(k-1)"]
             for i in 0..7 {
                 let y = 148.0 + i.to_f32() * 24.0
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "rh_$i", rh[i], 58.0, y, 9.0, ui.FACE_BOLD, BODY, t, T1 + 180 + i * 160, 360, 2.0, 175.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "c1_$i", c1[i], 245.0, y, 9.0, ui.FACE_REGULAR, CYAN, t, T1 + 300 + i * 260, 360, 2.0, 205.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_$i", c2[i], 460.0, y, 9.0, ui.FACE_REGULAR, AMBER, t, T2 + 200 + i * 260, 360, 2.0, 210.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "c3_$i", c3[i], 680.0, y, 9.0, ui.FACE_BOLD, VIOLET, t, T3 + 200 + i * 260, 360, 2.0, 225.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "rh_$i", rh[i], 58.0, y, 9.0, bloodshot.dc_kit.FACE_BOLD, BODY, t, T1 + 180 + i * 160, 360, 2.0, 175.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "c1_$i", c1[i], 245.0, y, 9.0, bloodshot.dc_kit.FACE_REG, CYAN, t, T1 + 300 + i * 260, 360, 2.0, 205.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_$i", c2[i], 460.0, y, 9.0, bloodshot.dc_kit.FACE_REG, AMBER, t, T2 + 200 + i * 260, 360, 2.0, 210.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "c3_$i", c3[i], 680.0, y, 9.0, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T3 + 200 + i * 260, 360, 2.0, 225.0)
             }
 
             // Shared mechanism strip
@@ -62,7 +62,7 @@ impl bloodshot.Painter for L6S10Rig {
             bloodshot.dc_kit.draw_card(mut v, "sm", 40.0, 336.0, 880.0, 42.0, u4, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sm1",
                 "SHARED MECHANISM: flow control decides HOW MANY frames are in flight · ARQ decides WHAT TO DO on error",
-                58.0, 350.0, 9.5, ui.FACE_BOLD, TEAL, t, T4 + 100, 400, 3.0, 840.0)
+                58.0, 350.0, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T4 + 100, 400, 3.0, 840.0)
 
             // Four recall chips
             let rt: [u64; 4] = [T5, T5 + 3900, T5 + 8800, T5 + 13000]
@@ -74,9 +74,9 @@ impl bloodshot.Painter for L6S10Rig {
                 let u = ease(t, rt[i], 520)
                 bloodshot.dc_kit.draw_card(mut v, "rc_$i", x, 390.0, 205.0, 100.0, u, rc[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "rcn_$i", rn[i],
-                    x + 14.0, 408.0, 12.0, ui.FACE_BOLD, rc[i], t, rt[i] + 80, 400, 4.0, 177.0)
+                    x + 14.0, 408.0, 12.0, bloodshot.dc_kit.FACE_BOLD, rc[i], t, rt[i] + 80, 400, 4.0, 177.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "rcv_$i", rv[i],
-                    x + 14.0, 444.0, 10.5, ui.FACE_BOLD, BODY, t, rt[i] + 220, 400, 3.0, 177.0)
+                    x + 14.0, 444.0, 10.5, bloodshot.dc_kit.FACE_BOLD, BODY, t, rt[i] + 220, 400, 3.0, 177.0)
             }
         }
     }
@@ -109,6 +109,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L6S10Rig>
         spec
         rig: L6S10Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -125,8 +126,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l6/s10_sfx.wav"
-                let voice = "/tmp/opencode/tts/l6/s10_compare_recap_norm.wav"
+                let sfx = "/tmp/opencode/tts/l6_v2/s10_sfx.wav"
+                let voice = "/tmp/opencode/tts/l6_v2/s10_compare_recap_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -139,8 +140,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l6/s10_sfx.wav"
-            let voice = "/tmp/opencode/tts/l6/s10_compare_recap_norm.wav"
+            let sfx = "/tmp/opencode/tts/l6_v2/s10_sfx.wav"
+            let voice = "/tmp/opencode/tts/l6_v2/s10_compare_recap_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L6 S10: ${e.detail}"); 1u8 }

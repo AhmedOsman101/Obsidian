@@ -10,15 +10,15 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 53100
+priv const DUR_MS: u64 = 63300
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const T1: u64 = 3000
-priv const T2: u64 = 10850
-priv const T3: u64 = 18900
-priv const T4: u64 = 24050
-priv const T5: u64 = 32650
-priv const T6: u64 = 39400
+priv const T0: u64 = 350
+priv const T1: u64 = 4003
+priv const T2: u64 = 12812
+priv const T3: u64 = 24020
+priv const T4: u64 = 30605
+priv const T5: u64 = 39414
+priv const T6: u64 = 46978
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -35,71 +35,71 @@ impl bloodshot.Painter for L6S8Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 8 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 8 / 10",
                 "Error Control and Stop-and-Wait ARQ", 8u64, 10u64)
 
             // Failure modes + techniques
             let u0 = ease(t, T0, 560)
             bloodshot.dc_kit.draw_card(mut v, "fm", 40.0, 112.0, 420.0, 104.0, u0, RED)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fmt", "TWO FAILURE MODES",
-                58.0, 122.0, 10.5, ui.FACE_BOLD, RED, t, T1, 420, 4.0, 384.0)
+                58.0, 122.0, 10.5, bloodshot.dc_kit.FACE_BOLD, RED, t, T1, 420, 4.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fm1", "1. Lost frame: never arrives or unusable",
-                58.0, 152.0, 9.5, ui.FACE_REGULAR, BODY, t, T1 + 800, 400, 3.0, 384.0)
+                58.0, 152.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T1 + 800, 400, 3.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fm2", "2. Damaged frame: bit errors, recognizable",
-                58.0, 176.0, 9.5, ui.FACE_REGULAR, BODY, t, T1 + 2200, 400, 3.0, 384.0)
+                58.0, 176.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T1 + 2200, 400, 3.0, 384.0)
 
             let u2 = ease(t, T2, 560)
             bloodshot.dc_kit.draw_card(mut v, "tq", 480.0, 112.0, 440.0, 104.0, u2, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tqt", "FOUR ARQ TECHNIQUES",
-                498.0, 122.0, 10.5, ui.FACE_BOLD, CYAN, t, T2 + 80, 420, 4.0, 404.0)
+                498.0, 122.0, 10.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T2 + 80, 420, 4.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tq1", "Error detection (CRC)   ·   Positive ACK",
-                498.0, 152.0, 9.5, ui.FACE_REGULAR, BODY, t, T2 + 400, 400, 3.0, 404.0)
+                498.0, 152.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T2 + 400, 400, 3.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tq2", "Retransmit after timeout   ·   NAK + resend",
-                498.0, 176.0, 9.5, ui.FACE_REGULAR, BODY, t, T2 + 1200, 400, 3.0, 404.0)
+                498.0, 176.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T2 + 1200, 400, 3.0, 404.0)
 
             // Lost frame scenario
             let u3 = ease(t, T3, 560)
             bloodshot.dc_kit.draw_card(mut v, "lf", 40.0, 228.0, 420.0, 168.0, u3, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "lft", "SCENARIO 1: LOST FRAME",
-                58.0, 238.0, 11.0, ui.FACE_BOLD, TEAL, t, T4, 420, 4.0, 384.0)
+                58.0, 238.0, 11.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T4, 420, 4.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "lf1", "1. A sends frame, starts timer, waits",
-                58.0, 268.0, 9.5, ui.FACE_REGULAR, BODY, t, T4 + 300, 400, 3.0, 384.0)
+                58.0, 268.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T4 + 300, 400, 3.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "lf2", "2. Frame lost — B sends nothing",
-                58.0, 294.0, 9.5, ui.FACE_REGULAR, BODY, t, T4 + 1400, 400, 3.0, 384.0)
+                58.0, 294.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T4 + 1400, 400, 3.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "lf3", "3. Timer expires -> A retransmits",
-                58.0, 320.0, 9.5, ui.FACE_BOLD, AMBER, t, T4 + 2800, 400, 3.0, 384.0)
+                58.0, 320.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T4 + 2800, 400, 3.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "lf4", "4. Copy arrives -> B returns ACK",
-                58.0, 346.0, 9.5, ui.FACE_REGULAR, BODY, t, T4 + 4000, 400, 3.0, 384.0)
+                58.0, 346.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T4 + 4000, 400, 3.0, 384.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "lf5", "Delivered EXACTLY ONCE.",
-                58.0, 370.0, 9.5, ui.FACE_BOLD, TEAL, t, T4 + 5200, 400, 3.0, 384.0)
+                58.0, 370.0, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T4 + 5200, 400, 3.0, 384.0)
 
             // Damaged ACK scenario
             let u5 = ease(t, T5, 560)
             bloodshot.dc_kit.draw_card(mut v, "da", 480.0, 228.0, 440.0, 168.0, u5, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "dat", "SCENARIO 2: DAMAGED ACK -> DUPLICATE",
-                498.0, 238.0, 10.5, ui.FACE_BOLD, AMBER, t, T5 + 80, 420, 4.0, 404.0)
+                498.0, 238.0, 10.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T5 + 80, 420, 4.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "da1", "1. B already accepted Frame 1",
-                498.0, 268.0, 9.5, ui.FACE_REGULAR, BODY, t, T5 + 300, 400, 3.0, 404.0)
+                498.0, 268.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T5 + 300, 400, 3.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "da2", "2. ACK1 is damaged in transit",
-                498.0, 294.0, 9.5, ui.FACE_REGULAR, RED, t, T5 + 1400, 400, 3.0, 404.0)
+                498.0, 294.0, 9.5, bloodshot.dc_kit.FACE_REG, RED, t, T5 + 1400, 400, 3.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "da3", "3. A times out and resends Frame 1",
-                498.0, 320.0, 9.5, ui.FACE_BOLD, AMBER, t, T5 + 2600, 400, 3.0, 404.0)
+                498.0, 320.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T5 + 2600, 400, 3.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "da4", "4. B sees label 1 again -> discards it!",
-                498.0, 346.0, 9.5, ui.FACE_BOLD, CYAN, t, T6, 400, 3.0, 404.0)
+                498.0, 346.0, 9.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T6, 400, 3.0, 404.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "da5", "5. B resends ACK1",
-                498.0, 370.0, 9.5, ui.FACE_BOLD, TEAL, t, T6 + 1200, 400, 3.0, 404.0)
+                498.0, 370.0, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T6 + 1200, 400, 3.0, 404.0)
 
             // Fix strip
             let u6 = ease(t, T6, 560)
             bloodshot.dc_kit.draw_card(mut v, "fx", 40.0, 408.0, 880.0, 82.0, u6, VIOLET)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fxt", "THE FIX: 1-BIT ALTERNATING LABELS  (Frame 0 / Frame 1, ACK0 / ACK1)",
-                58.0, 420.0, 10.5, ui.FACE_BOLD, VIOLET, t, T6 + 100, 420, 4.0, 840.0)
+                58.0, 420.0, 10.5, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T6 + 100, 420, 4.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fxb",
                 "Without the alternating label, B could not tell a brand-new frame from a retransmission.",
-                58.0, 448.0, 9.5, ui.FACE_REGULAR, BODY, t, T6 + 800, 420, 3.0, 840.0)
+                58.0, 448.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T6 + 800, 420, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fxp",
                 "Pros: simplistic.   Cons: inefficient (only 1 frame in flight).",
-                58.0, 468.0, 9.5, ui.FACE_BOLD, MUTED, t, T6 + 2400, 420, 3.0, 840.0)
+                58.0, 468.0, 9.5, bloodshot.dc_kit.FACE_BOLD, MUTED, t, T6 + 2400, 420, 3.0, 840.0)
         }
     }
 }
@@ -131,6 +131,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L6S8Rig> 
         spec
         rig: L6S8Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -147,8 +148,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l6/s8_sfx.wav"
-                let voice = "/tmp/opencode/tts/l6/s8_saw_arq_norm.wav"
+                let sfx = "/tmp/opencode/tts/l6_v2/s8_sfx.wav"
+                let voice = "/tmp/opencode/tts/l6_v2/s8_saw_arq_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -161,8 +162,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l6/s8_sfx.wav"
-            let voice = "/tmp/opencode/tts/l6/s8_saw_arq_norm.wav"
+            let sfx = "/tmp/opencode/tts/l6_v2/s8_sfx.wav"
+            let voice = "/tmp/opencode/tts/l6_v2/s8_saw_arq_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L6 S8: ${e.detail}"); 1u8 }

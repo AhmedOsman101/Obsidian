@@ -14,20 +14,20 @@ priv const FREG: u8 = bloodshot.dc_kit.FACE_REG
 priv const FBOLD: u8 = bloodshot.dc_kit.FACE_BOLD
 
 // Exact l2_v2 sentence starts: [350, 8883, 19768, 27827, 34571, 47056]
-priv const DUR_MS: u64 = 58100
+priv const DUR_MS: u64 = 56800
 priv const VOICE_START_MS: u64 = 350
 priv const TA: u64 = 450
-priv const TAMP: u64 = 8883
-priv const TFREQ: u64 = 11400
-priv const TPER: u64 = 14200
-priv const TPHASE: u64 = 16600
-priv const TWAVE: u64 = 19768
-priv const TFOUR: u64 = 27827
-priv const TSPEC: u64 = 34571
-priv const TABS: u64 = 38200
-priv const TEFF: u64 = 42100
-priv const TLIMIT: u64 = 47056
-priv const TDIST: u64 = 51200
+priv const TAMP: u64 = 8626
+priv const TFREQ: u64 = 11115
+priv const TPER: u64 = 13884
+priv const TPHASE: u64 = 16257
+priv const TWAVE: u64 = 19390
+priv const TFOUR: u64 = 27133
+priv const TSPEC: u64 = 33541
+priv const TABS: u64 = 37032
+priv const TEFF: u64 = 40783
+priv const TLIMIT: u64 = 45550
+priv const TDIST: u64 = 49694
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)

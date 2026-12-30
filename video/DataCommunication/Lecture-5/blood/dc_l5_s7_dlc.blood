@@ -9,12 +9,12 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 44000
+priv const DUR_MS: u64 = 51000
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const TDEF: u64 = 1480
-priv const TLINK: u64 = 7200
-priv const TREQ: u64 = 12650
+priv const T0: u64 = 350
+priv const TDEF: u64 = 2759
+priv const TLINK: u64 = 9789
+priv const TREQ: u64 = 16020
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -31,20 +31,20 @@ impl bloodshot.Painter for DlcRig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 5", "SECTION 7 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 5", "SECTION 7 / 10",
                 "Data Link Control (DLC)", 7u64, 10u64)
 
             // Definition strip
             let u0 = ease(t, T0, 560)
             bloodshot.dc_kit.draw_card(mut v, "def", 40.0, 112.0, 880.0, 74.0, u0, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "dt", "LAYER OF LOGIC ABOVE THE PHYSICAL LAYER",
-                58.0, 122.0, 11.5, ui.FACE_BOLD, CYAN, t, T0 + 80, 420, 4.0, 760.0)
+                58.0, 122.0, 11.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T0 + 80, 420, 4.0, 760.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "d1",
                 "turns raw signals into controlled data transfer",
-                58.0, 148.0, 10.0, ui.FACE_REGULAR, BODY, t, TDEF, 420, 3.0, 820.0)
+                58.0, 148.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TDEF, 420, 3.0, 820.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "d2",
                 "with a DLC protocol running, the medium between systems is called a DATA LINK",
-                58.0, 168.0, 9.5, ui.FACE_BOLD, AMBER, t, TLINK, 420, 3.0, 820.0)
+                58.0, 168.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TLINK, 420, 3.0, 820.0)
 
             // 6 requirements grid (3x2)
             let rt: [u64; 6] = [
@@ -84,11 +84,11 @@ impl bloodshot.Painter for DlcRig {
                 let u = ease(t, rt[i], 560)
                 bloodshot.dc_kit.draw_card(mut v, "rq_$i", x, y, 280.0, 126.0, u, cols[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "rn_$i", names[i],
-                    x + 14.0, y + 14.0, 10.0, ui.FACE_BOLD, cols[i], t, rt[i] + 80, 420, 4.0, 252.0)
+                    x + 14.0, y + 14.0, 10.0, bloodshot.dc_kit.FACE_BOLD, cols[i], t, rt[i] + 80, 420, 4.0, 252.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "rd1_$i", desc1[i],
-                    x + 14.0, y + 48.0, 9.5, ui.FACE_REGULAR, BODY, t, rt[i] + 260, 420, 3.0, 252.0)
+                    x + 14.0, y + 48.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, rt[i] + 260, 420, 3.0, 252.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "rd2_$i", desc2[i],
-                    x + 14.0, y + 70.0, 9.5, ui.FACE_REGULAR, BODY, t, rt[i] + 360, 420, 3.0, 252.0)
+                    x + 14.0, y + 70.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, rt[i] + 360, 420, 3.0, 252.0)
             }
         }
     }
@@ -119,6 +119,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<DlcRig> n
         spec
         rig: DlcRig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -135,8 +136,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l5/s7_sfx.wav"
-                let voice = "/tmp/opencode/tts/l5/s7_dlc_norm.wav"
+                let sfx = "/tmp/opencode/tts/l5_v2/s7_sfx.wav"
+                let voice = "/tmp/opencode/tts/l5_v2/s7_dlc_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -149,8 +150,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l5/s7_sfx.wav"
-            let voice = "/tmp/opencode/tts/l5/s7_dlc_norm.wav"
+            let sfx = "/tmp/opencode/tts/l5_v2/s7_sfx.wav"
+            let voice = "/tmp/opencode/tts/l5_v2/s7_dlc_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L5 S7: ${e.detail}"); 1u8 }

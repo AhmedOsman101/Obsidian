@@ -9,17 +9,17 @@ priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
 priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 
-priv const DUR_MS: u64 = 83900
+priv const DUR_MS: u64 = 100200
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const T1: u64 = 2550
-priv const T2: u64 = 9200
-priv const T3: u64 = 17600
-priv const T4: u64 = 25800
-priv const T5: u64 = 35200
-priv const T6: u64 = 41150
-priv const T7: u64 = 46100
-priv const T8: u64 = 70600
+priv const T0: u64 = 350
+priv const T1: u64 = 4893
+priv const T2: u64 = 13791
+priv const T3: u64 = 23576
+priv const T4: u64 = 31673
+priv const T5: u64 = 43771
+priv const T6: u64 = 52224
+priv const T7: u64 = 60766
+priv const T8: u64 = 86197
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -61,60 +61,60 @@ impl bloodshot.Painter for L7S3Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 3 / 9",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 3 / 9",
                 "Synchronous TDM, DS-1, and Cable Modem", 3u64, 9u64)
 
             // TDM overview card
             let u1 = ease(t, T1, 540)
             bloodshot.dc_kit.draw_card(mut v, "tdm", 40.0, 112.0, 880.0, 146.0, u1, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tt", "SYNCHRONOUS TDM — DIGITAL, FIXED TIME SLOTS IN FRAMES",
-                58.0, 122.0, 10.5, ui.FACE_BOLD, CYAN, t, T1 + 80, 400, 3.0, 840.0)
+                58.0, 122.0, 10.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T1 + 80, 400, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "t1", "time slot = fixed short turn   ·   frame = one round giving every input one slot",
-                58.0, 148.0, 9.5, ui.FACE_REGULAR, BODY, t, T2, 400, 3.0, 840.0)
+                58.0, 148.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T2, 400, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "t2", "link rate MUST exceed sum of input rates (idle slots still go out empty)",
-                58.0, 170.0, 9.5, ui.FACE_BOLD, AMBER, t, T3, 400, 3.0, 840.0)
+                58.0, 170.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T3, 400, 3.0, 840.0)
             let sl: [str; 8] = ["A1", "B1", "C1", "D1", "A2", "B2", "C2", "D2"]
             let sc: [ui.Color; 4] = [CYAN, AMBER, TEAL, VIOLET]
             for s in 0..8 {
                 let ci = s % 4
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "sl_$s", sl[s],
-                    100.0 + s.to_f32() * 98.0, 221.0, 9.5, ui.FACE_BOLD, sc[ci], t, T2 + 250 + s * 100, 360, 2.0, 40.0)
+                    100.0 + s.to_f32() * 98.0, 221.0, 9.5, bloodshot.dc_kit.FACE_BOLD, sc[ci], t, T2 + 250 + s * 100, 360, 2.0, 40.0)
             }
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "f1", "FRAME 1", 232.0, 196.0, 8.5, ui.FACE_BOLD, MUTED, t, T2 + 400, 360, 2.0, 80.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "f2", "FRAME 2", 624.0, 196.0, 8.5, ui.FACE_BOLD, MUTED, t, T2 + 600, 360, 2.0, 80.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "f1", "FRAME 1", 232.0, 196.0, 8.5, bloodshot.dc_kit.FACE_BOLD, MUTED, t, T2 + 400, 360, 2.0, 80.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "f2", "FRAME 2", 624.0, 196.0, 8.5, bloodshot.dc_kit.FACE_BOLD, MUTED, t, T2 + 600, 360, 2.0, 80.0)
 
             // One-sentence distinction + statistical TDM
             let u4 = ease(t, T4, 540)
             bloodshot.dc_kit.draw_card(mut v, "dist", 40.0, 268.0, 880.0, 48.0, u4, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "d1",
                 "FDM: all the time, part of the frequency   ·   TDM: all the frequency, part of the time",
-                58.0, 282.0, 10.5, ui.FACE_BOLD, TEAL, t, T4 + 80, 420, 3.0, 840.0)
+                58.0, 282.0, 10.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T4 + 80, 420, 3.0, 840.0)
 
             let u5 = ease(t, T5, 540)
             bloodshot.dc_kit.draw_card(mut v, "stat", 40.0, 326.0, 430.0, 56.0, u5, VIOLET)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "st1", "STATISTICAL TDM", 58.0, 334.0, 9.5, ui.FACE_BOLD, VIOLET, t, T5 + 60, 380, 2.0, 390.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "st2", "dynamic slots only for active sources (cable modems)", 58.0, 354.0, 9.0, ui.FACE_REGULAR, BODY, t, T5 + 180, 380, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "st1", "STATISTICAL TDM", 58.0, 334.0, 9.5, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T5 + 60, 380, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "st2", "dynamic slots only for active sources (cable modems)", 58.0, 354.0, 9.0, bloodshot.dc_kit.FACE_REG, BODY, t, T5 + 180, 380, 2.0, 390.0)
 
             let u6 = ease(t, T6, 540)
             bloodshot.dc_kit.draw_card(mut v, "reg", 490.0, 326.0, 430.0, 56.0, u6, AMBER)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "rg1", "PSTN HIERARCHIES", 508.0, 334.0, 9.5, ui.FACE_BOLD, AMBER, t, T6 + 60, 380, 2.0, 390.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "rg2", "US/CA/JP: DS-1 (T-1), DS-3 · Europe: E1, E3", 508.0, 354.0, 9.0, ui.FACE_REGULAR, BODY, t, T6 + 180, 380, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rg1", "PSTN HIERARCHIES", 508.0, 334.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T6 + 60, 380, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "rg2", "US/CA/JP: DS-1 (T-1), DS-3 · Europe: E1, E3", 508.0, 354.0, 9.0, bloodshot.dc_kit.FACE_REG, BODY, t, T6 + 180, 380, 2.0, 390.0)
 
             // DS-1 worked math card
             let u7 = ease(t, T7, 560)
             bloodshot.dc_kit.draw_card(mut v, "ds1", 40.0, 392.0, 430.0, 102.0, u7, CYAN)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "ds_t", "DS-1 (T-1)  =  1.544 Mbps", 58.0, 402.0, 11.0, ui.FACE_BOLD, CYAN, t, T7 + 80, 400, 3.0, 390.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "ds_1", "PCM voice: 8000 samples/s × 8 bits = 64 kbps/ch", 58.0, 428.0, 9.0, ui.FACE_REGULAR, BODY, t, T7 + 300, 400, 2.0, 390.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "ds_2", "24 ch × 8 bits + 1 framing bit = 193 bits/frame", 58.0, 448.0, 9.0, ui.FACE_REGULAR, BODY, t, T7 + 1800, 400, 2.0, 390.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "ds_3", "193 × 8000 frames/s = 1 544 000 bps", 58.0, 468.0, 9.5, ui.FACE_BOLD, AMBER, t, T7 + 3400, 400, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ds_t", "DS-1 (T-1)  =  1.544 Mbps", 58.0, 402.0, 11.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T7 + 80, 400, 3.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ds_1", "PCM voice: 8000 samples/s × 8 bits = 64 kbps/ch", 58.0, 428.0, 9.0, bloodshot.dc_kit.FACE_REG, BODY, t, T7 + 300, 400, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ds_2", "24 ch × 8 bits + 1 framing bit = 193 bits/frame", 58.0, 448.0, 9.0, bloodshot.dc_kit.FACE_REG, BODY, t, T7 + 1800, 400, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "ds_3", "193 × 8000 frames/s = 1 544 000 bps", 58.0, 468.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T7 + 3400, 400, 2.0, 390.0)
 
             // Cable modem spectrum card
             let u8 = ease(t, T8, 560)
             bloodshot.dc_kit.draw_card(mut v, "cab", 490.0, 392.0, 430.0, 102.0, u8, TEAL)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "cb_t", "CABLE MODEM SPECTRUM", 508.0, 402.0, 11.0, ui.FACE_BOLD, TEAL, t, T8 + 80, 400, 3.0, 390.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "cb_1", "5–40 MHz       upstream data (user → net)", 508.0, 428.0, 9.0, ui.FACE_REGULAR, BODY, t, T8 + 300, 400, 2.0, 390.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "cb_2", "50–550 MHz    television (downstream)", 508.0, 448.0, 9.0, ui.FACE_REGULAR, MUTED, t, T8 + 1200, 400, 2.0, 390.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "cb_3", "550–750 MHz  downstream data (net → user)", 508.0, 468.0, 9.0, ui.FACE_BOLD, TEAL, t, T8 + 2100, 400, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cb_t", "CABLE MODEM SPECTRUM", 508.0, 402.0, 11.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T8 + 80, 400, 3.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cb_1", "5–40 MHz       upstream data (user → net)", 508.0, 428.0, 9.0, bloodshot.dc_kit.FACE_REG, BODY, t, T8 + 300, 400, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cb_2", "50–550 MHz    television (downstream)", 508.0, 448.0, 9.0, bloodshot.dc_kit.FACE_REG, MUTED, t, T8 + 1200, 400, 2.0, 390.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cb_3", "550–750 MHz  downstream data (net → user)", 508.0, 468.0, 9.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T8 + 2100, 400, 2.0, 390.0)
 
             draw_tdm_frame(mut v, t)
         }
@@ -158,6 +158,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L7S3Rig> 
         spec
         rig: L7S3Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -174,8 +175,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l7/s3_sfx.wav"
-                let voice = "/tmp/opencode/tts/l7/s3_tdm_norm.wav"
+                let sfx = "/tmp/opencode/tts/l7_v2/s3_sfx.wav"
+                let voice = "/tmp/opencode/tts/l7_v2/s3_tdm_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -188,8 +189,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l7/s3_sfx.wav"
-            let voice = "/tmp/opencode/tts/l7/s3_tdm_norm.wav"
+            let sfx = "/tmp/opencode/tts/l7_v2/s3_sfx.wav"
+            let voice = "/tmp/opencode/tts/l7_v2/s3_tdm_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L7 S3: ${e.detail}"); 1u8 }

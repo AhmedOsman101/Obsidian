@@ -10,14 +10,14 @@ priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
 priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 
-priv const DUR_MS: u64 = 40400
+priv const DUR_MS: u64 = 48500
 priv const VOICE_START_MS: u64 = 350
-priv const THEAD: u64 = 450
-priv const TR1: u64 = 2250
-priv const TR2: u64 = 14300
-priv const TR3: u64 = 22150
-priv const TNONE: u64 = 27750
-priv const TTAKE: u64 = 31450
+priv const THEAD: u64 = 350
+priv const TR1: u64 = 3293
+priv const TR2: u64 = 19390
+priv const TR3: u64 = 28199
+priv const TNONE: u64 = 35408
+priv const TTAKE: u64 = 39683
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -38,21 +38,21 @@ impl bloodshot.Painter for ExamplesRig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 7 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 7 / 10",
                 "Worked Framing Examples", 7u64, 10u64)
 
             // Header
             let uh = ease(t, THEAD, 560)
             bloodshot.dc_kit.draw_card(mut v, "hd_card", 40.0, 112.0, 880.0, 48.0, uh, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "hd_t", "THREE BYTES — WRITTEN, COUNTED, PARITY, SENT",
-                58.0, 126.0, 10.5, ui.FACE_BOLD, CYAN, t, THEAD + 80, 440, 4.0, 620.0)
+                58.0, 126.0, 10.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, THEAD + 80, 440, 4.0, 620.0)
 
             // Column labels
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "cl_hex", "HEX", 58.0, 166.0, 9.0, ui.FACE_BOLD, MUTED, t, THEAD + 200, 400, 3.0, 60.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "cl_wr", "WRITTEN  MSB..LSB", 140.0, 166.0, 9.0, ui.FACE_BOLD, AMBER, t, THEAD + 200, 400, 3.0, 220.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "cl_ones", "ONES", 400.0, 166.0, 9.0, ui.FACE_BOLD, MUTED, t, THEAD + 200, 400, 3.0, 60.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "cl_par", "PARITY", 480.0, 166.0, 9.0, ui.FACE_BOLD, VIOLET, t, THEAD + 200, 400, 3.0, 80.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "cl_sent", "SENT  LSB FIRST", 670.0, 166.0, 9.0, ui.FACE_BOLD, CYAN, t, THEAD + 200, 400, 3.0, 180.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cl_hex", "HEX", 58.0, 166.0, 9.0, bloodshot.dc_kit.FACE_BOLD, MUTED, t, THEAD + 200, 400, 3.0, 60.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cl_wr", "WRITTEN  MSB..LSB", 140.0, 166.0, 9.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, THEAD + 200, 400, 3.0, 220.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cl_ones", "ONES", 400.0, 166.0, 9.0, bloodshot.dc_kit.FACE_BOLD, MUTED, t, THEAD + 200, 400, 3.0, 60.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cl_par", "PARITY", 480.0, 166.0, 9.0, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, THEAD + 200, 400, 3.0, 80.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cl_sent", "SENT  LSB FIRST", 670.0, 166.0, 9.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, THEAD + 200, 400, 3.0, 180.0)
 
             // Row data
             let y: [f32; 3] = [180.0, 258.0, 336.0]
@@ -72,15 +72,15 @@ impl bloodshot.Painter for ExamplesRig {
                 let u = ease(t, tb[i], 560)
                 bloodshot.dc_kit.draw_card(mut v, "row_$i", 40.0, y[i], 880.0, 72.0, u, cols[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "hex_$i", hexs[i],
-                    58.0, y[i] + 18.0, 19.0, ui.FACE_BOLD, cols[i], t, tb[i] + 80, 460, 7.0, 66.0)
+                    58.0, y[i] + 18.0, 19.0, bloodshot.dc_kit.FACE_BOLD, cols[i], t, tb[i] + 80, 460, 7.0, 66.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "wr_$i", written[i],
-                    140.0, y[i] + 22.0, 11.5, ui.FACE_BOLD, AMBER, t, tw[i], 440, 4.0, 220.0)
+                    140.0, y[i] + 22.0, 11.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, tw[i], 440, 4.0, 220.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "on_$i", ones[i],
-                    404.0, y[i] + 22.0, 13.0, ui.FACE_BOLD, INK, t, to[i], 440, 5.0, 36.0)
+                    404.0, y[i] + 22.0, 13.0, bloodshot.dc_kit.FACE_BOLD, INK, t, to[i], 440, 5.0, 36.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "pr_$i", par[i],
-                    480.0, y[i] + 22.0, 11.0, ui.FACE_BOLD, VIOLET, t, tp[i], 440, 4.0, 170.0)
+                    480.0, y[i] + 22.0, 11.0, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, tp[i], 440, 4.0, 170.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "sn_$i", sent[i],
-                    670.0, y[i] + 22.0, 11.5, ui.FACE_BOLD, CYAN, t, ts[i], 440, 4.0, 220.0)
+                    670.0, y[i] + 22.0, 11.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, ts[i], 440, 4.0, 220.0)
             }
 
             // Parity none note
@@ -88,14 +88,14 @@ impl bloodshot.Painter for ExamplesRig {
             bloodshot.dc_kit.draw_card(mut v, "none_card", 40.0, 414.0, 880.0, 32.0, un, MUTED)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "none_1",
                 "parity = none — the parity slot disappears from the frame",
-                58.0, 423.0, 9.5, ui.FACE_REGULAR, BODY, t, TNONE + 100, 440, 3.0, 840.0)
+                58.0, 423.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TNONE + 100, 440, 3.0, 840.0)
 
             // Takeaway strip
             let ut = ease(t, TTAKE, 560)
             bloodshot.dc_kit.draw_card(mut v, "take_card", 40.0, 452.0, 880.0, 44.0, ut, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "take_1",
                 "count the ones  ->  choose the parity bit  ->  reverse the bit order  ->  wrap in start and stop bits",
-                58.0, 466.0, 10.0, ui.FACE_BOLD, TEAL, t, TTAKE + 100, 460, 4.0, 840.0)
+                58.0, 466.0, 10.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TTAKE + 100, 460, 4.0, 840.0)
         }
     }
 }
@@ -131,6 +131,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<ExamplesR
         spec
         rig: ExamplesRig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -147,8 +148,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l3/s7_sfx.wav"
-                let voice = "/tmp/opencode/tts/l3/s7_examples_norm.wav"
+                let sfx = "/tmp/opencode/tts/l3_v2/s7_sfx.wav"
+                let voice = "/tmp/opencode/tts/l3_v2/s7_examples_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -161,8 +162,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l3/s7_sfx.wav"
-            let voice = "/tmp/opencode/tts/l3/s7_examples_norm.wav"
+            let sfx = "/tmp/opencode/tts/l3_v2/s7_sfx.wav"
+            let voice = "/tmp/opencode/tts/l3_v2/s7_examples_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L3 S7: ${e.detail}"); 1u8 }

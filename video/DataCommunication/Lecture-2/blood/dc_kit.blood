@@ -86,6 +86,73 @@ pub fn draw_card(
         })
 }
 
+/// Draws a bordered panel with a solid accent left rail (the "split panel" layout: big
+/// illustration on one side, stacked points on the other). Pass `rail: 4.0` for a thin bar.
+pub fn draw_rail(
+    mut v: ui.View<bloodshot.PreviewMsg>, key: str, x: f32, y: f32, w: f32, h: f32,
+    u: f32, accent: ui.Color, rail: f32,
+) {
+    if u <= 0.004 { return }
+    let a = ui.clamp01(u * 1.7)
+    let dy = (1.0 - u) * 10.0
+    let _ = bloodshot.draw_panel_spec(mut v, key, ui.Rect.new(x, y + dy, w, h),
+        bloodshot.PanelSpec {
+            radius: 10.0
+            fill: bloodshot.with_alpha(PANEL, a)
+            border: bloodshot.with_alpha(MUTED, 0.16 * a)
+            border_w: 1.0
+        })
+    let _ = bloodshot.draw_panel_spec(mut v, "${key}_rail", ui.Rect.new(x, y + dy, rail, h),
+        bloodshot.PanelSpec {
+            radius: rail * 0.5
+            fill: bloodshot.with_alpha(accent, 0.9 * a)
+        })
+}
+
+/// Big number / stat block: a huge figure with a small caption under it, centred at x.
+pub fn rise_stat(
+    mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,
+    key: str, value: str, label: str, cx: f32, y: f32, value_pt: f32,
+    ink: ui.Color, t: u64, start_ms: u64, dur_ms: u64,
+) {
+    let vw = bloodshot.text_w(value, value_pt, FACE_BOLD)
+    rise_text(mut v, mut stage, "${key}_v", value, cx - vw * 0.5, y, value_pt, FACE_BOLD,
+        ink, t, start_ms, dur_ms, 10.0, vw + 6.0)
+    let lw = bloodshot.text_w(label, 9.5, FACE_REG)
+    rise_text(mut v, mut stage, "${key}_l", label, cx - lw * 0.5, y + value_pt * 1.18, 9.5, FACE_REG,
+        MUTED, t, start_ms + 180, dur_ms, 4.0, lw + 6.0)
+}
+
+/// Horizontal scrolling ticker band across the full width at y (heights ~26): a row of
+/// repeated short tokens spaced out, fading at both ends — good for a "list" motif.
+pub fn draw_ticker_band(
+    mut v: ui.View<bloodshot.PreviewMsg>, key: str, y: f32, tokens: [str; 4],
+    u: f32, ink: ui.Color, accent: ui.Color,
+) {
+    if u <= 0.004 { return }
+    let a = ui.clamp01(u * 1.6)
+    let _ = bloodshot.draw_panel_spec(mut v, key, ui.Rect.new(40.0, y, 880.0, 30.0),
+        bloodshot.PanelSpec {
+            radius: 8.0
+            fill: bloodshot.with_alpha(PANEL_SOFT, a)
+            border: bloodshot.with_alpha(accent, 0.30 * a)
+            border_w: 1.0
+        })
+    for i in 0..4 {
+        let tw = bloodshot.text_w(tokens[i], 11.0, FACE_BOLD)
+        let slot = 220.0
+        let x = 58.0 + i.to_f32() * slot + (slot - tw) * 0.5
+        if i > 0 {
+            let sx = 40.0 + i.to_f32() * slot
+            let dot = ui.Rect.new(sx - 1.0, y + 9.0, 2.0, 12.0)
+            let _ = bloodshot.draw_panel_spec(mut v, "${key}_sep_$i", dot,
+                bloodshot.PanelSpec { radius: 1.0, fill: bloodshot.with_alpha(MUTED, 0.30 * a) })
+        }
+        let _ = bloodshot.draw_panel_spec(mut v, "${key}_g_$i", ui.Rect.new(x - 6.0, y + 7.0, tw + 12.0, 16.0),
+            bloodshot.PanelSpec { radius: 7.0, fill: bloodshot.with_alpha(accent, 0.12 * a) })
+    }
+}
+
 /// Top chrome shared by every content section: lecture pill, counter, title, progress dots.
 pub fn draw_chrome(
     mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage,

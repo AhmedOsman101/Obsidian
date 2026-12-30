@@ -9,15 +9,15 @@ priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
 priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 
-priv const DUR_MS: u64 = 56200
+priv const DUR_MS: u64 = 70600
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const T1: u64 = 3750
-priv const T2: u64 = 12600
-priv const T3: u64 = 21650
-priv const T4: u64 = 30700
-priv const T5: u64 = 34900
-priv const T6: u64 = 41700
+priv const T0: u64 = 350
+priv const T1: u64 = 5070
+priv const T2: u64 = 17256
+priv const T3: u64 = 28821
+priv const T4: u64 = 40651
+priv const T5: u64 = 45816
+priv const T6: u64 = 54269
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -34,16 +34,16 @@ impl bloodshot.Painter for L7S6Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 6 / 9",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 6 / 9",
                 "Circuit vs. Datagram vs. Virtual Circuit", 6u64, 9u64)
 
             // Comparison table card
             let u0 = ease(t, T0, 560)
             bloodshot.dc_kit.draw_card(mut v, "tb", 40.0, 112.0, 880.0, 290.0, u0, CYAN)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "th0", "ASPECT", 56.0, 124.0, 9.0, ui.FACE_BOLD, MUTED, t, T0 + 100, 380, 2.0, 160.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "th1", "CIRCUIT SWITCHING", 222.0, 124.0, 9.0, ui.FACE_BOLD, CYAN, t, T0 + 100, 380, 2.0, 220.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "th2", "DATAGRAM", 460.0, 124.0, 9.0, ui.FACE_BOLD, AMBER, t, T0 + 100, 380, 2.0, 210.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "th3", "VIRTUAL CIRCUIT", 686.0, 124.0, 9.0, ui.FACE_BOLD, VIOLET, t, T0 + 100, 380, 2.0, 220.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th0", "ASPECT", 56.0, 124.0, 9.0, bloodshot.dc_kit.FACE_BOLD, MUTED, t, T0 + 100, 380, 2.0, 160.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th1", "CIRCUIT SWITCHING", 222.0, 124.0, 9.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T0 + 100, 380, 2.0, 220.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th2", "DATAGRAM", 460.0, 124.0, 9.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T0 + 100, 380, 2.0, 210.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "th3", "VIRTUAL CIRCUIT", 686.0, 124.0, 9.0, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T0 + 100, 380, 2.0, 220.0)
 
             let rh: [str; 8] = ["Path", "Transmission", "Setup delay", "Overload", "Loss protection", "Speed/code conv.", "Bandwidth", "Overhead"]
             let c1: [str; 8] = ["dedicated end-to-end", "continuous", "yes; then negligible", "may block call setup", "user responsible", "usually none", "fixed", "none after setup"]
@@ -52,21 +52,21 @@ impl bloodshot.Painter for L7S6Rig {
             let rt: [u64; 8] = [T1, T1 + 800, T2, T3, T3 + 1200, T3 + 2200, T4, T5]
             for i in 0..8 {
                 let y = 152.0 + i.to_f32() * 30.0
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "rh_$i", rh[i], 56.0, y, 9.2, ui.FACE_BOLD, BODY, t, rt[i], 360, 2.0, 160.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "c1_$i", c1[i], 222.0, y, 9.2, ui.FACE_REGULAR, CYAN, t, rt[i] + 150, 360, 2.0, 226.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_$i", c2[i], 460.0, y, 9.2, ui.FACE_REGULAR, AMBER, t, rt[i] + 300, 360, 2.0, 214.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "c3_$i", c3[i], 686.0, y, 9.2, ui.FACE_BOLD, VIOLET, t, rt[i] + 450, 360, 2.0, 220.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "rh_$i", rh[i], 56.0, y, 9.2, bloodshot.dc_kit.FACE_BOLD, BODY, t, rt[i], 360, 2.0, 160.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "c1_$i", c1[i], 222.0, y, 9.2, bloodshot.dc_kit.FACE_REG, CYAN, t, rt[i] + 150, 360, 2.0, 226.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_$i", c2[i], 460.0, y, 9.2, bloodshot.dc_kit.FACE_REG, AMBER, t, rt[i] + 300, 360, 2.0, 214.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "c3_$i", c3[i], 686.0, y, 9.2, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, rt[i] + 450, 360, 2.0, 220.0)
             }
 
             // Worked example strip
             let u6 = ease(t, T6, 560)
             bloodshot.dc_kit.draw_card(mut v, "ex", 40.0, 414.0, 880.0, 78.0, u6, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ext", "WORKED EXAMPLE — SHORT BURSTS WITH MINUTES OF IDLE BETWEEN THEM",
-                58.0, 424.0, 10.0, ui.FACE_BOLD, TEAL, t, T6 + 80, 400, 3.0, 840.0)
+                58.0, 424.0, 10.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T6 + 80, 400, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ex1", "USE PACKET SWITCHING — consumes capacity only during each burst",
-                58.0, 448.0, 10.0, ui.FACE_BOLD, AMBER, t, T6 + 600, 400, 3.0, 840.0)
+                58.0, 448.0, 10.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T6 + 600, 400, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ex2", "circuit switching would reserve and waste the dedicated path through every idle period",
-                58.0, 470.0, 9.2, ui.FACE_REGULAR, BODY, t, T6 + 1400, 400, 2.0, 840.0)
+                58.0, 470.0, 9.2, bloodshot.dc_kit.FACE_REG, BODY, t, T6 + 1400, 400, 2.0, 840.0)
         }
     }
 }
@@ -104,6 +104,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L7S6Rig> 
         spec
         rig: L7S6Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -120,8 +121,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l7/s6_sfx.wav"
-                let voice = "/tmp/opencode/tts/l7/s6_switch_cmp_norm.wav"
+                let sfx = "/tmp/opencode/tts/l7_v2/s6_sfx.wav"
+                let voice = "/tmp/opencode/tts/l7_v2/s6_switch_cmp_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -134,8 +135,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l7/s6_sfx.wav"
-            let voice = "/tmp/opencode/tts/l7/s6_switch_cmp_norm.wav"
+            let sfx = "/tmp/opencode/tts/l7_v2/s6_sfx.wav"
+            let voice = "/tmp/opencode/tts/l7_v2/s6_switch_cmp_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L7 S6: ${e.detail}"); 1u8 }

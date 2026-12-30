@@ -10,14 +10,14 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 58600
+priv const DUR_MS: u64 = 70600
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const TRECAP: u64 = 5050
-priv const TTHREE: u64 = 13350
-priv const TTERMS: u64 = 28850
-priv const TMOD: u64 = 43400
-priv const TFINAL: u64 = 55100
+priv const T0: u64 = 350
+priv const TRECAP: u64 = 7026
+priv const TTHREE: u64 = 16457
+priv const TTERMS: u64 = 33977
+priv const TMOD: u64 = 50342
+priv const TFINAL: u64 = 65817
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -56,7 +56,7 @@ impl bloodshot.Painter for Intro4Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 1 / 13",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 1 / 13",
                 "Modulation and Signal Encoding", 1u64, 13u64)
 
             // Recap strip
@@ -64,7 +64,7 @@ impl bloodshot.Painter for Intro4Rig {
             bloodshot.dc_kit.draw_card(mut v, "recap", 40.0, 112.0, 880.0, 46.0, ur, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "recap_1",
                 "LECTURE 3: how bytes are framed   ->   LECTURE 4: how each bit becomes a waveform, and how analog becomes bits",
-                58.0, 126.0, 9.5, ui.FACE_REGULAR, BODY, t, TRECAP, 460, 4.0, 840.0)
+                58.0, 126.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TRECAP, 460, 4.0, 840.0)
 
             // Three task cards
             let tt: [u64; 3] = [TTHREE, TTHREE + 1000, TTHREE + 2200]
@@ -77,11 +77,11 @@ impl bloodshot.Painter for Intro4Rig {
                 let u = ease(t, tt[i], 560)
                 bloodshot.dc_kit.draw_card(mut v, "tk_$i", x, 170.0, 280.0, 122.0, u, cols[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "tkn_$i", names[i],
-                    x + 14.0, 178.0, 9.0, ui.FACE_BOLD, MUTED, t, tt[i] + 80, 420, 4.0, 252.0)
+                    x + 14.0, 178.0, 9.0, bloodshot.dc_kit.FACE_BOLD, MUTED, t, tt[i] + 80, 420, 4.0, 252.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "tkc_$i", conv[i],
-                    x + 14.0, 208.0, 15.0, ui.FACE_BOLD, cols[i], t, tt[i] + 180, 440, 6.0, 252.0)
+                    x + 14.0, 208.0, 15.0, bloodshot.dc_kit.FACE_BOLD, cols[i], t, tt[i] + 180, 440, 6.0, 252.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "tkq_$i", q[i],
-                    x + 14.0, 246.0, 10.0, ui.FACE_REGULAR, BODY, t, tt[i] + 380, 440, 4.0, 254.0)
+                    x + 14.0, 246.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, tt[i] + 380, 440, 4.0, 254.0)
             }
 
             // Four terms cards
@@ -94,37 +94,37 @@ impl bloodshot.Painter for Intro4Rig {
                 let u = ease(t, tn[i], 560)
                 bloodshot.dc_kit.draw_card(mut v, "tm_$i", x, 300.0, 214.0, 84.0, u, tcols[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "tmt_$i", terms[i],
-                    x + 12.0, 308.0, 11.0, ui.FACE_BOLD, tcols[i], t, tn[i] + 80, 420, 4.0, 190.0)
+                    x + 12.0, 308.0, 11.0, bloodshot.dc_kit.FACE_BOLD, tcols[i], t, tn[i] + 80, 420, 4.0, 190.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "tmd_$i", defs[i],
-                    x + 12.0, 336.0, 9.5, ui.FACE_REGULAR, BODY, t, tn[i] + 180, 420, 3.0, 192.0)
+                    x + 12.0, 336.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, tn[i] + 180, 420, 3.0, 192.0)
             }
             bloodshot.dc_kit.rise_text(mut v, mut stage, "terms_note",
                 "the receiver must recover both timing and the intended data values — two different problems",
-                58.0, 386.0, 9.0, ui.FACE_BOLD, TEAL, t, TTERMS + 4200, 440, 3.0, 820.0)
+                58.0, 386.0, 9.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TTERMS + 4200, 440, 3.0, 820.0)
 
             // Modulator card
             let um = ease(t, TMOD, 560)
             bloodshot.dc_kit.draw_card(mut v, "mod_card", 40.0, 412.0, 430.0, 82.0, um, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "mod_t", "THE MODULATOR — THREE SIGNALS",
-                58.0, 420.0, 10.5, ui.FACE_BOLD, AMBER, t, TMOD + 80, 440, 4.0, 390.0)
+                58.0, 420.0, 10.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TMOD + 80, 440, 4.0, 390.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "mod_1",
                 "m(t) modulating signal  +  c(t) carrier",
-                58.0, 444.0, 10.0, ui.FACE_REGULAR, BODY, t, TMOD + 260, 420, 3.0, 390.0)
+                58.0, 444.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TMOD + 260, 420, 3.0, 390.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "mod_2",
                 "->  s(t) transmitted signal, carrier parameters changed",
-                58.0, 464.0, 10.0, ui.FACE_REGULAR, BODY, t, TMOD + 900, 420, 3.0, 390.0)
+                58.0, 464.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TMOD + 900, 420, 3.0, 390.0)
 
             // Sinusoid card
             let us = ease(t, TMOD, 560)
             bloodshot.dc_kit.draw_card(mut v, "sin_card", 490.0, 412.0, 430.0, 82.0, us, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sin_t", "s(t) = A · cos(2πft + φ)",
-                508.0, 420.0, 12.0, ui.FACE_BOLD, CYAN, t, TMOD + 700, 440, 5.0, 280.0)
+                508.0, 420.0, 12.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TMOD + 700, 440, 5.0, 280.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sin_1",
                 "A amplitude (V) · f frequency (Hz) · φ phase (rad)",
-                508.0, 448.0, 9.0, ui.FACE_REGULAR, BODY, t, TMOD + 1500, 420, 3.0, 300.0)
+                508.0, 448.0, 9.0, bloodshot.dc_kit.FACE_REG, BODY, t, TMOD + 1500, 420, 3.0, 300.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sin_2",
                 "changing one parameter = a modulation method",
-                508.0, 468.0, 9.0, ui.FACE_BOLD, AMBER, t, TFINAL, 420, 3.0, 300.0)
+                508.0, 468.0, 9.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TFINAL, 420, 3.0, 300.0)
 
             draw_sine(mut v, t)
         }
@@ -162,6 +162,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<Intro4Rig
         spec
         rig: Intro4Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -178,8 +179,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l4/s1_sfx.wav"
-                let voice = "/tmp/opencode/tts/l4/s1_intro_norm.wav"
+                let sfx = "/tmp/opencode/tts/l4_v2/s1_sfx.wav"
+                let voice = "/tmp/opencode/tts/l4_v2/s1_intro_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -192,8 +193,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l4/s1_sfx.wav"
-            let voice = "/tmp/opencode/tts/l4/s1_intro_norm.wav"
+            let sfx = "/tmp/opencode/tts/l4_v2/s1_sfx.wav"
+            let voice = "/tmp/opencode/tts/l4_v2/s1_intro_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L4 S1: ${e.detail}"); 1u8 }

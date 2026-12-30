@@ -12,13 +12,13 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 40300
+priv const DUR_MS: u64 = 49200
 priv const VOICE_START_MS: u64 = 350
-priv const T1: u64 = 3044
-priv const T2: u64 = 8432
-priv const T3: u64 = 14991
-priv const T4: u64 = 22312
-priv const TW: u64 = 30453
+priv const T1: u64 = 350
+priv const T2: u64 = 4269
+priv const T3: u64 = 11122
+priv const T4: u64 = 18420
+priv const TW: u64 = 27851
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -93,18 +93,18 @@ impl bloodshot.Painter for VocabRig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 1", "SECTION 2 / 7",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 1", "SECTION 2 / 7",
                 "Four Terms That Must Stay Separate", 2u64, 7u64)
 
             // --- Card 1: DATA ---
             let u1 = ease(t, T1, 560)
             bloodshot.dc_kit.draw_card(mut v, "c1", 40.0, 122.0, 430.0, 156.0, u1, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c1_term", "01   DATA",
-                58.0, 134.0, 16.0, ui.FACE_BOLD, CYAN, t, T1 + 80, 480, 10.0, 394.0)
+                58.0, 134.0, 16.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T1 + 80, 480, 10.0, 394.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c1_desc", "Raw facts, before any interpretation.",
-                58.0, 162.0, 12.5, ui.FACE_REGULAR, BODY, t, T1 + 200, 480, 10.0, 394.0)
+                58.0, 162.0, 12.5, bloodshot.dc_kit.FACE_REG, BODY, t, T1 + 200, 480, 10.0, 394.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c1_ex", "Example: the bytes  25 , 06 , 2026",
-                58.0, 184.0, 10.5, ui.FACE_REGULAR, MUTED, t, T1 + 320, 480, 8.0, 394.0)
+                58.0, 184.0, 10.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T1 + 320, 480, 8.0, 394.0)
             let ta = fade(t, T1 + 450, 420)
             let _ = bloodshot.draw_panel_spec(mut v, "c1_t1", ui.Rect.new(58.0, 218.0, 40.0, 30.0),
                 bloodshot.PanelSpec { radius: 7.0, fill: bloodshot.with_alpha(PANEL_SOFT, ta), border: bloodshot.with_alpha(CYAN, 0.45 * ta), border_w: 1.0 })
@@ -112,45 +112,45 @@ impl bloodshot.Painter for VocabRig {
                 bloodshot.PanelSpec { radius: 7.0, fill: bloodshot.with_alpha(PANEL_SOFT, ta), border: bloodshot.with_alpha(CYAN, 0.45 * ta), border_w: 1.0 })
             let _ = bloodshot.draw_panel_spec(mut v, "c1_t3", ui.Rect.new(154.0, 218.0, 60.0, 30.0),
                 bloodshot.PanelSpec { radius: 7.0, fill: bloodshot.with_alpha(PANEL_SOFT, ta), border: bloodshot.with_alpha(CYAN, 0.45 * ta), border_w: 1.0 })
-            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c1_v1", "25", 71.0, 225.0, 11.5, ui.FACE_MONO, bloodshot.with_alpha(BODY, ta), 30.0)
-            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c1_v2", "06", 119.0, 225.0, 11.5, ui.FACE_MONO, bloodshot.with_alpha(BODY, ta), 30.0)
-            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c1_v3", "2026", 163.0, 225.0, 11.5, ui.FACE_MONO, bloodshot.with_alpha(BODY, ta), 48.0)
-            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c1_v4", "no meaning yet", 232.0, 227.0, 10.5, ui.FACE_REGULAR, bloodshot.with_alpha(MUTED, ta), 180.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c1_v1", "25", 71.0, 225.0, 11.5, bloodshot.dc_kit.FACE_MONO, bloodshot.with_alpha(BODY, ta), 30.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c1_v2", "06", 119.0, 225.0, 11.5, bloodshot.dc_kit.FACE_MONO, bloodshot.with_alpha(BODY, ta), 30.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c1_v3", "2026", 163.0, 225.0, 11.5, bloodshot.dc_kit.FACE_MONO, bloodshot.with_alpha(BODY, ta), 48.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c1_v4", "no meaning yet", 232.0, 227.0, 10.5, bloodshot.dc_kit.FACE_REG, bloodshot.with_alpha(MUTED, ta), 180.0)
 
             // --- Card 2: INFORMATION ---
             let u2 = ease(t, T2, 560)
             bloodshot.dc_kit.draw_card(mut v, "c2", 490.0, 122.0, 430.0, 156.0, u2, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_term", "02   INFORMATION",
-                508.0, 134.0, 16.0, ui.FACE_BOLD, TEAL, t, T2 + 80, 480, 10.0, 394.0)
+                508.0, 134.0, 16.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T2 + 80, 480, 10.0, 394.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_desc", "Data organised so it carries meaning.",
-                508.0, 162.0, 12.5, ui.FACE_REGULAR, BODY, t, T2 + 200, 480, 10.0, 394.0)
+                508.0, 162.0, 12.5, bloodshot.dc_kit.FACE_REG, BODY, t, T2 + 200, 480, 10.0, 394.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c2_ex", "Example: 25 June 2026 — a date you recognise.",
-                508.0, 184.0, 10.5, ui.FACE_REGULAR, MUTED, t, T2 + 320, 480, 8.0, 394.0)
+                508.0, 184.0, 10.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T2 + 320, 480, 8.0, 394.0)
             let tb = fade(t, T2 + 450, 420)
             let _ = bloodshot.draw_panel_spec(mut v, "c2_t1", ui.Rect.new(508.0, 218.0, 118.0, 30.0),
                 bloodshot.PanelSpec { radius: 7.0, fill: bloodshot.with_alpha(PANEL_SOFT, tb), border: bloodshot.with_alpha(TEAL, 0.5 * tb), border_w: 1.0 })
-            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c2_v1", "25 JUN 2026", 520.0, 225.0, 11.5, ui.FACE_MONO, bloodshot.with_alpha(BODY, tb), 100.0)
-            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c2_v2", "=  a date", 644.0, 227.0, 10.5, ui.FACE_BOLD, bloodshot.with_alpha(TEAL, tb), 180.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c2_v1", "25 JUN 2026", 520.0, 225.0, 11.5, bloodshot.dc_kit.FACE_MONO, bloodshot.with_alpha(BODY, tb), 100.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c2_v2", "=  a date", 644.0, 227.0, 10.5, bloodshot.dc_kit.FACE_BOLD, bloodshot.with_alpha(TEAL, tb), 180.0)
 
             // --- Card 3: SIGNAL ---
             let u3 = ease(t, T3, 560)
             bloodshot.dc_kit.draw_card(mut v, "c3", 40.0, 290.0, 430.0, 156.0, u3, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c3_term", "03   SIGNAL",
-                58.0, 302.0, 16.0, ui.FACE_BOLD, AMBER, t, T3 + 80, 480, 10.0, 394.0)
+                58.0, 302.0, 16.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T3 + 80, 480, 10.0, 394.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c3_desc", "The physical form that actually travels.",
-                58.0, 330.0, 12.5, ui.FACE_REGULAR, BODY, t, T3 + 200, 480, 10.0, 394.0)
+                58.0, 330.0, 12.5, bloodshot.dc_kit.FACE_REG, BODY, t, T3 + 200, 480, 10.0, 394.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c3_ex", "Voltage on wire  ·  light in fibre  ·  radio in air",
-                58.0, 352.0, 10.5, ui.FACE_REGULAR, MUTED, t, T3 + 320, 480, 8.0, 394.0)
+                58.0, 352.0, 10.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T3 + 320, 480, 8.0, 394.0)
 
             // --- Card 4: COMMUNICATION ---
             let u4 = ease(t, T4, 560)
             bloodshot.dc_kit.draw_card(mut v, "c4", 490.0, 290.0, 430.0, 156.0, u4, VIOLET)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c4_term", "04   COMMUNICATION",
-                508.0, 302.0, 16.0, ui.FACE_BOLD, VIOLET, t, T4 + 80, 480, 10.0, 394.0)
+                508.0, 302.0, 16.0, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T4 + 80, 480, 10.0, 394.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c4_desc", "Exchanging information with agreed rules.",
-                508.0, 330.0, 12.5, ui.FACE_REGULAR, BODY, t, T4 + 200, 480, 10.0, 394.0)
+                508.0, 330.0, 12.5, bloodshot.dc_kit.FACE_REG, BODY, t, T4 + 200, 480, 10.0, 394.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "c4_ex", "Needs hardware AND software (a protocol).",
-                508.0, 352.0, 10.5, ui.FACE_REGULAR, MUTED, t, T4 + 320, 480, 8.0, 394.0)
+                508.0, 352.0, 10.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T4 + 320, 480, 8.0, 394.0)
             let tc = fade(t, T4 + 450, 420)
 
             let cn = fade(t, T3 + 450, 420)
@@ -166,8 +166,8 @@ impl bloodshot.Painter for VocabRig {
                 bloodshot.PanelSpec { radius: 8.0, fill: bloodshot.with_alpha(PANEL_SOFT, tc), border: bloodshot.with_alpha(VIOLET, 0.45 * tc), border_w: 1.0 })
             let _ = bloodshot.draw_panel_spec(mut v, "c4_d2", ui.Rect.new(814.0, 386.0, 78.0, 34.0),
                 bloodshot.PanelSpec { radius: 8.0, fill: bloodshot.with_alpha(PANEL_SOFT, tc), border: bloodshot.with_alpha(VIOLET, 0.45 * tc), border_w: 1.0 })
-            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c4_l1", "PHONE", 524.0, 395.0, 10.5, ui.FACE_BOLD, bloodshot.with_alpha(BODY, tc), 60.0)
-            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c4_l2", "LAPTOP", 830.0, 395.0, 10.5, ui.FACE_BOLD, bloodshot.with_alpha(BODY, tc), 60.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c4_l1", "PHONE", 524.0, 395.0, 10.5, bloodshot.dc_kit.FACE_BOLD, bloodshot.with_alpha(BODY, tc), 60.0)
+            bloodshot.dc_kit.draw_text_wide(mut v, mut stage, "c4_l2", "LAPTOP", 830.0, 395.0, 10.5, bloodshot.dc_kit.FACE_BOLD, bloodshot.with_alpha(BODY, tc), 60.0)
 
             // --- Warning banner ---
             let uw = ease(t, TW, 560)
@@ -183,10 +183,10 @@ impl bloodshot.Painter for VocabRig {
                     })
             }
             bloodshot.dc_kit.rise_text(mut v, mut stage, "warn_lbl", "WATCH OUT",
-                58.0, 468.0, 11.0, ui.FACE_BOLD, RED, t, TW + 80, 480, 8.0, 90.0)
+                58.0, 468.0, 11.0, bloodshot.dc_kit.FACE_BOLD, RED, t, TW + 80, 480, 8.0, 90.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "warn_txt",
                 "The signal travels — data is only what the signal represents.",
-                148.0, 467.0, 12.5, ui.FACE_MEDIUM, INK, t, TW + 140, 480, 8.0, 740.0)
+                148.0, 467.0, 12.5, bloodshot.dc_kit.FACE_MED, INK, t, TW + 140, 480, 8.0, 740.0)
         }
     }
 }
@@ -222,6 +222,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<VocabRig>
         spec
         rig: VocabRig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -238,8 +239,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l1/s2_sfx.wav"
-                let voice = "/tmp/opencode/tts/l1/s2_vocab_norm.wav"
+                let sfx = "/tmp/opencode/tts/l1_v2/s2_sfx.wav"
+                let voice = "/tmp/opencode/tts/l1_v2/s2_vocab_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -252,8 +253,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l1/s2_sfx.wav"
-            let voice = "/tmp/opencode/tts/l1/s2_vocab_norm.wav"
+            let sfx = "/tmp/opencode/tts/l1_v2/s2_sfx.wav"
+            let voice = "/tmp/opencode/tts/l1_v2/s2_vocab_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L1 S2: ${e.detail}"); 1u8 }

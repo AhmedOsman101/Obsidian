@@ -10,18 +10,18 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 72100
+priv const DUR_MS: u64 = 90100
 priv const VOICE_START_MS: u64 = 350
-priv const T1: u64 = 450
-priv const T2: u64 = 17250
-priv const T3: u64 = 23950
-priv const T4: u64 = 40450
-priv const T5: u64 = 48550
-priv const T6: u64 = 60200
-priv const TSK1: u64 = 2600
-priv const TSK2: u64 = 19000
-priv const TSK3: u64 = 30500
-priv const TSK4: u64 = 42000
+priv const T1: u64 = 350
+priv const T2: u64 = 16358
+priv const T3: u64 = 23922
+priv const T4: u64 = 49265
+priv const T5: u64 = 60029
+priv const T6: u64 = 74526
+priv const TSK1: u64 = 74526
+priv const TSK2: u64 = 74526
+priv const TSK3: u64 = 74526
+priv const TSK4: u64 = 74526
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -108,68 +108,68 @@ impl bloodshot.Painter for MultiRig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 6 / 13",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 4", "SECTION 6 / 13",
                 "AMI, Pseudoternary, 2B1Q, MLT-3, Block Codes", 6u64, 13u64)
 
             // AMI card
             let u1 = ease(t, T1, 560)
             bloodshot.dc_kit.draw_card(mut v, "ami_card", 40.0, 112.0, 430.0, 150.0, u1, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ami_t", "AMI — ALTERNATE MARK INVERSION",
-                58.0, 120.0, 11.0, ui.FACE_BOLD, CYAN, t, T1 + 80, 420, 5.0, 400.0)
+                58.0, 120.0, 11.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T1 + 80, 420, 5.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ami_1", "0 -> 0 V   ·   each 1 -> a pulse opposite to the last 1",
-                58.0, 146.0, 10.0, ui.FACE_REGULAR, BODY, t, T1 + 200, 420, 3.0, 400.0)
+                58.0, 146.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, T1 + 200, 420, 3.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ami_2", "alternating polarity keeps DC near zero",
-                58.0, 166.0, 9.5, ui.FACE_REGULAR, MUTED, t, T1 + 900, 420, 3.0, 400.0)
+                58.0, 166.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T1 + 900, 420, 3.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ami_3", "weakness: a long run of zeros has no pulses, no timing",
-                58.0, 184.0, 9.5, ui.FACE_BOLD, RED, t, T1 + 2600, 420, 3.0, 400.0)
+                58.0, 184.0, 9.5, bloodshot.dc_kit.FACE_BOLD, RED, t, T1 + 2600, 420, 3.0, 400.0)
 
             // Pseudoternary card
             let u2 = ease(t, T2, 560)
             bloodshot.dc_kit.draw_card(mut v, "pt_card", 490.0, 112.0, 430.0, 150.0, u2, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "pt_t", "PSEUDOTERNARY — ALTERNATE THE ZEROS",
-                508.0, 120.0, 11.0, ui.FACE_BOLD, AMBER, t, T2 + 80, 420, 5.0, 400.0)
+                508.0, 120.0, 11.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T2 + 80, 420, 5.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "pt_1", "mirror of AMI: 1 -> 0 V, zero pulses alternate",
-                508.0, 146.0, 10.0, ui.FACE_REGULAR, BODY, t, T2 + 200, 420, 3.0, 400.0)
+                508.0, 146.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, T2 + 200, 420, 3.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "pt_2", "starting condition: previous zero pulse was -V",
-                508.0, 166.0, 9.5, ui.FACE_REGULAR, MUTED, t, T2 + 900, 420, 3.0, 400.0)
+                508.0, 166.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T2 + 900, 420, 3.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "pt_3", "same idea — the other data value carries the pulse",
-                508.0, 184.0, 9.5, ui.FACE_BOLD, AMBER, t, T2 + 2600, 420, 3.0, 400.0)
+                508.0, 184.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T2 + 2600, 420, 3.0, 400.0)
 
             // 2B1Q card
             let u3 = ease(t, T3, 560)
             bloodshot.dc_kit.draw_card(mut v, "bq_card", 40.0, 272.0, 430.0, 150.0, u3, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bq_t", "2B1Q — TWO BITS CHOOSE ONE OF FOUR LEVELS",
-                58.0, 280.0, 11.0, ui.FACE_BOLD, TEAL, t, T3 + 80, 420, 5.0, 400.0)
+                58.0, 280.0, 11.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T3 + 80, 420, 5.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bq_1", "00 = -3 V   01 = -V   11 = +V   10 = +3 V",
-                58.0, 306.0, 10.0, ui.FACE_BOLD, TEAL, t, T3 + 200, 420, 3.0, 400.0)
+                58.0, 306.0, 10.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T3 + 200, 420, 3.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bq_2", "00111001 -> 00 | 11 | 10 | 01 -> -3, +1, +3, -1 V",
-                58.0, 328.0, 9.5, ui.FACE_REGULAR, BODY, t, T3 + 1100, 420, 3.0, 400.0)
+                58.0, 328.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T3 + 1100, 420, 3.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bq_3", "4 symbols for 8 bits: 8 kbit/s -> 4 kbaud",
-                58.0, 348.0, 9.5, ui.FACE_BOLD, AMBER, t, T3 + 5200, 420, 3.0, 400.0)
+                58.0, 348.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T3 + 5200, 420, 3.0, 400.0)
 
             // MLT-3 card
             let u4 = ease(t, T4, 560)
             bloodshot.dc_kit.draw_card(mut v, "mlt_card", 490.0, 272.0, 430.0, 150.0, u4, VIOLET)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "mlt_t", "MLT-3 — ADVANCE ON ONES",
-                508.0, 280.0, 11.0, ui.FACE_BOLD, VIOLET, t, T4 + 80, 420, 5.0, 400.0)
+                508.0, 280.0, 11.0, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T4 + 80, 420, 5.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "mlt_1", "cycle 0 -> +V -> 0 -> -V -> 0   ·   1 advances, 0 holds",
-                508.0, 306.0, 10.0, ui.FACE_REGULAR, BODY, t, T4 + 200, 420, 3.0, 400.0)
+                508.0, 306.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, T4 + 200, 420, 3.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "mlt_2", "11011001 -> +V, 0, 0, -V, 0, 0, 0, +V",
-                508.0, 328.0, 9.5, ui.FACE_REGULAR, MUTED, t, T4 + 900, 420, 3.0, 400.0)
+                508.0, 328.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T4 + 900, 420, 3.0, 400.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "mlt_3", "100BASE-TX: 4B/5B gives 125 Mbit/s -> 125 / 4 = 31.25 MHz",
-                508.0, 348.0, 9.0, ui.FACE_BOLD, VIOLET, t, T5, 420, 3.0, 400.0)
+                508.0, 348.0, 9.0, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T5, 420, 3.0, 400.0)
 
             // Other codes card
             let u6 = ease(t, T6, 560)
             bloodshot.dc_kit.draw_card(mut v, "oth_card", 40.0, 434.0, 880.0, 62.0, u6, RED)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "oth_t", "OTHER CODES TO RECOGNISE   ·   B8ZS (T1) AND HDB3 (E1) REPLACE ZERO RUNS WITH BIPOLAR VIOLATIONS",
-                58.0, 442.0, 9.5, ui.FACE_BOLD, RED, t, T6 + 100, 440, 3.0, 840.0)
+                58.0, 442.0, 9.5, bloodshot.dc_kit.FACE_BOLD, RED, t, T6 + 100, 440, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "oth_1",
                 "8B6T — 8-bit block to six ternary symbols, 100BASE-T4   ·   4D-PAM5 — five levels across four pairs, 1000BASE-T",
-                58.0, 462.0, 9.5, ui.FACE_REGULAR, BODY, t, T6 + 400, 440, 3.0, 840.0)
+                58.0, 462.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T6 + 400, 440, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "oth_2",
                 "B8ZS targets eight zeros, HDB3 targets four — the intentional violations create edges the decoder undoes",
-                58.0, 480.0, 9.5, ui.FACE_REGULAR, MUTED, t, T6 + 2000, 440, 3.0, 840.0)
+                58.0, 480.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, T6 + 2000, 440, 3.0, 840.0)
 
             draw_waves(mut v, t)
         }
@@ -207,6 +207,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<MultiRig>
         spec
         rig: MultiRig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -223,8 +224,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l4/s6_sfx.wav"
-                let voice = "/tmp/opencode/tts/l4/s6_multilevel_norm.wav"
+                let sfx = "/tmp/opencode/tts/l4_v2/s6_sfx.wav"
+                let voice = "/tmp/opencode/tts/l4_v2/s6_multilevel_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -237,8 +238,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l4/s6_sfx.wav"
-            let voice = "/tmp/opencode/tts/l4/s6_multilevel_norm.wav"
+            let sfx = "/tmp/opencode/tts/l4_v2/s6_sfx.wav"
+            let voice = "/tmp/opencode/tts/l4_v2/s6_multilevel_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L4 S6: ${e.detail}"); 1u8 }

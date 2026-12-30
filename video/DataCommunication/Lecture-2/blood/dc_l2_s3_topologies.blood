@@ -12,12 +12,12 @@ priv const FREG: u8 = bloodshot.dc_kit.FACE_REG
 priv const FBOLD: u8 = bloodshot.dc_kit.FACE_BOLD
 
 // Exact l2_v2 sentence starts: [350, 8598, 19672, 35450, 40498]
-priv const DUR_MS: u64 = 52000
+priv const DUR_MS: u64 = 49600
 priv const VOICE_START_MS: u64 = 350
-priv const TBUS: u64 = 8598
-priv const TRING: u64 = 19672
-priv const TSTAR: u64 = 35450
-priv const TSTAR2: u64 = 40498
+priv const TBUS: u64 = 7914
+priv const TRING: u64 = 19567
+priv const TSTAR: u64 = 34509
+priv const TSTAR2: u64 = 39406
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)

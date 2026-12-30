@@ -10,14 +10,14 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 69600
+priv const DUR_MS: u64 = 85700
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const T1: u64 = 3450
-priv const T2: u64 = 12300
-priv const T3: u64 = 23550
-priv const T4: u64 = 32900
-priv const T5: u64 = 50250
+priv const T0: u64 = 350
+priv const T1: u64 = 4802
+priv const T2: u64 = 16721
+priv const T3: u64 = 32196
+priv const T4: u64 = 44739
+priv const T5: u64 = 63770
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -55,7 +55,7 @@ impl bloodshot.Painter for L6S2Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 2 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 6", "SECTION 2 / 10",
                 "FEC Model and Detection vs. Correction", 2u64, 10u64)
 
             // Pipeline boxes
@@ -68,32 +68,32 @@ impl bloodshot.Painter for L6S2Rig {
                 let u = ease(t, T0 + i * 240, 520)
                 bloodshot.dc_kit.draw_card(mut v, "p_$i", bx[i], 112.0, bw[i], 68.0, u, bc[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "p1_$i", bl1[i],
-                    bx[i] + 12.0, 124.0, 10.0, ui.FACE_BOLD, bc[i], t, T1 + i * 160, 400, 3.0, bw[i] - 20.0)
+                    bx[i] + 12.0, 124.0, 10.0, bloodshot.dc_kit.FACE_BOLD, bc[i], t, T1 + i * 160, 400, 3.0, bw[i] - 20.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "p2_$i", bl2[i],
-                    bx[i] + 12.0, 148.0, 9.5, ui.FACE_REGULAR, BODY, t, T1 + 120 + i * 160, 400, 3.0, bw[i] - 20.0)
+                    bx[i] + 12.0, 148.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T1 + 120 + i * 160, 400, 3.0, bw[i] - 20.0)
             }
 
             // Terms card
             let u2 = ease(t, T2, 560)
             bloodshot.dc_kit.draw_card(mut v, "tm", 40.0, 190.0, 430.0, 138.0, u2, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tmt", "KEY TERMS — AN (n, k) CODE",
-                58.0, 198.0, 10.5, ui.FACE_BOLD, TEAL, t, T2 + 80, 420, 4.0, 394.0)
+                58.0, 198.0, 10.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T2 + 80, 420, 4.0, 394.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tm1", "k: original data bits",
-                58.0, 222.0, 9.5, ui.FACE_REGULAR, BODY, t, T2 + 200, 400, 3.0, 394.0)
+                58.0, 222.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T2 + 200, 400, 3.0, 394.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tm2", "n - k: redundant bits added",
-                58.0, 240.0, 9.5, ui.FACE_REGULAR, BODY, t, T2 + 700, 400, 3.0, 394.0)
+                58.0, 240.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T2 + 700, 400, 3.0, 394.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tm3", "n: codeword length (data + redundancy)",
-                58.0, 258.0, 9.5, ui.FACE_REGULAR, BODY, t, T2 + 1200, 400, 3.0, 394.0)
+                58.0, 258.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T2 + 1200, 400, 3.0, 394.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tm4", "R = k / n: code rate (lower R = more power)",
-                58.0, 276.0, 9.5, ui.FACE_BOLD, AMBER, t, T2 + 1800, 400, 3.0, 394.0)
+                58.0, 276.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T2 + 1800, 400, 3.0, 394.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tm5", "Ex: (7,4) -> n=7, k=4, 3 check, R=4/7 ≈ 0.57",
-                58.0, 298.0, 9.5, ui.FACE_BOLD, CYAN, t, T3, 400, 3.0, 394.0)
+                58.0, 298.0, 9.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T3, 400, 3.0, 394.0)
 
             // Four decoder outcomes
             let u3 = ease(t, T4, 560)
             bloodshot.dc_kit.draw_card(mut v, "oc", 490.0, 190.0, 430.0, 138.0, u3, VIOLET)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "oct", "FOUR DECODER OUTCOMES",
-                508.0, 198.0, 10.5, ui.FACE_BOLD, VIOLET, t, T4 + 80, 420, 4.0, 394.0)
+                508.0, 198.0, 10.5, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, T4 + 80, 420, 4.0, 394.0)
             let on: [str; 4] = ["1. No errors -> original k bits output",
                                 "2. Detectable, correctable -> repaired",
                                 "3. Detectable, uncorrectable -> report error",
@@ -101,24 +101,24 @@ impl bloodshot.Painter for L6S2Rig {
             let oc: [ui.Color; 4] = [TEAL, CYAN, AMBER, RED]
             for i in 0..4 {
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "oc_$i", on[i],
-                    508.0, 224.0 + i.to_f32() * 24.0, 9.5, ui.FACE_BOLD, oc[i], t, T4 + 260 + i * 1600, 400, 3.0, 396.0)
+                    508.0, 224.0 + i.to_f32() * 24.0, 9.5, bloodshot.dc_kit.FACE_BOLD, oc[i], t, T4 + 260 + i * 1600, 400, 3.0, 396.0)
             }
 
             // Detection vs correction table
             let u4 = ease(t, T5, 560)
             bloodshot.dc_kit.draw_card(mut v, "cmp", 40.0, 338.0, 880.0, 154.0, u4, CYAN)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "cmh0", "ASPECT", 58.0, 348.0, 9.5, ui.FACE_BOLD, MUTED, t, T5 + 60, 400, 3.0, 180.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "cmh1", "ERROR DETECTION (ARQ)", 240.0, 348.0, 9.5, ui.FACE_BOLD, CYAN, t, T5 + 60, 400, 3.0, 300.0)
-            bloodshot.dc_kit.rise_text(mut v, mut stage, "cmh2", "ERROR CORRECTION (FEC)", 560.0, 348.0, 9.5, ui.FACE_BOLD, AMBER, t, T5 + 60, 400, 3.0, 340.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cmh0", "ASPECT", 58.0, 348.0, 9.5, bloodshot.dc_kit.FACE_BOLD, MUTED, t, T5 + 60, 400, 3.0, 180.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cmh1", "ERROR DETECTION (ARQ)", 240.0, 348.0, 9.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T5 + 60, 400, 3.0, 300.0)
+            bloodshot.dc_kit.rise_text(mut v, mut stage, "cmh2", "ERROR CORRECTION (FEC)", 560.0, 348.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T5 + 60, 400, 3.0, 340.0)
 
             let rh: [str; 4] = ["Receiver action", "Return channel?", "Redundancy", "Typical use"]
             let rd: [str; 4] = ["notices the frame is wrong", "Yes — sender resends (ARQ)", "less (just detect)", "cheap, wired links"]
             let rf: [str; 4] = ["notices AND fixes the error", "No — works one-way", "more (locate + fix)", "deep space, real-time, high BER"]
             for i in 0..4 {
                 let y = 376.0 + i.to_f32() * 27.0
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "crh_$i", rh[i], 58.0, y, 9.5, ui.FACE_BOLD, BODY, t, T5 + 260 + i * 700, 380, 2.0, 175.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "crd_$i", rd[i], 240.0, y, 9.5, ui.FACE_REGULAR, BODY, t, T5 + 320 + i * 700, 380, 2.0, 305.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "crf_$i", rf[i], 560.0, y, 9.5, ui.FACE_BOLD, TEAL, t, T5 + 380 + i * 700, 380, 2.0, 345.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "crh_$i", rh[i], 58.0, y, 9.5, bloodshot.dc_kit.FACE_BOLD, BODY, t, T5 + 260 + i * 700, 380, 2.0, 175.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "crd_$i", rd[i], 240.0, y, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T5 + 320 + i * 700, 380, 2.0, 305.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "crf_$i", rf[i], 560.0, y, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T5 + 380 + i * 700, 380, 2.0, 345.0)
             }
 
             draw_arrows(mut v, t)
@@ -153,6 +153,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L6S2Rig> 
         spec
         rig: L6S2Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -169,8 +170,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l6/s2_sfx.wav"
-                let voice = "/tmp/opencode/tts/l6/s2_fec_model_norm.wav"
+                let sfx = "/tmp/opencode/tts/l6_v2/s2_sfx.wav"
+                let voice = "/tmp/opencode/tts/l6_v2/s2_fec_model_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -183,8 +184,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l6/s2_sfx.wav"
-            let voice = "/tmp/opencode/tts/l6/s2_fec_model_norm.wav"
+            let sfx = "/tmp/opencode/tts/l6_v2/s2_sfx.wav"
+            let voice = "/tmp/opencode/tts/l6_v2/s2_fec_model_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L6 S2: ${e.detail}"); 1u8 }

@@ -11,18 +11,18 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 51600
+priv const DUR_MS: u64 = 65300
 priv const VOICE_START_MS: u64 = 350
-priv const TBAN: u64 = 450
-priv const TSPI: u64 = 600
-priv const T232: u64 = 7450
-priv const T485: u64 = 11250
-priv const TNOT: u64 = 15950
-priv const TSC: u64 = 22050
-priv const TCH: u64 = 28550
-priv const TFAIL: u64 = 29500
-priv const TTRADE: u64 = 40300
-priv const TNEXT: u64 = 47450
+priv const TBAN: u64 = 350
+priv const TSPI: u64 = 9870
+priv const T232: u64 = 15656
+priv const T485: u64 = 22598
+priv const TNOT: u64 = 31140
+priv const TSC: u64 = 38349
+priv const TCH: u64 = 41113
+priv const TFAIL: u64 = 52678
+priv const TTRADE: u64 = 60509
+priv const TNEXT: u64 = 60509
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -62,14 +62,14 @@ impl bloodshot.Painter for CompareRig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 10 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 10 / 10",
                 "Choosing an Interface", 10u64, 10u64)
 
             // Banner
             let ub = ease(t, TBAN, 560)
             bloodshot.dc_kit.draw_card(mut v, "ban_card", 40.0, 112.0, 880.0, 46.0, ub, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ban_t", "MATCH THE INTERFACE TO THE PROBLEM",
-                58.0, 126.0, 11.0, ui.FACE_BOLD, CYAN, t, TBAN + 80, 440, 4.0, 520.0)
+                58.0, 126.0, 11.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TBAN + 80, 440, 4.0, 520.0)
 
             // Three interface cards
             let tt: [u64; 3] = [TSPI, T232, T485]
@@ -83,13 +83,13 @@ impl bloodshot.Painter for CompareRig {
                 let u = ease(t, tt[i], 560)
                 bloodshot.dc_kit.draw_card(mut v, "ch_$i", x, 164.0, 286.0, 88.0, u, cols[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "chn_$i", names[i],
-                    x + 14.0, 172.0, 12.0, ui.FACE_BOLD, cols[i], t, tt[i] + 80, 420, 5.0, 220.0)
+                    x + 14.0, 172.0, 12.0, bloodshot.dc_kit.FACE_BOLD, cols[i], t, tt[i] + 80, 420, 5.0, 220.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "ch1_$i", s1[i],
-                    x + 14.0, 198.0, 9.5, ui.FACE_REGULAR, BODY, t, tt[i] + 180, 420, 3.0, 260.0)
+                    x + 14.0, 198.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, tt[i] + 180, 420, 3.0, 260.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "ch2_$i", s2[i],
-                    x + 14.0, 218.0, 9.5, ui.FACE_REGULAR, BODY, t, tt[i] + 340, 420, 3.0, 260.0)
+                    x + 14.0, 218.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, tt[i] + 340, 420, 3.0, 260.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "ch3_$i", s3[i],
-                    x + 14.0, 238.0, 9.0, ui.FACE_REGULAR, MUTED, t, tt[i] + 520, 420, 3.0, 262.0)
+                    x + 14.0, 238.0, 9.0, bloodshot.dc_kit.FACE_REG, MUTED, t, tt[i] + 520, 420, 3.0, 262.0)
             }
 
             // Not-better strip
@@ -97,36 +97,36 @@ impl bloodshot.Painter for CompareRig {
             bloodshot.dc_kit.draw_card(mut v, "not_card", 40.0, 258.0, 880.0, 40.0, un, VIOLET)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "not_1",
                 "RS-485 is NOT simply a better RS-232 — it solves a different problem and needs a protocol on top",
-                58.0, 270.0, 10.0, ui.FACE_BOLD, VIOLET, t, TNOT + 100, 440, 4.0, 840.0)
+                58.0, 270.0, 10.0, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, TNOT + 100, 440, 4.0, 840.0)
 
             // Scenario card
             let us = ease(t, TSC, 560)
             bloodshot.dc_kit.draw_card(mut v, "sc_card", 40.0, 304.0, 880.0, 96.0, us, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sc_t",
                 "SCENARIO — 12 TEMPERATURE SENSORS · 400 m FACTORY FLOOR · NEAR LARGE MOTORS",
-                58.0, 312.0, 10.0, ui.FACE_BOLD, AMBER, t, TSC + 80, 440, 4.0, 840.0)
+                58.0, 312.0, 10.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TSC + 80, 440, 4.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sc_f1",
                 "RS-232 is point-to-point — it would need 12 cables and 12 ports",
-                58.0, 340.0, 9.5, ui.FACE_REGULAR, BODY, t, TFAIL, 420, 3.0, 580.0)
+                58.0, 340.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TFAIL, 420, 3.0, 580.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sc_f2",
                 "its 15 m limit cannot cover 400 m · single-ended signalling fails near motors",
-                58.0, 360.0, 9.5, ui.FACE_REGULAR, BODY, t, TFAIL + 1400, 420, 3.0, 580.0)
+                58.0, 360.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TFAIL + 1400, 420, 3.0, 580.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sc_ch", "CHOOSE RS-485",
-                672.0, 362.0, 17.0, ui.FACE_BOLD, TEAL, t, TCH, 460, 7.0, 240.0)
+                672.0, 362.0, 17.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TCH, 460, 7.0, 240.0)
 
             // Trade-off strip
             let ut = ease(t, TTRADE, 560)
             bloodshot.dc_kit.draw_card(mut v, "tr_card", 40.0, 406.0, 880.0, 44.0, ut, RED)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tr_1",
                 "TRADE-OFF: poll the sensors one at a time over the shared bus — needs addresses and a polling schedule",
-                58.0, 420.0, 10.0, ui.FACE_BOLD, BODY, t, TTRADE + 100, 440, 4.0, 840.0)
+                58.0, 420.0, 10.0, bloodshot.dc_kit.FACE_BOLD, BODY, t, TTRADE + 100, 440, 4.0, 840.0)
 
             // Next lecture strip
             let ux = ease(t, TNEXT, 560)
             bloodshot.dc_kit.draw_card(mut v, "nx_card", 40.0, 456.0, 880.0, 40.0, ux, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "nx_1",
                 "NEXT LECTURE · going deeper into serial interfaces",
-                58.0, 468.0, 10.0, ui.FACE_REGULAR, BODY, t, TNEXT + 100, 440, 3.0, 840.0)
+                58.0, 468.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TNEXT + 100, 440, 3.0, 840.0)
 
             draw_bus(mut v, t)
         }
@@ -168,6 +168,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<CompareRi
         spec
         rig: CompareRig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -184,8 +185,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l3/s10_sfx.wav"
-                let voice = "/tmp/opencode/tts/l3/s10_compare_norm.wav"
+                let sfx = "/tmp/opencode/tts/l3_v2/s10_sfx.wav"
+                let voice = "/tmp/opencode/tts/l3_v2/s10_compare_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -198,8 +199,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l3/s10_sfx.wav"
-            let voice = "/tmp/opencode/tts/l3/s10_compare_norm.wav"
+            let sfx = "/tmp/opencode/tts/l3_v2/s10_sfx.wav"
+            let voice = "/tmp/opencode/tts/l3_v2/s10_compare_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L3 S10: ${e.detail}"); 1u8 }

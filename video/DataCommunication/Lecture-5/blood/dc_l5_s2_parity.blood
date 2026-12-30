@@ -10,14 +10,14 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 36600
+priv const DUR_MS: u64 = 46500
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const TCHK: u64 = 5350
-priv const TPAR: u64 = 14100
-priv const TSYNC: u64 = 20150
-priv const TFAIL: u64 = 25250
-priv const TWEAK: u64 = 29400
+priv const T0: u64 = 350
+priv const TCHK: u64 = 2669
+priv const TPAR: u64 = 8011
+priv const TSYNC: u64 = 14953
+priv const TFAIL: u64 = 18695
+priv const TWEAK: u64 = 26438
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -34,60 +34,60 @@ impl bloodshot.Painter for ParityRig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 5", "SECTION 2 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 5", "SECTION 2 / 10",
                 "Error Detection & Parity Check", 2u64, 10u64)
 
             // Detection loop strip
             let u0 = ease(t, T0, 560)
             bloodshot.dc_kit.draw_card(mut v, "loop", 40.0, 112.0, 880.0, 74.0, u0, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "lt", "ERROR DETECTION — CHECK EVERY FRAME",
-                58.0, 120.0, 11.0, ui.FACE_BOLD, CYAN, t, T0 + 80, 420, 4.0, 600.0)
+                58.0, 120.0, 11.0, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T0 + 80, 420, 4.0, 600.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "l1",
                 "TX: frame + check bits (error-detecting code)   ->   RX: recompute & compare",
-                58.0, 144.0, 10.0, ui.FACE_REGULAR, BODY, t, TCHK, 440, 3.0, 840.0)
+                58.0, 144.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TCHK, 440, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "l2",
                 "always some chance of an undetected error",
-                58.0, 164.0, 9.5, ui.FACE_BOLD, AMBER, t, TCHK + 2600, 420, 3.0, 600.0)
+                58.0, 164.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TCHK + 2600, 420, 3.0, 600.0)
 
             // Even vs Odd parity cards
             let up = ease(t, TPAR, 560)
             bloodshot.dc_kit.draw_card(mut v, "ev", 40.0, 198.0, 430.0, 130.0, up, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "evt", "EVEN PARITY",
-                58.0, 208.0, 12.0, ui.FACE_BOLD, TEAL, t, TPAR + 80, 420, 5.0, 360.0)
+                58.0, 208.0, 12.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TPAR + 80, 420, 5.0, 360.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ev1", "1 parity bit makes total count of 1s EVEN",
-                58.0, 238.0, 10.0, ui.FACE_REGULAR, BODY, t, TPAR + 240, 420, 3.0, 392.0)
+                58.0, 238.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TPAR + 240, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ev2", "used in SYNCHRONOUS transmission",
-                58.0, 266.0, 10.5, ui.FACE_BOLD, CYAN, t, TSYNC, 420, 4.0, 392.0)
+                58.0, 266.0, 10.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TSYNC, 420, 4.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ev3", "1011001  (3 ones)  ->  append 1  ->  4 ones",
-                58.0, 294.0, 9.5, ui.FACE_REGULAR, MUTED, t, TSYNC + 500, 420, 3.0, 392.0)
+                58.0, 294.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, TSYNC + 500, 420, 3.0, 392.0)
 
             bloodshot.dc_kit.draw_card(mut v, "od", 490.0, 198.0, 430.0, 130.0, up, VIOLET)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "odt", "ODD PARITY",
-                508.0, 208.0, 12.0, ui.FACE_BOLD, VIOLET, t, TPAR + 200, 420, 5.0, 360.0)
+                508.0, 208.0, 12.0, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, TPAR + 200, 420, 5.0, 360.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "od1", "1 parity bit makes total count of 1s ODD",
-                508.0, 238.0, 10.0, ui.FACE_REGULAR, BODY, t, TPAR + 360, 420, 3.0, 392.0)
+                508.0, 238.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TPAR + 360, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "od2", "used in ASYNCHRONOUS transmission",
-                508.0, 266.0, 10.5, ui.FACE_BOLD, AMBER, t, TSYNC + 1200, 420, 4.0, 392.0)
+                508.0, 266.0, 10.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TSYNC + 1200, 420, 4.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "od3", "1011001  (3 ones)  ->  append 0  ->  3 ones",
-                508.0, 294.0, 9.5, ui.FACE_REGULAR, MUTED, t, TSYNC + 1800, 420, 3.0, 392.0)
+                508.0, 294.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, TSYNC + 1800, 420, 3.0, 392.0)
 
             // Failure card
             let uf = ease(t, TFAIL, 560)
             bloodshot.dc_kit.draw_card(mut v, "fl", 40.0, 340.0, 880.0, 72.0, uf, RED)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "flt", "ANY EVEN NUMBER OF FLIPS GOES UNDETECTED",
-                58.0, 350.0, 11.5, ui.FACE_BOLD, RED, t, TFAIL + 80, 420, 4.0, 700.0)
+                58.0, 350.0, 11.5, bloodshot.dc_kit.FACE_BOLD, RED, t, TFAIL + 80, 420, 4.0, 700.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "fl1",
                 "2 bit errors cancel out — parity still looks valid at the receiver",
-                58.0, 378.0, 10.0, ui.FACE_REGULAR, BODY, t, TFAIL + 400, 420, 3.0, 820.0)
+                58.0, 378.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TFAIL + 400, 420, 3.0, 820.0)
 
             // Weakness card
             let uw = ease(t, TWEAK, 560)
             bloodshot.dc_kit.draw_card(mut v, "wk", 40.0, 422.0, 880.0, 70.0, uw, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "wkt", "WEAKNESS",
-                58.0, 432.0, 10.5, ui.FACE_BOLD, AMBER, t, TWEAK + 80, 420, 3.0, 220.0)
+                58.0, 432.0, 10.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TWEAK + 80, 420, 3.0, 220.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "wk1",
                 "noise impulses often destroy more than one bit — especially at high data rates",
-                58.0, 456.0, 10.0, ui.FACE_REGULAR, BODY, t, TWEAK + 300, 420, 3.0, 820.0)
+                58.0, 456.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TWEAK + 300, 420, 3.0, 820.0)
         }
     }
 }
@@ -123,6 +123,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<ParityRig
         spec
         rig: ParityRig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -139,8 +140,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l5/s2_sfx.wav"
-                let voice = "/tmp/opencode/tts/l5/s2_parity_norm.wav"
+                let sfx = "/tmp/opencode/tts/l5_v2/s2_sfx.wav"
+                let voice = "/tmp/opencode/tts/l5_v2/s2_parity_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -153,8 +154,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l5/s2_sfx.wav"
-            let voice = "/tmp/opencode/tts/l5/s2_parity_norm.wav"
+            let sfx = "/tmp/opencode/tts/l5_v2/s2_sfx.wav"
+            let voice = "/tmp/opencode/tts/l5_v2/s2_parity_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L5 S2: ${e.detail}"); 1u8 }

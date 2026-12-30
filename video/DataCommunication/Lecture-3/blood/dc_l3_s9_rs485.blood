@@ -11,16 +11,16 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 55200
+priv const DUR_MS: u64 = 67900
 priv const VOICE_START_MS: u64 = 350
-priv const TBAN: u64 = 450
-priv const TDIF: u64 = 12600
-priv const TCM: u64 = 20600
-priv const TBUS: u64 = 26600
-priv const TTERM: u64 = 32700
-priv const TONE: u64 = 37600
-priv const THALF: u64 = 43050
-priv const TCMP: u64 = 47050
+priv const TBAN: u64 = 350
+priv const TDIF: u64 = 15026
+priv const TCM: u64 = 24634
+priv const TBUS: u64 = 32020
+priv const TTERM: u64 = 38873
+priv const TONE: u64 = 45104
+priv const THALF: u64 = 52223
+priv const TCMP: u64 = 58366
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -121,63 +121,63 @@ impl bloodshot.Painter for Rs485Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 9 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 3", "SECTION 9 / 10",
                 "RS-485 — Balanced Differential Multidrop", 9u64, 10u64)
 
             // Banner
             let ub = ease(t, TBAN, 560)
             bloodshot.dc_kit.draw_card(mut v, "ban_card", 40.0, 112.0, 880.0, 56.0, ub, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ban_t", "RS-485 — BALANCED, DIFFERENTIAL, MULTIDROP",
-                58.0, 120.0, 11.0, ui.FACE_BOLD, TEAL, t, TBAN + 80, 440, 5.0, 520.0)
+                58.0, 120.0, 11.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TBAN + 80, 440, 5.0, 520.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ban_1",
                 "EIA standard for data acquisition · high rates, long distances · electrically hostile places like factory floors",
-                58.0, 142.0, 9.5, ui.FACE_REGULAR, BODY, t, TBAN + 400, 460, 4.0, 840.0)
+                58.0, 142.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TBAN + 400, 460, 4.0, 840.0)
 
             // Differential card
             let ud = ease(t, TDIF, 560)
             bloodshot.dc_kit.draw_card(mut v, "dif_card", 40.0, 176.0, 430.0, 190.0, ud, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "dif_t", "DIFFERENTIAL — A PAIR, A AND B",
-                58.0, 184.0, 10.5, ui.FACE_BOLD, CYAN, t, TDIF + 80, 440, 5.0, 390.0)
+                58.0, 184.0, 10.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TDIF + 80, 440, 5.0, 390.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "dif_1", "A and B driven to opposite voltages",
-                58.0, 214.0, 10.0, ui.FACE_REGULAR, BODY, t, TDIF + 260, 420, 4.0, 398.0)
+                58.0, 214.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TDIF + 260, 420, 4.0, 398.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "dif_2", "the receiver reads only the difference",
-                58.0, 234.0, 10.0, ui.FACE_REGULAR, BODY, t, TDIF + 900, 420, 4.0, 398.0)
+                58.0, 234.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TDIF + 900, 420, 4.0, 398.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "dif_3", "motor noise hits both wires equally — common mode cancels",
-                58.0, 262.0, 9.5, ui.FACE_BOLD, TEAL, t, TCM, 420, 4.0, 398.0)
+                58.0, 262.0, 9.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TCM, 420, 4.0, 398.0)
 
             // Bus card
             let uc = ease(t, TBUS, 560)
             bloodshot.dc_kit.draw_card(mut v, "bus_card", 490.0, 176.0, 430.0, 190.0, uc, VIOLET)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bus_t", "ONE TWISTED PAIR, SHARED",
-                508.0, 184.0, 10.5, ui.FACE_BOLD, VIOLET, t, TBUS + 80, 440, 5.0, 390.0)
+                508.0, 184.0, 10.5, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, TBUS + 80, 440, 5.0, 390.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bus_1", "multidrop: every device taps the same pair",
-                508.0, 214.0, 10.0, ui.FACE_REGULAR, BODY, t, TBUS + 260, 420, 4.0, 398.0)
+                508.0, 214.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TBUS + 260, 420, 4.0, 398.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bus_2", "up to 32 drivers and 32 receivers",
-                508.0, 234.0, 10.0, ui.FACE_REGULAR, BODY, t, TBUS + 1800, 420, 4.0, 398.0)
+                508.0, 234.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TBUS + 1800, 420, 4.0, 398.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bus_3", "terminators at each end absorb the signal — no reflections",
-                508.0, 262.0, 9.5, ui.FACE_BOLD, RED, t, TTERM, 420, 4.0, 398.0)
+                508.0, 262.0, 9.5, bloodshot.dc_kit.FACE_BOLD, RED, t, TTERM, 420, 4.0, 398.0)
 
             // Direction card
             let uo = ease(t, TONE, 560)
             bloodshot.dc_kit.draw_card(mut v, "one_card", 40.0, 376.0, 430.0, 88.0, uo, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "one_t", "ONLY ONE TRANSMITTER AT A TIME",
-                58.0, 384.0, 10.5, ui.FACE_BOLD, AMBER, t, TONE + 80, 440, 4.0, 390.0)
+                58.0, 384.0, 10.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TONE + 80, 440, 4.0, 390.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "one_1", "enforced by software — normally master polling",
-                58.0, 406.0, 9.5, ui.FACE_REGULAR, BODY, t, TONE + 400, 420, 3.0, 398.0)
+                58.0, 406.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TONE + 400, 420, 3.0, 398.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "one_2", "half duplex: 2 wires (most common) · full duplex: 4 wires",
-                58.0, 428.0, 9.5, ui.FACE_BOLD, BODY, t, THALF, 420, 3.0, 400.0)
+                58.0, 428.0, 9.5, bloodshot.dc_kit.FACE_BOLD, BODY, t, THALF, 420, 3.0, 400.0)
 
             // Compare card
             let ux = ease(t, TCMP, 560)
             bloodshot.dc_kit.draw_card(mut v, "cmp_card", 490.0, 376.0, 430.0, 88.0, ux, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "cmp_t", "RS-485 vs RS-232 — REACH",
-                508.0, 384.0, 10.5, ui.FACE_BOLD, TEAL, t, TCMP + 80, 440, 4.0, 390.0)
+                508.0, 384.0, 10.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TCMP + 80, 440, 4.0, 390.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "cmp_1", "RS-485: 100 kbit/s over 1200 m · 32 devices",
-                508.0, 406.0, 9.5, ui.FACE_REGULAR, BODY, t, TCMP + 300, 420, 3.0, 398.0)
+                508.0, 406.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TCMP + 300, 420, 3.0, 398.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "cmp_2", "RS-232: 20 kbit/s over 15 m · 2 devices",
-                508.0, 424.0, 9.5, ui.FACE_REGULAR, MUTED, t, TCMP + 900, 420, 3.0, 398.0)
+                508.0, 424.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, TCMP + 900, 420, 3.0, 398.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "cmp_3", "80x the distance · 5x the rate · 16x the devices",
-                508.0, 442.0, 9.5, ui.FACE_BOLD, CYAN, t, TCMP + 1500, 420, 3.0, 398.0)
+                508.0, 442.0, 9.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TCMP + 1500, 420, 3.0, 398.0)
 
             draw_pair(mut v, t)
         }
@@ -219,6 +219,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<Rs485Rig>
         spec
         rig: Rs485Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -235,8 +236,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l3/s9_sfx.wav"
-                let voice = "/tmp/opencode/tts/l3/s9_rs485_norm.wav"
+                let sfx = "/tmp/opencode/tts/l3_v2/s9_sfx.wav"
+                let voice = "/tmp/opencode/tts/l3_v2/s9_rs485_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -249,8 +250,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l3/s9_sfx.wav"
-            let voice = "/tmp/opencode/tts/l3/s9_rs485_norm.wav"
+            let sfx = "/tmp/opencode/tts/l3_v2/s9_sfx.wav"
+            let voice = "/tmp/opencode/tts/l3_v2/s9_rs485_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L3 S9: ${e.detail}"); 1u8 }

@@ -10,15 +10,15 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 55700
+priv const DUR_MS: u64 = 66800
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const T1: u64 = 7050
-priv const T2: u64 = 13700
-priv const T3: u64 = 18500
-priv const T4: u64 = 33650
-priv const T5: u64 = 39100
-priv const T6: u64 = 49200
+priv const T0: u64 = 350
+priv const T1: u64 = 7292
+priv const T2: u64 = 15035
+priv const T3: u64 = 20733
+priv const T4: u64 = 38253
+priv const T5: u64 = 45996
+priv const T6: u64 = 58804
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -35,28 +35,28 @@ impl bloodshot.Painter for L7S4Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 4 / 9",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 4 / 9",
                 "Switching and Circuit Switching", 4u64, 9u64)
 
             // Switching intro banner
             let u0 = ease(t, T0, 560)
             bloodshot.dc_kit.draw_card(mut v, "sw", 40.0, 112.0, 880.0, 74.0, u0, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "swt", "SWITCHING — MOVING DATA ACROSS INTERCONNECTED NODES",
-                58.0, 122.0, 10.5, ui.FACE_BOLD, CYAN, t, T0 + 80, 400, 3.0, 840.0)
+                58.0, 122.0, 10.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T0 + 80, 400, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sw1", "a switching node only forwards incoming link → outgoing link (ignores content)",
-                58.0, 146.0, 9.5, ui.FACE_REGULAR, BODY, t, T1, 400, 3.0, 840.0)
+                58.0, 146.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T1, 400, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sw2", "circuit vs packet differ only in how a node moves data from one link to the next",
-                58.0, 166.0, 9.0, ui.FACE_REGULAR, MUTED, t, T2, 400, 2.0, 840.0)
+                58.0, 166.0, 9.0, bloodshot.dc_kit.FACE_REG, MUTED, t, T2, 400, 2.0, 840.0)
 
             // Circuit switching core
             let u3 = ease(t, T3, 560)
             bloodshot.dc_kit.draw_card(mut v, "cs", 40.0, 198.0, 880.0, 78.0, u3, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "cst", "CIRCUIT SWITCHING — DEDICATED PATH BEFORE DATA FLOWS",
-                58.0, 210.0, 10.5, ui.FACE_BOLD, AMBER, t, T3 + 80, 400, 3.0, 840.0)
+                58.0, 210.0, 10.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T3 + 80, 400, 3.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "cs1", "dominant technology for voice (PSTN) · digital switch gives transparent full-duplex path",
-                58.0, 234.0, 9.5, ui.FACE_REGULAR, BODY, t, T3 + 400, 400, 2.0, 840.0)
+                58.0, 234.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, T3 + 400, 400, 2.0, 840.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "cs2", "INEFFICIENT: 100% path dedication even at 0% utilization",
-                58.0, 254.0, 9.5, ui.FACE_BOLD, RED, t, T3 + 1200, 400, 2.0, 840.0)
+                58.0, 254.0, 9.5, bloodshot.dc_kit.FACE_BOLD, RED, t, T3 + 1200, 400, 2.0, 840.0)
 
             // 3 stages cards
             let st_t: [u64; 3] = [T4, T4 + 1400, T4 + 2800]
@@ -68,28 +68,28 @@ impl bloodshot.Painter for L7S4Rig {
                 let u = ease(t, st_t[i], 540)
                 bloodshot.dc_kit.draw_card(mut v, "st_$i", x, 288.0, 280.0, 74.0, u, st_c[i])
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "stn_$i", st_n[i],
-                    x + 14.0, 300.0, 10.5, ui.FACE_BOLD, st_c[i], t, st_t[i] + 80, 380, 3.0, 252.0)
+                    x + 14.0, 300.0, 10.5, bloodshot.dc_kit.FACE_BOLD, st_c[i], t, st_t[i] + 80, 380, 3.0, 252.0)
                 bloodshot.dc_kit.rise_text(mut v, mut stage, "std_$i", st_d[i],
-                    x + 14.0, 326.0, 9.5, ui.FACE_REGULAR, BODY, t, st_t[i] + 240, 380, 2.0, 252.0)
+                    x + 14.0, 326.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, st_t[i] + 240, 380, 2.0, 252.0)
             }
 
             // PSTN components card
             let u5 = ease(t, T5, 560)
             bloodshot.dc_kit.draw_card(mut v, "pstn", 40.0, 374.0, 880.0, 118.0, u5, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "pt", "PSTN COMPONENTS",
-                58.0, 384.0, 10.5, ui.FACE_BOLD, TEAL, t, T5 + 80, 400, 3.0, 400.0)
+                58.0, 384.0, 10.5, bloodshot.dc_kit.FACE_BOLD, TEAL, t, T5 + 80, 400, 3.0, 400.0)
             let pn: [str; 4] = ["SUBSCRIBERS", "LOCAL LOOP", "EXCHANGES", "TRUNKS"]
             let pd1: [str; 4] = ["phones and", "subscriber →", "switching centers", "between exchanges"]
             let pd2: [str; 4] = ["endpoints", "network wire", "(end office)", "FDM or sync TDM"]
             let pc: [ui.Color; 4] = [CYAN, AMBER, VIOLET, TEAL]
             for i in 0..4 {
                 let x = 58.0 + i.to_f32() * 214.0
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "pn_$i", pn[i], x, 412.0, 9.5, ui.FACE_BOLD, pc[i], t, T5 + 400 + i * 700, 380, 2.0, 198.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "pd1_$i", pd1[i], x, 434.0, 9.0, ui.FACE_REGULAR, BODY, t, T5 + 600 + i * 700, 380, 2.0, 198.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "pd2_$i", pd2[i], x, 452.0, 9.0, ui.FACE_REGULAR, MUTED, t, T5 + 750 + i * 700, 380, 2.0, 198.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "pn_$i", pn[i], x, 412.0, 9.5, bloodshot.dc_kit.FACE_BOLD, pc[i], t, T5 + 400 + i * 700, 380, 2.0, 198.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "pd1_$i", pd1[i], x, 434.0, 9.0, bloodshot.dc_kit.FACE_REG, BODY, t, T5 + 600 + i * 700, 380, 2.0, 198.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "pd2_$i", pd2[i], x, 452.0, 9.0, bloodshot.dc_kit.FACE_REG, MUTED, t, T5 + 750 + i * 700, 380, 2.0, 198.0)
             }
             bloodshot.dc_kit.rise_text(mut v, mut stage, "ds", "digital switch: looks like a direct full-duplex connection between any attached pair",
-                58.0, 474.0, 8.8, ui.FACE_BOLD, AMBER, t, T6, 380, 2.0, 840.0)
+                58.0, 474.0, 8.8, bloodshot.dc_kit.FACE_BOLD, AMBER, t, T6, 380, 2.0, 840.0)
         }
     }
 }
@@ -125,6 +125,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L7S4Rig> 
         spec
         rig: L7S4Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -141,8 +142,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l7/s4_sfx.wav"
-                let voice = "/tmp/opencode/tts/l7/s4_circuit_norm.wav"
+                let sfx = "/tmp/opencode/tts/l7_v2/s4_sfx.wav"
+                let voice = "/tmp/opencode/tts/l7_v2/s4_circuit_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -155,8 +156,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l7/s4_sfx.wav"
-            let voice = "/tmp/opencode/tts/l7/s4_circuit_norm.wav"
+            let sfx = "/tmp/opencode/tts/l7_v2/s4_sfx.wav"
+            let voice = "/tmp/opencode/tts/l7_v2/s4_circuit_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L7 S4: ${e.detail}"); 1u8 }

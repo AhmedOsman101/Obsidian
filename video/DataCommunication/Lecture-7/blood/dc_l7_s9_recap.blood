@@ -10,15 +10,15 @@ priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 priv const RED: ui.Color = bloodshot.dc_kit.RED
 
-priv const DUR_MS: u64 = 70800
+priv const DUR_MS: u64 = 84400
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const T1: u64 = 4650
-priv const T2: u64 = 10200
-priv const T3: u64 = 19600
-priv const T4: u64 = 28800
-priv const T5: u64 = 34600
-priv const T6: u64 = 41100
+priv const T0: u64 = 350
+priv const T1: u64 = 5780
+priv const T2: u64 = 16010
+priv const T3: u64 = 25707
+priv const T4: u64 = 36293
+priv const T5: u64 = 44213
+priv const T6: u64 = 52578
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -35,14 +35,14 @@ impl bloodshot.Painter for L7S9Rig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 9 / 9",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 7", "SECTION 9 / 9",
                 "Five Key Differences and Recall Check", 9u64, 9u64)
 
             // Five examiner differences
             let u0 = ease(t, T0, 560)
             bloodshot.dc_kit.draw_card(mut v, "df", 40.0, 112.0, 880.0, 240.0, u0, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "dft", "THE 5 DIFFERENCES EXAMINERS ASK FOR",
-                58.0, 122.0, 10.5, ui.FACE_BOLD, CYAN, t, T0 + 80, 400, 3.0, 840.0)
+                58.0, 122.0, 10.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T0 + 80, 400, 3.0, 840.0)
             let dt: [u64; 5] = [T1, T2, T3, T4, T5]
             let dn: [str; 5] = [
                 "1.  FDM vs. TDM",
@@ -61,8 +61,8 @@ impl bloodshot.Painter for L7S9Rig {
             let dc: [ui.Color; 5] = [CYAN, AMBER, VIOLET, TEAL, RED]
             for i in 0..5 {
                 let y = 154.0 + i.to_f32() * 38.0
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "dn_$i", dn[i], 58.0, y, 10.0, ui.FACE_BOLD, dc[i], t, dt[i], 380, 2.0, 250.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "dd_$i", dd[i], 300.0, y, 9.5, ui.FACE_REGULAR, BODY, t, dt[i] + 220, 380, 2.0, 600.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "dn_$i", dn[i], 58.0, y, 10.0, bloodshot.dc_kit.FACE_BOLD, dc[i], t, dt[i], 380, 2.0, 250.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "dd_$i", dd[i], 300.0, y, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, dt[i] + 220, 380, 2.0, 600.0)
             }
 
             // Recall check chips (5)
@@ -75,9 +75,9 @@ impl bloodshot.Painter for L7S9Rig {
                 let x = 40.0 + i.to_f32() * 179.0
                 let u = ease(t, rt[i], 520)
                 bloodshot.dc_kit.draw_card(mut v, "rc_$i", x, 368.0, 164.0, 122.0, u, rc[i])
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "rcn_$i", rn[i], x + 12.0, 382.0, 9.0, ui.FACE_BOLD, rc[i], t, rt[i] + 60, 360, 2.0, 140.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "rcv_$i", rv[i], x + 12.0, 416.0, 11.0, ui.FACE_BOLD, BODY, t, rt[i] + 200, 360, 3.0, 140.0)
-                bloodshot.dc_kit.rise_text(mut v, mut stage, "rcs_$i", rs[i], x + 12.0, 452.0, 8.8, ui.FACE_REGULAR, MUTED, t, rt[i] + 340, 360, 2.0, 140.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "rcn_$i", rn[i], x + 12.0, 382.0, 9.0, bloodshot.dc_kit.FACE_BOLD, rc[i], t, rt[i] + 60, 360, 2.0, 140.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "rcv_$i", rv[i], x + 12.0, 416.0, 11.0, bloodshot.dc_kit.FACE_BOLD, BODY, t, rt[i] + 200, 360, 3.0, 140.0)
+                bloodshot.dc_kit.rise_text(mut v, mut stage, "rcs_$i", rs[i], x + 12.0, 452.0, 8.8, bloodshot.dc_kit.FACE_REG, MUTED, t, rt[i] + 340, 360, 2.0, 140.0)
             }
         }
     }
@@ -116,6 +116,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<L7S9Rig> 
         spec
         rig: L7S9Rig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -132,8 +133,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l7/s9_sfx.wav"
-                let voice = "/tmp/opencode/tts/l7/s9_recap_norm.wav"
+                let sfx = "/tmp/opencode/tts/l7_v2/s9_sfx.wav"
+                let voice = "/tmp/opencode/tts/l7_v2/s9_recap_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -146,8 +147,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l7/s9_sfx.wav"
-            let voice = "/tmp/opencode/tts/l7/s9_recap_norm.wav"
+            let sfx = "/tmp/opencode/tts/l7_v2/s9_sfx.wav"
+            let voice = "/tmp/opencode/tts/l7_v2/s9_recap_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L7 S9: ${e.detail}"); 1u8 }

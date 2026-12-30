@@ -9,15 +9,15 @@ priv const AMBER: ui.Color = bloodshot.dc_kit.AMBER
 priv const VIOLET: ui.Color = bloodshot.dc_kit.VIOLET
 priv const TEAL: ui.Color = bloodshot.dc_kit.TEAL
 
-priv const DUR_MS: u64 = 79700
+priv const DUR_MS: u64 = 100700
 priv const VOICE_START_MS: u64 = 350
-priv const T0: u64 = 450
-priv const TDEL: u64 = 15900
-priv const TSW: u64 = 31550
-priv const TB: u64 = 45000
-priv const TA: u64 = 50450
-priv const TALT: u64 = 53400
-priv const TWIN: u64 = 70200
+priv const T0: u64 = 350
+priv const TDEL: u64 = 6847
+priv const TSW: u64 = 20366
+priv const TB: u64 = 23486
+priv const TA: u64 = 33805
+priv const TALT: u64 = 42347
+priv const TWIN: u64 = 52666
 
 priv fn ease(t: u64, start: u64, dur: u64) -> f32 {
     bloodshot.dc_kit.ease_out(t, start, dur)
@@ -34,7 +34,7 @@ impl bloodshot.Painter for FlowRig {
         let root_st = v.style(ui.Style { bg: .Some(BG0) })
         v.stack("root", ui.Box { style: root_st, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             bloodshot.dc_kit.draw_backdrop(mut stage, mut v)
-            bloodshot.dc_kit.draw_chrome(mut v, mut stage, t, "DC  ·  LECTURE 5", "SECTION 8 / 10",
+            bloodshot.dc_kit.draw_chrome_v2(mut v, mut stage, t, "DC  ·  LECTURE 5", "SECTION 8 / 10",
                 "Flow Control & Link Delays", 8u64, 10u64)
 
             // Buffer strip
@@ -42,62 +42,62 @@ impl bloodshot.Painter for FlowRig {
             bloodshot.dc_kit.draw_card(mut v, "buf", 40.0, 112.0, 880.0, 54.0, u0, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "b1",
                 "STOP TX FROM OVERWHELMING RX:  fixed buffer + processing time -> without flow control, buffer overflows & drops frames",
-                58.0, 130.0, 9.5, ui.FACE_BOLD, CYAN, t, T0 + 100, 440, 3.0, 840.0)
+                58.0, 130.0, 9.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, T0 + 100, 440, 3.0, 840.0)
 
             // Two delays
             let ud = ease(t, TDEL, 560)
             bloodshot.dc_kit.draw_card(mut v, "tx", 40.0, 176.0, 430.0, 82.0, ud, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "txt", "TRANSMISSION TIME   =   L / R",
-                58.0, 186.0, 11.0, ui.FACE_BOLD, TEAL, t, TDEL + 80, 420, 4.0, 392.0)
+                58.0, 186.0, 11.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TDEL + 80, 420, 4.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tx1", "time to emit all bits of a frame (bits ÷ rate)",
-                58.0, 212.0, 9.5, ui.FACE_REGULAR, BODY, t, TDEL + 260, 420, 3.0, 392.0)
+                58.0, 212.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TDEL + 260, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "tx2", "depends on: frame length & data rate",
-                58.0, 232.0, 9.0, ui.FACE_REGULAR, MUTED, t, TDEL + 900, 420, 2.0, 392.0)
+                58.0, 232.0, 9.0, bloodshot.dc_kit.FACE_REG, MUTED, t, TDEL + 900, 420, 2.0, 392.0)
 
             bloodshot.dc_kit.draw_card(mut v, "pr", 490.0, 176.0, 430.0, 82.0, ud, AMBER)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "prt", "PROPAGATION TIME   =   d / v",
-                508.0, 186.0, 11.0, ui.FACE_BOLD, AMBER, t, TDEL + 200, 420, 4.0, 392.0)
+                508.0, 186.0, 11.0, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TDEL + 200, 420, 4.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "pr1", "time for one bit to traverse the link",
-                508.0, 212.0, 9.5, ui.FACE_REGULAR, BODY, t, TDEL + 400, 420, 3.0, 392.0)
+                508.0, 212.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TDEL + 400, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "pr2", "depends on: distance & medium ONLY",
-                508.0, 232.0, 9.0, ui.FACE_REGULAR, MUTED, t, TDEL + 1100, 420, 2.0, 392.0)
+                508.0, 232.0, 9.0, bloodshot.dc_kit.FACE_REG, MUTED, t, TDEL + 1100, 420, 2.0, 392.0)
 
             // Stop-and-wait card
             let usw = ease(t, TSW, 560)
             bloodshot.dc_kit.draw_card(mut v, "sw", 40.0, 268.0, 430.0, 146.0, usw, CYAN)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "swt", "1. STOP-AND-WAIT",
-                58.0, 278.0, 11.5, ui.FACE_BOLD, CYAN, t, TSW + 80, 420, 4.0, 392.0)
+                58.0, 278.0, 11.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TSW + 80, 420, 4.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sw1", "send ONE frame -> wait for ACK -> send next",
-                58.0, 306.0, 9.5, ui.FACE_REGULAR, BODY, t, TSW + 240, 420, 3.0, 392.0)
+                58.0, 306.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TSW + 240, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sw2", "receiver halts flow by withholding ACK",
-                58.0, 330.0, 9.5, ui.FACE_REGULAR, BODY, t, TSW + 1500, 420, 3.0, 392.0)
+                58.0, 330.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TSW + 1500, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sw3", "works with small blocks (split large ones)",
-                58.0, 354.0, 9.5, ui.FACE_REGULAR, MUTED, t, TSW + 2800, 420, 3.0, 392.0)
+                58.0, 354.0, 9.5, bloodshot.dc_kit.FACE_REG, MUTED, t, TSW + 2800, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "sw4", "idle whenever propagation delay is large",
-                58.0, 378.0, 9.5, ui.FACE_BOLD, AMBER, t, TSW + 4200, 420, 3.0, 392.0)
+                58.0, 378.0, 9.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TSW + 4200, 420, 3.0, 392.0)
 
             // B and a formulas
             let ub = ease(t, TB, 560)
             bloodshot.dc_kit.draw_card(mut v, "bf", 490.0, 268.0, 430.0, 146.0, ub, VIOLET)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bft", "LINK BIT LENGTH & NORMALIZED DELAY",
-                508.0, 278.0, 10.5, ui.FACE_BOLD, VIOLET, t, TB + 80, 420, 4.0, 392.0)
+                508.0, 278.0, 10.5, bloodshot.dc_kit.FACE_BOLD, VIOLET, t, TB + 80, 420, 4.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bf1", "B = R × (d / v)     bits in flight",
-                508.0, 304.0, 11.5, ui.FACE_BOLD, CYAN, t, TB + 260, 420, 4.0, 392.0)
+                508.0, 304.0, 11.5, bloodshot.dc_kit.FACE_BOLD, CYAN, t, TB + 260, 420, 4.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bf2", "a = B / L   =   t_prop / t_frame",
-                508.0, 334.0, 11.5, ui.FACE_BOLD, AMBER, t, TA, 420, 4.0, 392.0)
+                508.0, 334.0, 11.5, bloodshot.dc_kit.FACE_BOLD, AMBER, t, TA, 420, 4.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bf3", "a < 1: first bits arrive while still sending",
-                508.0, 364.0, 9.5, ui.FACE_REGULAR, TEAL, t, TALT, 420, 3.0, 392.0)
+                508.0, 364.0, 9.5, bloodshot.dc_kit.FACE_REG, TEAL, t, TALT, 420, 3.0, 392.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "bf4", "a > 1: whole frame sent before start arrives",
-                508.0, 384.0, 9.5, ui.FACE_REGULAR, BODY, t, TALT + 5500, 420, 3.0, 392.0)
+                508.0, 384.0, 9.5, bloodshot.dc_kit.FACE_REG, BODY, t, TALT + 5500, 420, 3.0, 392.0)
 
             // Sliding window preview
             let uw = ease(t, TWIN, 560)
             bloodshot.dc_kit.draw_card(mut v, "win", 40.0, 426.0, 880.0, 66.0, uw, TEAL)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "wt", "2. SLIDING WINDOW  (FULL DETAILS IN LECTURE 6)",
-                58.0, 436.0, 11.0, ui.FACE_BOLD, TEAL, t, TWIN + 80, 420, 4.0, 760.0)
+                58.0, 436.0, 11.0, bloodshot.dc_kit.FACE_BOLD, TEAL, t, TWIN + 80, 420, 4.0, 760.0)
             bloodshot.dc_kit.rise_text(mut v, mut stage, "w1",
                 "allows multiple unacknowledged frames in flight at once — keeps the link busy across round trips",
-                58.0, 462.0, 10.0, ui.FACE_REGULAR, BODY, t, TWIN + 300, 420, 3.0, 820.0)
+                58.0, 462.0, 10.0, bloodshot.dc_kit.FACE_REG, BODY, t, TWIN + 300, 420, 3.0, 820.0)
         }
     }
 }
@@ -131,6 +131,7 @@ priv fn build_scene(sfx_path: str, voice_path: str) -> bloodshot.Scene<FlowRig> 
         spec
         rig: FlowRig { pad: 0.0 }
         auto_glide: true
+        fonts: bloodshot.dc_kit.dc_fonts()
         audio: [
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 0u32 }, path: voice_path.clone(), start_ns: bloodshot.ms(VOICE_START_MS), gain_db: 0.0 },
             bloodshot.AudioClip { id: bloodshot.ClipId { raw: 1u32 }, path: sfx_path.clone(), start_ns: 0, gain_db: -6.0 },
@@ -147,8 +148,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
         params.apply_cli_overrides()?
         match params.finish()? {
             .Some(opts) => {
-                let sfx = "/tmp/opencode/tts/l5/s8_sfx.wav"
-                let voice = "/tmp/opencode/tts/l5/s8_flow_norm.wav"
+                let sfx = "/tmp/opencode/tts/l5_v2/s8_sfx.wav"
+                let voice = "/tmp/opencode/tts/l5_v2/s8_flow_norm.wav"
                 bloodshot.run_scene_cli(build_scene(sfx, voice)?, opts)
             }
             .None => 0u8
@@ -161,8 +162,8 @@ pub fn run(args: Vec<str>) -> u8 needs {
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
         try {
-            let sfx = "/tmp/opencode/tts/l5/s8_sfx.wav"
-            let voice = "/tmp/opencode/tts/l5/s8_flow_norm.wav"
+            let sfx = "/tmp/opencode/tts/l5_v2/s8_sfx.wav"
+            let voice = "/tmp/opencode/tts/l5_v2/s8_flow_norm.wav"
             bloodshot.run_cli(build_scene(sfx, voice)?)
         } catch {
             e => { std.sys.Stdio.eprintln("DC L5 S8: ${e.detail}"); 1u8 }
